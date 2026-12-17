@@ -12,11 +12,18 @@ export const DashboardNavbar: React.FC = () => {
   const { isMobileOpen, setIsMobileOpen, adminProfile } = useDashboard();
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const initials = adminProfile.name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join('');
+  const primaryRole = adminProfile.roles[0];
 
   const handleLogout = async () => {
     try {
       await DashboardAuthService.logout();
-      showToast(t('auth:logout.success', 'تم تسجيل الخروج بنجاح'), 'info');
+      showToast(t('auth:logout.success'), 'info');
       navigate('/admin/login', { replace: true });
     } catch (e) {
       console.error(e);
@@ -25,18 +32,18 @@ export const DashboardNavbar: React.FC = () => {
   };
 
   return (
-    <header className="h-16 bg-surface dark:bg-slate-900 border-b border-outline-variant/10 px-4 md:px-6 flex items-center justify-between shrink-0 transition-colors duration-300">
+    <header className="h-16 bg-panel dark:bg-panel border-b border-outline-variant/10 px-4 md:px-6 flex items-center justify-between shrink-0 transition-colors duration-300">
       {/* Start: Mobile Hamburger */}
       <div className="flex items-center gap-3">
         <button
           onClick={() => setIsMobileOpen(!isMobileOpen)}
-          className="lg:hidden w-10 h-10 rounded-xl hover:bg-surface-container-high dark:hover:bg-slate-800 flex items-center justify-center text-on-surface-variant"
-          aria-label="Toggle Navigation Menu"
+          className="lg:hidden w-10 h-10 rounded-xl hover:bg-surface-hover dark:hover:bg-surface-hover flex items-center justify-center text-on-surface-variant"
+          aria-label={t('dashboard:navbar.toggleMenu')}
         >
-          <span className="material-symbols-outlined text-[24px]">menu</span>
+          <span className="material-symbols-outlined text-icon-2xl">menu</span>
         </button>
         <span className="font-bold text-on-surface text-sm sm:text-base hidden sm:inline">
-          {t('dashboard:title', 'لوحة الإدارة')}
+          {t('dashboard:title')}
         </span>
       </div>
 
@@ -49,20 +56,26 @@ export const DashboardNavbar: React.FC = () => {
 
         {/* Admin Profile Info */}
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-full overflow-hidden border border-primary/20 shrink-0">
-            <img
-              src={adminProfile?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=facearea&facepad=2&w=256&h=256&q=80'}
-              alt={adminProfile?.nameAr}
-              className="w-full h-full object-cover"
-            />
+          <div className="w-8 h-8 rounded-full overflow-hidden border border-primary/20 shrink-0 bg-primary text-white flex items-center justify-center text-xs font-bold">
+            {adminProfile.image ? (
+              <img
+                src={adminProfile.image}
+                alt={adminProfile.name}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <span aria-hidden="true">{initials}</span>
+            )}
           </div>
-          <div className="hidden md:flex flex-col text-right rtl:text-right ltr:text-left">
+          <div className="hidden md:flex flex-col text-start">
             <span className="text-xs font-bold text-on-surface leading-tight">
-              {adminProfile?.nameAr || 'Admin'}
+              {adminProfile.name}
             </span>
-            <span className="text-[10px] text-on-surface-variant leading-none">
-              {adminProfile?.roleAr || 'Administrator'}
-            </span>
+            {primaryRole && (
+              <span className="text-3xs text-on-surface-variant leading-none">
+                {t(`dashboard:roles.${primaryRole}`, { defaultValue: primaryRole })}
+              </span>
+            )}
           </div>
         </div>
 
@@ -70,9 +83,9 @@ export const DashboardNavbar: React.FC = () => {
         <button
           onClick={handleLogout}
           className="w-9 h-9 rounded-xl text-error hover:bg-error/10 flex items-center justify-center transition-colors"
-          title={t('auth:logout.submit', 'تسجيل الخروج')}
+          title={t('auth:logout.submit')}
         >
-          <span className="material-symbols-outlined text-[20px]">logout</span>
+          <span className="material-symbols-outlined text-icon-lg">logout</span>
         </button>
       </div>
     </header>

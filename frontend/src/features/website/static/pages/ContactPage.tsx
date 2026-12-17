@@ -4,28 +4,24 @@ import { Card } from '@/components/ui/Card/Card';
 import { Input } from '@/components/ui/Input/Input';
 import { Button } from '@/components/ui/Button/Button';
 import { WhatsAppIcon } from '@/components/shared/WhatsAppIcon';
-import { useToast } from '@/hooks/useToast';
-import { createConsultationWhatsAppUrl } from '../../utils/whatsapp';
+import { useWhatsApp } from '@/hooks/useWhatsApp';
+import { buildConsultationMessage, buildContactMessage } from '../../utils/whatsappMessages';
 
 export const ContactPage: React.FC = () => {
   const { t } = useTranslation('static');
-  const { showToast } = useToast();
-  const [formData, setFormData] = useState({ name: '', email: '', message: '' });
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { open, isAvailable } = useWhatsApp();
+  const [formData, setFormData] = useState({ name: '', phone: '', message: '' });
 
+  // Phase 3 will POST to a contact endpoint; until then the form hands the inquiry to WhatsApp.
+  // The form is only cleared once WhatsApp actually opened (a configured number exists).
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
-      showToast(t('contact.success'), 'success');
-      setFormData({ name: '', email: '', message: '' });
-    }, 800);
+    open(buildContactMessage(t, formData));
+    if (isAvailable) setFormData({ name: '', phone: '', message: '' });
   };
 
   const handleWhatsAppContact = () => {
-    const url = createConsultationWhatsAppUrl();
-    window.open(url, '_blank', 'noopener,noreferrer');
+    open(buildConsultationMessage(t));
   };
 
   return (
@@ -42,7 +38,7 @@ export const ContactPage: React.FC = () => {
       {/* Direct WhatsApp Instant Contact Card */}
       <div className="mb-8 p-6 rounded-2xl bg-gradient-to-r from-primary/10 via-primary/5 to-transparent border border-primary/20 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-white dark:bg-slate-800 shadow-md flex items-center justify-center shrink-0 border border-primary/10">
+          <div className="w-12 h-12 rounded-2xl bg-panel-elevated dark:bg-panel-elevated shadow-md flex items-center justify-center shrink-0 border border-primary/10">
             <WhatsAppIcon className="w-7 h-7" />
           </div>
           <div>
@@ -81,14 +77,16 @@ export const ContactPage: React.FC = () => {
 
           <div>
             <label className="block text-sm font-semibold text-on-surface mb-2">
-              {t('contact.email')}
+              {t('contact.phone')}
             </label>
             <Input
-              type="email"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
               required
-              value={formData.email}
-              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              placeholder="example@mail.com"
+              value={formData.phone}
+              onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+              placeholder={t('contact.phonePlaceholder')}
             />
           </div>
 
@@ -106,8 +104,8 @@ export const ContactPage: React.FC = () => {
             />
           </div>
 
-          <Button type="submit" disabled={isSubmitting} className="w-full">
-            {isSubmitting ? t('common:loading') : t('contact.submit')}
+          <Button type="submit" className="w-full">
+            {t('contact.submit')}
           </Button>
         </form>
       </Card>

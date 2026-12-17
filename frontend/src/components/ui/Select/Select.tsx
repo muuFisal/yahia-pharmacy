@@ -77,21 +77,21 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
             disabled={disabled}
             onClick={() => setIsOpen(!isOpen)}
             className={cn(
-              'w-full flex items-center justify-between px-4 py-3 rounded-2xl border text-xs font-bold transition-all duration-300 select-none bg-white/70 dark:bg-slate-900/40 backdrop-blur-md text-on-surface',
+              'w-full flex items-center justify-between px-4 py-3 rounded-2xl border text-xs font-bold transition-all duration-300 select-none bg-field-surface dark:bg-field-surface backdrop-blur-md text-on-surface',
               isOpen
                 ? 'border-primary dark:border-primary-container ring-4 ring-primary/10 dark:ring-primary-container/10 shadow-sm'
-                : 'border-slate-200 dark:border-slate-800 text-on-surface-variant hover:border-primary/30 dark:hover:border-primary-container/30',
-              disabled && 'opacity-50 cursor-not-allowed bg-slate-100 dark:bg-slate-800/50',
+                : 'border-divider dark:border-divider text-on-surface-variant hover:border-primary/30 dark:hover:border-primary-container/30',
+              disabled && 'opacity-50 cursor-not-allowed bg-muted-surface-soft dark:bg-muted-surface-soft',
               error && 'border-error focus:ring-error',
               className
             )}
           >
-            <span className="truncate text-right rtl:text-right ltr:text-left flex-grow">
+            <span className="truncate text-start flex-grow">
               {selectedOption ? selectedOption.label : ''}
             </span>
             <span
               className={cn(
-                'material-symbols-outlined text-[18px] text-on-surface-variant/60 transition-transform duration-300 shrink-0 ltr:ml-2 rtl:mr-2',
+                'material-symbols-outlined text-icon-md text-on-surface-variant/60 transition-transform duration-300 shrink-0 ms-2',
                 isOpen && 'rotate-180 text-primary dark:text-primary-container'
               )}
             >
@@ -101,7 +101,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
 
           {/* Premium Dropdown Options Menu */}
           {isOpen && !disabled && (
-            <div className="absolute top-[calc(100%+6px)] left-0 right-0 z-50 w-full max-h-60 overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800/80 bg-white/95 dark:bg-slate-900/95 shadow-[0_12px_30px_rgba(0,0,0,0.08)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.4)] backdrop-blur-lg py-1.5 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-800 animate-in fade-in duration-200">
+            <div className="absolute top-[calc(100%+6px)] inset-x-0 z-50 w-full max-h-60 overflow-y-auto rounded-2xl border border-outline-soft dark:border-outline-soft bg-glass-surface-95 dark:bg-glass-surface-95 shadow-[0_12px_30px_rgba(0,0,0,0.08)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.4)] backdrop-blur-lg py-1.5 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-800 animate-in fade-in duration-200">
               {options.map((opt) => {
                 const isSelected = String(opt.value) === String(value);
                 return (
@@ -110,15 +110,15 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
                     type="button"
                     onClick={() => handleSelect(opt.value)}
                     className={cn(
-                      'w-full px-4 py-2.5 text-right rtl:text-right ltr:text-left text-xs font-bold transition-all duration-150 flex items-center justify-between',
+                      'w-full px-4 py-2.5 text-start text-xs font-bold transition-all duration-150 flex items-center justify-between',
                       isSelected
                         ? 'bg-primary/8 dark:bg-primary-container/15 text-primary dark:text-primary-container font-extrabold'
-                        : 'text-on-surface-variant hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-primary dark:hover:text-primary-container'
+                        : 'text-on-surface-variant hover:bg-surface-hover-soft dark:hover:bg-surface-hover-soft hover:text-primary dark:hover:text-primary-container'
                     )}
                   >
                     <span className="truncate">{opt.label}</span>
                     {isSelected && (
-                      <span className="material-symbols-outlined text-[14px] text-primary dark:text-primary-container font-bold shrink-0">
+                      <span className="material-symbols-outlined text-icon-2xs text-primary dark:text-primary-container font-bold shrink-0">
                         done
                       </span>
                     )}

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../../../hooks/useLanguage';
 import { cn } from '../../../lib/cn';
 
@@ -14,12 +15,13 @@ interface BreadcrumbProps {
 }
 
 export const Breadcrumb: React.FC<BreadcrumbProps> = ({ items, className }) => {
+  const { t } = useTranslation();
   const { dir } = useLanguage();
   const chevron = dir === 'rtl' ? 'chevron_left' : 'chevron_right';
 
   return (
     <nav
-      aria-label="Breadcrumb"
+      aria-label={t('common:a11y.breadcrumb')}
       className={cn(
         'flex items-center gap-2 text-on-surface-variant overflow-x-auto no-scrollbar whitespace-nowrap py-2',
         className

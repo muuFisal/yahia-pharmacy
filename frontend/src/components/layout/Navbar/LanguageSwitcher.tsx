@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../../../hooks/useLanguage';
 
 export interface LanguageSwitcherProps {
@@ -11,14 +12,15 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
   showText = true,
 }) => {
   const { language, setLanguage } = useLanguage();
+  const { t } = useTranslation();
 
   const toggleLanguage = () => {
     setLanguage(language === 'ar' ? 'en' : 'ar');
   };
 
-  const isArabic = language === 'ar';
-  const targetLanguageLabel = isArabic ? 'English' : 'العربية';
-  const targetBadge = isArabic ? 'EN' : 'عربي';
+  const targetKey = language === 'ar' ? 'en' : 'ar';
+  const targetLanguageLabel = t(`common:language.${targetKey}`);
+  const targetBadge = t(`common:language.badge.${targetKey}`);
 
   return (
     <button
@@ -26,14 +28,14 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
       type="button"
       className={`group relative inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-full 
         border border-outline-variant/30 hover:border-primary/50 
-        bg-surface/80 dark:bg-slate-800/80 hover:bg-surface-container-high dark:hover:bg-slate-700/80 
+        bg-surface/80 dark:bg-glass-control hover:bg-glass-control-hover dark:hover:bg-glass-control-hover 
         text-on-surface-variant hover:text-primary dark:hover:text-primary-container 
         transition-all duration-300 shadow-sm hover:shadow-md hover:shadow-primary/10 active:scale-95 select-none ${className}`}
-      title={isArabic ? 'Switch to English' : 'التحويل إلى اللغة العربية'}
-      aria-label={`Toggle language to ${targetLanguageLabel}`}
+      title={t(`common:language.switchTo.${targetKey}`)}
+      aria-label={t('common:language.toggle', { language: targetLanguageLabel })}
     >
       {/* Globe Icon with subtle rotation on hover */}
-      <span className="material-symbols-outlined text-[18px] sm:text-[20px] transition-transform duration-300 group-hover:rotate-12 text-primary dark:text-primary-container">
+      <span className="material-symbols-outlined text-icon-md sm:text-icon-lg transition-transform duration-300 group-hover:rotate-12 text-primary dark:text-primary-container">
         language
       </span>
 
@@ -45,7 +47,7 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
       )}
 
       {/* Subtle indicator dot */}
-      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+      <span className="w-1.5 h-1.5 rounded-full bg-success-accent animate-pulse" />
     </button>
   );
 };

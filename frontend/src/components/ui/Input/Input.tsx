@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { cn } from '../../../lib/cn';
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement & HTMLTextAreaElement> {
@@ -12,6 +13,7 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement &
 
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, type = 'text', label, error, icon, onClear, textarea, rows, ...props }, ref) => {
+    const { t } = useTranslation();
     const [showPassword, setShowPassword] = useState(false);
     const isPasswordType = type === 'password';
     const inputType = isPasswordType && showPassword ? 'text' : type;
@@ -27,7 +29,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           {textarea ? (
             <textarea
               className={cn(
-                'w-full bg-white/60 dark:bg-slate-950/60 backdrop-blur-sm text-on-surface border border-slate-200 dark:border-slate-800/85 rounded-xl px-4 py-3 font-body-md focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all duration-300 ease-out resize-y',
+                'w-full bg-input-surface dark:bg-input-surface backdrop-blur-sm text-on-surface border border-field-border dark:border-field-border rounded-xl px-4 py-3 font-body-md focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all duration-300 ease-out resize-y',
                 error && 'border-error focus:ring-error',
                 className
               )}
@@ -39,9 +41,9 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             <input
               type={inputType}
               className={cn(
-                'w-full bg-white/60 dark:bg-slate-950/60 backdrop-blur-sm text-on-surface border border-slate-200 dark:border-slate-800/85 rounded-xl px-4 py-3 font-body-md focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all duration-300 ease-out',
-                icon && 'pl-10 rtl:pl-4 rtl:pr-10',
-                (isPasswordType || (onClear && props.value)) && 'pr-10 rtl:pl-10 rtl:pr-4',
+                'w-full bg-input-surface dark:bg-input-surface backdrop-blur-sm text-on-surface border border-field-border dark:border-field-border rounded-xl px-4 py-3 font-body-md focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all duration-300 ease-out',
+                icon && 'ps-10',
+                (isPasswordType || (onClear && props.value)) && 'pe-10',
                 error && 'border-error focus:ring-error',
                 className
               )}
@@ -50,9 +52,9 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             />
           )}
           {!textarea && icon && (
-            <span className="absolute top-1/2 -translate-y-1/2 text-on-surface-variant/60 group-focus-within:text-primary left-3 rtl:left-auto rtl:right-3 transition-colors duration-300 flex items-center justify-center pointer-events-none">
+            <span className="absolute top-1/2 -translate-y-1/2 text-on-surface-variant/60 group-focus-within:text-primary start-3 transition-colors duration-300 flex items-center justify-center pointer-events-none">
               {typeof icon === 'string' ? (
-                <span className="material-symbols-outlined text-[20px]">{icon}</span>
+                <span className="material-symbols-outlined text-icon-lg">{icon}</span>
               ) : (
                 icon
               )}
@@ -62,8 +64,8 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute top-1/2 -translate-y-1/2 text-on-surface-variant/60 hover:text-primary active:scale-95 transition-all duration-200 cursor-pointer select-none right-3 rtl:right-auto rtl:left-3 flex items-center justify-center h-8 w-8 rounded-full hover:bg-black/5 dark:hover:bg-white/5"
+              aria-label={showPassword ? t('common:a11y.hidePassword') : t('common:a11y.showPassword')}
+              className="absolute top-1/2 -translate-y-1/2 text-on-surface-variant/60 hover:text-primary active:scale-95 transition-all duration-200 cursor-pointer select-none end-3 flex items-center justify-center h-8 w-8 rounded-full hover:bg-black/5 dark:hover:bg-white/5"
             >
               {showPassword ? (
                 <svg className="w-5 h-5 stroke-current" fill="none" strokeWidth="1.8" viewBox="0 0 24 24">
@@ -81,9 +83,9 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             <button
               type="button"
               onClick={onClear}
-              className="absolute top-1/2 -translate-y-1/2 text-on-surface-variant/60 hover:text-primary active:scale-95 transition-all duration-200 cursor-pointer select-none text-[20px] right-3 rtl:right-auto rtl:left-3 flex items-center justify-center h-8 w-8 rounded-full hover:bg-black/5 dark:hover:bg-white/5"
+              className="absolute top-1/2 -translate-y-1/2 text-on-surface-variant/60 hover:text-primary active:scale-95 transition-all duration-200 cursor-pointer select-none text-icon-lg end-3 flex items-center justify-center h-8 w-8 rounded-full hover:bg-black/5 dark:hover:bg-white/5"
             >
-              <span className="material-symbols-outlined text-[20px]">close</span>
+              <span className="material-symbols-outlined text-icon-lg">close</span>
             </button>
           )}
         </div>

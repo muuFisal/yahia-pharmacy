@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { cn } from '../../../lib/cn';
 import { ToastContext, type ToastType } from './ToastContext';
 
@@ -16,10 +17,10 @@ const TOAST_ICONS: Record<ToastType, string> = {
 };
 
 const TOAST_STYLES: Record<ToastType, string> = {
-  success: 'bg-emerald-600 text-white',
+  success: 'bg-success-solid text-white',
   error: 'bg-error text-on-error',
   info: 'bg-primary text-on-primary',
-  warning: 'bg-amber-500 text-white',
+  warning: 'bg-warning-accent text-white',
 };
 
 export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -37,7 +38,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      {/* Toast container */}
+      {/* Toast container — physical on purpose: same side in ar/en: horizontally centered, translate pair stays physical */}
       <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[200] flex flex-col-reverse gap-2 items-center pointer-events-none">
         {toasts.map(toast => (
           <ToastItem key={toast.id} toast={toast} onRemove={removeToast} />
@@ -64,8 +65,13 @@ const ToastItem: React.FC<{ toast: Toast; onRemove: (id: string) => void }> = ({
     return () => clearTimeout(timer);
   }, [toast.id, onRemove]);
 
+  const { t } = useTranslation();
+  const isError = toast.type === 'error';
+
   return (
     <div
+      role={isError ? 'alert' : 'status'}
+      aria-live={isError ? 'assertive' : 'polite'}
       className={cn(
         'pointer-events-auto flex items-center gap-3 px-5 py-3 rounded-2xl shadow-2xl min-w-[280px] max-w-[420px] transition-all duration-300 ease-out',
         TOAST_STYLES[toast.type],
@@ -74,7 +80,7 @@ const ToastItem: React.FC<{ toast: Toast; onRemove: (id: string) => void }> = ({
           : 'opacity-0 translate-y-4 scale-95'
       )}
     >
-      <span className="material-symbols-outlined text-[20px] shrink-0" style={{ fontVariationSettings: "'FILL' 1" }}>
+      <span aria-hidden="true" className="material-symbols-outlined text-icon-lg shrink-0" style={{ fontVariationSettings: "'FILL' 1" }}>
         {TOAST_ICONS[toast.type]}
       </span>
       <span className="font-label-md text-sm flex-1">{toast.message}</span>
@@ -83,9 +89,10 @@ const ToastItem: React.FC<{ toast: Toast; onRemove: (id: string) => void }> = ({
           setIsLeaving(true);
           setTimeout(() => onRemove(toast.id), 300);
         }}
+        aria-label={t('common:a11y.close')}
         className="shrink-0 w-6 h-6 rounded-full flex items-center justify-center hover:bg-white/20 transition-colors"
       >
-        <span className="material-symbols-outlined text-[16px]">close</span>
+        <span aria-hidden="true" className="material-symbols-outlined text-icon-sm">close</span>
       </button>
     </div>
   );

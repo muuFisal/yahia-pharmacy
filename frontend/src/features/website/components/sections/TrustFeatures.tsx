@@ -30,14 +30,14 @@ export const TrustFeatures: React.FC = () => {
   ];
 
   return (
-    <section className="py-10 md:py-14 bg-surface dark:bg-slate-900/50">
+    <section className="py-10 md:py-14 bg-tile-surface dark:bg-tile-surface">
       <Container>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           {features.map((feat, index) => (
             <Card
               key={index}
               hoverEffect
-              className="p-5 flex flex-col items-start text-start gap-3 bg-surface/60 dark:bg-slate-900/60 border border-outline-variant/20 hover:border-primary/30"
+              className="p-5 flex flex-col items-start text-start gap-3 bg-surface/60 dark:bg-glass-surface-60 border border-outline-variant/20 hover:border-primary/30"
             >
               <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary dark:text-primary-container flex items-center justify-center shrink-0">
                 <span className="material-symbols-outlined text-2xl">{feat.icon}</span>

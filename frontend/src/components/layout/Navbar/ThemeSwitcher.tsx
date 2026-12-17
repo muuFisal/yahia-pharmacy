@@ -10,10 +10,10 @@ export const ThemeSwitcher: React.FC = () => {
     <button
       onClick={toggleTheme}
       className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container-high dark:hover:bg-surface-container transition-all active:scale-90 text-on-surface-variant hover:text-on-surface"
-      title={theme === 'light' ? t('theme.dark') : t('theme.light')}
-      aria-label="Toggle Theme"
+      title={theme === 'light' ? t('common:theme.switchToDark') : t('common:theme.switchToLight')}
+      aria-label={t('common:theme.toggle')}
     >
-      <span className="material-symbols-outlined text-[22px]">
+      <span className="material-symbols-outlined text-icon-xl">
         {theme === 'light' ? 'dark_mode' : 'light_mode'}
       </span>
     </button>

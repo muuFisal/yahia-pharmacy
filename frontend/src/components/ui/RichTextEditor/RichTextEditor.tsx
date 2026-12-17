@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useLanguage } from '../../../hooks/useLanguage';
+import { useTranslation } from 'react-i18next';
 import { Modal } from '../Modal/Modal';
 import { Input } from '../Input/Input';
 import { Button } from '../Button/Button';
+import { EDITOR_TEXT_COLORS } from '../../../theme/tokens';
 
 export interface RichTextEditorProps {
   value: string;
@@ -27,7 +28,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
 }) => {
   const editorRef = useRef<HTMLDivElement>(null);
   const [isHtmlMode, setIsHtmlMode] = useState(false);
-  const { language } = useLanguage();
+  const { t } = useTranslation();
 
   // Link Modal States
   const [isLinkModalOpen, setIsLinkModalOpen] = useState(false);
@@ -37,25 +38,25 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
 
   // Toolbar Labels Dictionary (Translated)
   const labels = {
-    undo: language === 'ar' ? 'تراجع' : 'Undo',
-    redo: language === 'ar' ? 'إعادة' : 'Redo',
-    bold: language === 'ar' ? 'خط عريض' : 'Bold',
-    italic: language === 'ar' ? 'خط مائل' : 'Italic',
-    underline: language === 'ar' ? 'خط تحت النص' : 'Underline',
-    strikeThrough: language === 'ar' ? 'خط وسط النص' : 'Strikethrough',
-    justifyLeft: language === 'ar' ? 'محاذاة لليسار' : 'Align Left',
-    justifyCenter: language === 'ar' ? 'محاذاة للوسط' : 'Align Center',
-    justifyRight: language === 'ar' ? 'محاذاة لليمين' : 'Align Right',
-    justifyFull: language === 'ar' ? 'ضبط كامل' : 'Justify',
-    foreColor: language === 'ar' ? 'لون الخط' : 'Text Color',
-    bgColor: language === 'ar' ? 'لون الخلفية' : 'Background Color',
-    bulletList: language === 'ar' ? 'قائمة نقطية' : 'Bulleted List',
-    numberList: language === 'ar' ? 'قائمة مرقمة' : 'Numbered List',
-    insertLink: language === 'ar' ? 'إدراج رابط' : 'Insert Link',
-    removeLink: language === 'ar' ? 'إزالة الرابط' : 'Remove Link',
-    clearFormat: language === 'ar' ? 'مسح التنسيق' : 'Clear Formatting',
-    viewHtml: language === 'ar' ? 'عرض كود HTML' : 'View HTML Source',
-    formatting: language === 'ar' ? 'تنسيق الخط' : 'Formatting',
+    undo: t('common:editor.undo'),
+    redo: t('common:editor.redo'),
+    bold: t('common:editor.bold'),
+    italic: t('common:editor.italic'),
+    underline: t('common:editor.underline'),
+    strikeThrough: t('common:editor.strikeThrough'),
+    justifyLeft: t('common:editor.justifyLeft'),
+    justifyCenter: t('common:editor.justifyCenter'),
+    justifyRight: t('common:editor.justifyRight'),
+    justifyFull: t('common:editor.justifyFull'),
+    foreColor: t('common:editor.foreColor'),
+    bgColor: t('common:editor.bgColor'),
+    bulletList: t('common:editor.bulletList'),
+    numberList: t('common:editor.numberList'),
+    insertLink: t('common:editor.insertLink'),
+    removeLink: t('common:editor.removeLink'),
+    clearFormat: t('common:editor.clearFormat'),
+    viewHtml: t('common:editor.viewHtml'),
+    formatting: t('common:editor.formatting'),
   };
 
   // Keep track of active formatting states
@@ -75,6 +76,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   // Sync value from prop only if it is different from editor's current innerHTML
   useEffect(() => {
     if (editorRef.current && editorRef.current.innerHTML !== value) {
+      // TODO(phase-3): sanitize with DOMPurify before rendering CMS HTML
       editorRef.current.innerHTML = value;
     }
   }, [value]);
@@ -124,6 +126,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     if (isHtmlMode) {
       // Sync back raw HTML to contenteditable div
       if (editorRef.current) {
+        // TODO(phase-3): sanitize with DOMPurify before rendering CMS HTML
         editorRef.current.innerHTML = value;
       }
     }
@@ -178,11 +181,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   };
 
   // Preset Colors for Palette
-  const colors = [
-    '#000000', '#4b5563', '#d1d5db', '#ef4444', 
-    '#f97316', '#eab308', '#22c55e', '#3b82f6', 
-    '#6366f1', '#a855f7', '#ec4899', '#ffffff'
-  ];
+  const colors = EDITOR_TEXT_COLORS;
 
   return (
     <div className={`flex flex-col gap-1.5 w-full ${className}`}>
@@ -200,7 +199,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         
         {/* Editor Toolbar */}
         <div className={`bg-surface-container-low border-b border-outline-variant/20 px-3 py-2 flex flex-wrap gap-1 items-center select-none ${
-          disabled ? 'pointer-events-none opacity-40 bg-slate-100 dark:bg-slate-800/40' : ''
+          disabled ? 'pointer-events-none opacity-40 dark:bg-muted-surface-faint' : ''
         }`}>
           
           {/* Undo/Redo */}
@@ -211,7 +210,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
             className="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface disabled:opacity-40 disabled:hover:bg-transparent transition-all cursor-pointer"
             title={labels.undo}
           >
-            <span className="material-symbols-outlined text-[18px]">undo</span>
+            <span className="material-symbols-outlined text-icon-md">undo</span>
           </button>
           <button
             type="button"
@@ -220,7 +219,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
             className="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface disabled:opacity-40 disabled:hover:bg-transparent transition-all cursor-pointer"
             title={labels.redo}
           >
-            <span className="material-symbols-outlined text-[18px]">redo</span>
+            <span className="material-symbols-outlined text-icon-md">redo</span>
           </button>
 
           <div className="w-[1px] h-5 bg-outline-variant/30 mx-1"></div>
@@ -233,11 +232,11 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
             defaultValue="<div>"
             title={labels.formatting}
           >
-            <option value="<p>">{dir === 'rtl' ? 'فقرة عادية' : 'Normal Text'}</option>
-            <option value="<h1>">{dir === 'rtl' ? 'عنوان رئيسي H1' : 'Heading 1'}</option>
-            <option value="<h2>">{dir === 'rtl' ? 'عنوان فرعي H2' : 'Heading 2'}</option>
-            <option value="<h3>">{dir === 'rtl' ? 'عنوان H3' : 'Heading 3'}</option>
-            <option value="<pre>">{dir === 'rtl' ? 'كود برمجى' : 'Code Block'}</option>
+            <option value="<p>">{t('common:editor.paragraph')}</option>
+            <option value="<h1>">{t('common:editor.heading1')}</option>
+            <option value="<h2>">{t('common:editor.heading2')}</option>
+            <option value="<h3>">{t('common:editor.heading3')}</option>
+            <option value="<pre>">{t('common:editor.codeBlock')}</option>
           </select>
 
           <div className="w-[1px] h-5 bg-outline-variant/30 mx-1"></div>
@@ -254,7 +253,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
             } disabled:opacity-40`}
             title={labels.bold}
           >
-            <span className="material-symbols-outlined text-[18px] font-bold">format_bold</span>
+            <span className="material-symbols-outlined text-icon-md font-bold">format_bold</span>
           </button>
           <button
             type="button"
@@ -267,7 +266,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
             } disabled:opacity-40`}
             title={labels.italic}
           >
-            <span className="material-symbols-outlined text-[18px]">format_italic</span>
+            <span className="material-symbols-outlined text-icon-md">format_italic</span>
           </button>
           <button
             type="button"
@@ -280,7 +279,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
             } disabled:opacity-40`}
             title={labels.underline}
           >
-            <span className="material-symbols-outlined text-[18px]">format_underlined</span>
+            <span className="material-symbols-outlined text-icon-md">format_underlined</span>
           </button>
           <button
             type="button"
@@ -293,7 +292,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
             } disabled:opacity-40`}
             title={labels.strikeThrough}
           >
-            <span className="material-symbols-outlined text-[18px]">strikethrough_s</span>
+            <span className="material-symbols-outlined text-icon-md">strikethrough_s</span>
           </button>
 
           <div className="w-[1px] h-5 bg-outline-variant/30 mx-1"></div>
@@ -310,7 +309,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
             } disabled:opacity-40`}
             title={labels.justifyLeft}
           >
-            <span className="material-symbols-outlined text-[18px]">format_align_left</span>
+            <span className="material-symbols-outlined text-icon-md">format_align_left</span>
           </button>
           <button
             type="button"
@@ -323,7 +322,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
             } disabled:opacity-40`}
             title={labels.justifyCenter}
           >
-            <span className="material-symbols-outlined text-[18px]">format_align_center</span>
+            <span className="material-symbols-outlined text-icon-md">format_align_center</span>
           </button>
           <button
             type="button"
@@ -336,7 +335,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
             } disabled:opacity-40`}
             title={labels.justifyRight}
           >
-            <span className="material-symbols-outlined text-[18px]">format_align_right</span>
+            <span className="material-symbols-outlined text-icon-md">format_align_right</span>
           </button>
           <button
             type="button"
@@ -349,7 +348,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
             } disabled:opacity-40`}
             title={labels.justifyFull}
           >
-            <span className="material-symbols-outlined text-[18px]">format_align_justify</span>
+            <span className="material-symbols-outlined text-icon-md">format_align_justify</span>
           </button>
 
           <div className="w-[1px] h-5 bg-outline-variant/30 mx-1"></div>
@@ -362,8 +361,9 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
               className="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface disabled:opacity-40 transition-all cursor-pointer"
               title={labels.foreColor}
             >
-              <span className="material-symbols-outlined text-[18px]">format_color_text</span>
+              <span className="material-symbols-outlined text-icon-md">format_color_text</span>
             </button>
+            {/* physical on purpose: same side in ar/en: palette anchored to the left edge of its button */}
             <div className="hidden group-focus-within/color:flex group-hover/color:flex absolute top-full left-0 z-35 bg-surface border border-outline-variant/20 p-2 rounded-xl shadow-lg grid grid-cols-4 gap-1 mt-1 transition-all">
               {colors.map((c) => (
                 <button
@@ -384,8 +384,9 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
               className="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface disabled:opacity-40 transition-all cursor-pointer"
               title={labels.bgColor}
             >
-              <span className="material-symbols-outlined text-[18px]">format_color_fill</span>
+              <span className="material-symbols-outlined text-icon-md">format_color_fill</span>
             </button>
+            {/* physical on purpose: same side in ar/en: palette anchored to the left edge of its button */}
             <div className="hidden group-focus-within/bg:flex group-hover/bg:flex absolute top-full left-0 z-35 bg-surface border border-outline-variant/20 p-2 rounded-xl shadow-lg grid grid-cols-4 gap-1 mt-1 transition-all">
               {colors.map((c) => (
                 <button
@@ -413,7 +414,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
             } disabled:opacity-40`}
             title={labels.bulletList}
           >
-            <span className="material-symbols-outlined text-[18px]">format_list_bulleted</span>
+            <span className="material-symbols-outlined text-icon-md">format_list_bulleted</span>
           </button>
           <button
             type="button"
@@ -426,7 +427,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
             } disabled:opacity-40`}
             title={labels.numberList}
           >
-            <span className="material-symbols-outlined text-[18px]">format_list_numbered</span>
+            <span className="material-symbols-outlined text-icon-md">format_list_numbered</span>
           </button>
 
           <div className="w-[1px] h-5 bg-outline-variant/30 mx-1"></div>
@@ -439,7 +440,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
             className="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface disabled:opacity-40 transition-all cursor-pointer"
             title={labels.insertLink}
           >
-            <span className="material-symbols-outlined text-[18px]">link</span>
+            <span className="material-symbols-outlined text-icon-md">link</span>
           </button>
           <button
             type="button"
@@ -448,7 +449,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
             className="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface disabled:opacity-40 transition-all cursor-pointer"
             title={labels.removeLink}
           >
-            <span className="material-symbols-outlined text-[18px]">link_off</span>
+            <span className="material-symbols-outlined text-icon-md">link_off</span>
           </button>
 
           {/* Clear Formatting */}
@@ -459,7 +460,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
             className="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface disabled:opacity-40 transition-all cursor-pointer"
             title={labels.clearFormat}
           >
-            <span className="material-symbols-outlined text-[18px]">format_clear</span>
+            <span className="material-symbols-outlined text-icon-md">format_clear</span>
           </button>
 
           <div className="flex-1"></div>
@@ -475,7 +476,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
             }`}
             title={labels.viewHtml}
           >
-            <span className="material-symbols-outlined text-[18px]">code</span>
+            <span className="material-symbols-outlined text-icon-md">code</span>
           </button>
         </div>
 
@@ -486,9 +487,9 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
               value={value}
               onChange={handleHtmlChange}
               disabled={disabled}
-              className="w-full min-h-[220px] p-4 outline-none bg-slate-900 text-slate-100 font-mono text-xs leading-relaxed border-0"
+              className="w-full min-h-[220px] p-4 outline-none bg-code-surface text-on-code-surface font-mono text-xs leading-relaxed border-0"
               style={{ direction: 'ltr' }}
-              placeholder="&lt;p&gt;Write raw HTML here...&lt;/p&gt;"
+              placeholder={t('common:editor.rawHtmlPlaceholder')}
             />
           ) : (
             <div
@@ -499,7 +500,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
               onMouseUp={updateToolbarStates}
               dir={dir}
               className={`w-full min-h-[220px] p-4 outline-none text-on-surface text-sm leading-relaxed prose prose-sm max-w-none focus:prose-headings:text-primary dark:prose-invert overflow-y-auto ${
-                disabled ? 'bg-slate-50/50 dark:bg-slate-800/5 cursor-not-allowed opacity-80' : ''
+                disabled ? 'bg-wash-surface-faint dark:bg-wash-surface-faint cursor-not-allowed opacity-80' : ''
               }`}
               style={{
                 direction: dir === 'auto' ? undefined : dir,
@@ -507,7 +508,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
             />
           )}
 
-          {/* Placeholder Overlay */}
+          {/* Placeholder Overlay — physical on purpose: follows the editor's own `dir` prop (default 'auto' = left), not the page direction */}
           {!isHtmlMode && !value && placeholder && (
             <div 
               className={`absolute top-4 pointer-events-none text-xs font-bold text-on-surface-variant/40 ${
@@ -533,9 +534,9 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         title={labels.insertLink}
         className="max-w-sm"
       >
-        <div onKeyDown={handleKeyDown} className="flex flex-col gap-5 text-right rtl:text-right ltr:text-left">
+        <div onKeyDown={handleKeyDown} className="flex flex-col gap-5 text-start">
           <Input
-            label={language === 'ar' ? 'رابط URL' : 'Link URL'}
+            label={t('common:editor.linkUrl')}
             type="url"
             value={linkUrl}
             onChange={(e) => setLinkUrl(e.target.value)}
@@ -545,11 +546,11 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
             autoFocus
           />
           <Input
-            label={language === 'ar' ? 'النص المعروض (اختياري)' : 'Link Text (Optional)'}
+            label={t('common:editor.linkText')}
             type="text"
             value={linkText}
             onChange={(e) => setLinkText(e.target.value)}
-            placeholder={language === 'ar' ? 'اضغط هنا للزيارة...' : 'Click here to visit...'}
+            placeholder={t('common:editor.linkTextPlaceholder')}
             className="py-2.5 text-sm"
           />
           
@@ -560,7 +561,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
               onClick={() => setIsLinkModalOpen(false)}
               className="px-5 py-2.5 rounded-xl font-bold text-sm"
             >
-              {language === 'ar' ? 'إلغاء' : 'Cancel'}
+              {t('common:editor.cancel')}
             </Button>
             <Button
               type="button"
@@ -568,7 +569,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
               onClick={handleInsertLink}
               className="px-5 py-2.5 rounded-xl font-bold text-sm text-white"
             >
-              {language === 'ar' ? 'إدراج' : 'Insert'}
+              {t('common:editor.insert')}
             </Button>
           </div>
         </div>

@@ -1,26 +1,23 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { WhatsAppIcon } from './WhatsAppIcon';
-import { createConsultationWhatsAppUrl } from '@/features/website/utils/whatsapp';
+import { useWhatsApp } from '@/hooks/useWhatsApp';
+import { buildConsultationMessage } from '@/features/website/utils/whatsappMessages';
 
 export const FloatingWhatsAppButton: React.FC = () => {
-  const { i18n } = useTranslation();
-  const isRtl = i18n.language === 'ar';
-  const isEn = i18n.language === 'en';
+  const { t } = useTranslation();
+  const { open } = useWhatsApp();
 
   const handleClick = (e: React.MouseEvent) => {
     e.preventDefault();
-    const url = createConsultationWhatsAppUrl();
-    window.open(url, '_blank', 'noopener,noreferrer');
+    open(buildConsultationMessage(t));
   };
 
-  const label = isEn ? 'Chat with Pharmacist' : 'تحدث مع الصيدلي';
+  const label = t('common:whatsapp.floatingLabel');
 
   return (
     <div
-      className={`fixed bottom-6 ${
-        isRtl ? 'right-6' : 'left-6'
-      } z-50 flex items-center group`}
+      className="fixed bottom-6 start-6 z-50 flex items-center group"
     >
       <button
         onClick={handleClick}
@@ -30,7 +27,7 @@ export const FloatingWhatsAppButton: React.FC = () => {
       >
         <div className="relative flex items-center justify-center">
           <WhatsAppIcon className="w-6 h-6 sm:w-7 sm:h-7 shrink-0 drop-shadow-sm" />
-          <span className="absolute -top-1 -end-1 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-white dark:border-slate-900 animate-ping" />
+          <span className="absolute -top-1 -end-1 w-2.5 h-2.5 rounded-full bg-success-bright border-2 border-panel dark:border-panel animate-ping" />
         </div>
         <span className="text-xs sm:text-sm font-bold font-primary hidden md:inline-block pe-1">
           {label}

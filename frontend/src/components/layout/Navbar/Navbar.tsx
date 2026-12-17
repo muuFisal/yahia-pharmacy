@@ -1,33 +1,39 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
 import NavLinks from './NavLinks';
 import ThemeSwitcher from './ThemeSwitcher';
 import LanguageSwitcher from './LanguageSwitcher';
 import { useBranding } from '../../../hooks/useBranding';
-import { useLanguage } from '../../../hooks/useLanguage';
 
 export const Navbar: React.FC = () => {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { t } = useTranslation();
   const location = useLocation();
   const { brandName, settings } = useBranding();
-  const { language } = useLanguage();
-  const isArabic = language === 'ar';
 
   const logoSrc = settings?.logo || '/logo-icon.png';
 
-  // Close mobile menu on route change
-  useEffect(() => {
-    setIsMobileMenuOpen(false);
-  }, [location.pathname]);
+  // The menu is open only for the path it was opened on, so navigating closes it
+  // without an effect.
+  const [openedAtPath, setOpenedAtPath] = useState<string | null>(null);
+  const isMobileMenuOpen = openedAtPath === location.pathname;
+
+  // Drop a stale path as soon as we leave it, so returning to it later cannot reopen the menu.
+  if (openedAtPath !== null && openedAtPath !== location.pathname) {
+    setOpenedAtPath(null);
+  }
 
   const closeMobileMenu = useCallback(() => {
-    setIsMobileMenuOpen(false);
+    setOpenedAtPath(null);
   }, []);
 
   // Mobile menu portal content
   const mobileMenuPortal = createPortal(
     <div
+      data-testid="mobile-menu"
+      aria-hidden={!isMobileMenuOpen}
+      inert={!isMobileMenuOpen}
       className={`lg:hidden fixed inset-0 z-[9999] transition-opacity duration-300 ${
         isMobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
       }`}
@@ -41,7 +47,7 @@ export const Navbar: React.FC = () => {
 
       {/* Slide-down panel */}
       <div
-        className={`absolute top-0 left-0 right-0 bg-surface dark:bg-slate-900 shadow-2xl transition-transform duration-300 ease-out max-h-[85vh] overflow-y-auto overscroll-contain ${
+        className={`absolute top-0 inset-x-0 bg-panel dark:bg-panel shadow-2xl transition-transform duration-300 ease-out max-h-[85vh] overflow-y-auto overscroll-contain ${
           isMobileMenuOpen ? 'translate-y-0' : '-translate-y-full'
         }`}
       >
@@ -60,17 +66,17 @@ export const Navbar: React.FC = () => {
               <span className="text-base font-black text-primary dark:text-primary-container font-primary truncate leading-tight">
                 {brandName}
               </span>
-              <span className="text-[10px] text-on-surface-variant font-medium leading-tight">
-                {isArabic ? 'د/ يوسف يحيى' : 'Dr/ Youssif Yahia'}
+              <span className="text-3xs text-on-surface-variant font-medium leading-tight">
+                {t('common:doctorTitle')}
               </span>
             </div>
           </Link>
           <button
             onClick={closeMobileMenu}
             className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container-high dark:hover:bg-surface-container transition-colors text-on-surface-variant active:scale-90"
-            aria-label="Close Menu"
+            aria-label={t('common:nav.closeMenu')}
           >
-            <span className="material-symbols-outlined text-[24px]">close</span>
+            <span className="material-symbols-outlined text-icon-2xl">close</span>
           </button>
         </div>
 
@@ -84,9 +90,9 @@ export const Navbar: React.FC = () => {
         </div>
 
         {/* Mobile Actions Drawer Footer */}
-        <div className="px-4 py-3 border-t border-outline-variant/10 flex items-center justify-between bg-surface-container-low dark:bg-slate-800/40">
+        <div className="px-4 py-3 border-t border-outline-variant/10 flex items-center justify-between bg-subtle-surface-faint dark:bg-subtle-surface-faint">
           <span className="text-xs font-semibold text-on-surface-variant">
-            {isArabic ? 'اللغة والمظهر:' : 'Language & Theme:'}
+            {t('common:languageAndTheme')}
           </span>
           <div className="flex items-center gap-2">
             <LanguageSwitcher />
@@ -106,11 +112,12 @@ export const Navbar: React.FC = () => {
         <nav className="flex justify-between items-center w-full px-4 md:px-margin-desktop py-2.5 md:py-3 max-w-container-max mx-auto gap-2">
           {/* Mobile Menu Button */}
           <button
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            onClick={() => setOpenedAtPath(isMobileMenuOpen ? null : location.pathname)}
             className="w-10 h-10 flex lg:hidden items-center justify-center rounded-full hover:bg-surface-container-high dark:hover:bg-surface-container transition-colors text-on-surface-variant active:scale-90 shrink-0 order-first"
-            aria-label="Toggle Mobile Menu"
+            aria-label={isMobileMenuOpen ? t('common:nav.closeMenu') : t('common:nav.openMenu')}
+            aria-expanded={isMobileMenuOpen}
           >
-            <span className="material-symbols-outlined text-[24px] transition-transform duration-200">
+            <span className="material-symbols-outlined text-icon-2xl transition-transform duration-200">
               {isMobileMenuOpen ? 'close' : 'menu'}
             </span>
           </button>
@@ -130,8 +137,8 @@ export const Navbar: React.FC = () => {
                 <span className="text-base sm:text-lg md:text-xl font-black text-primary dark:text-primary-container whitespace-nowrap font-primary leading-tight">
                   {brandName}
                 </span>
-                <span className="text-[10px] sm:text-xs text-on-surface-variant font-medium leading-tight">
-                  {isArabic ? 'د/ يوسف يحيى' : 'Dr/ Youssif Yahia'}
+                <span className="text-3xs sm:text-xs text-on-surface-variant font-medium leading-tight">
+                  {t('common:doctorTitle')}
                 </span>
               </div>
             </Link>

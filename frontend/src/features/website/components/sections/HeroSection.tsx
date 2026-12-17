@@ -4,19 +4,19 @@ import { Button } from '@/components/ui/Button/Button';
 import { Badge } from '@/components/ui/Badge/Badge';
 import { Container } from '@/components/ui/Container/Container';
 import { WhatsAppIcon } from '@/components/shared/WhatsAppIcon';
-import { createPrescriptionWhatsAppUrl, createConsultationWhatsAppUrl } from '../../utils/whatsapp';
+import { useWhatsApp } from '@/hooks/useWhatsApp';
+import { buildConsultationMessage, buildPrescriptionMessage } from '../../utils/whatsappMessages';
 
 export const HeroSection: React.FC = () => {
   const { t } = useTranslation('home');
+  const { open } = useWhatsApp();
 
   const handlePrescriptionClick = () => {
-    const url = createPrescriptionWhatsAppUrl();
-    window.open(url, '_blank', 'noopener,noreferrer');
+    open(buildPrescriptionMessage(t));
   };
 
   const handleConsultationClick = () => {
-    const url = createConsultationWhatsAppUrl();
-    window.open(url, '_blank', 'noopener,noreferrer');
+    open(buildConsultationMessage(t));
   };
 
   return (
@@ -30,8 +30,8 @@ export const HeroSection: React.FC = () => {
           {/* Text Content & Quick Actions (7 cols) */}
           <div className="lg:col-span-7 flex flex-col items-start text-start gap-5">
             {/* Top Pill Badge */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-xs sm:text-sm font-bold animate-fade-in-up">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-success-accent/10 text-success dark:text-success border border-success-accent/20 text-xs sm:text-sm font-bold animate-fade-in-up">
+              <span className="w-2 h-2 rounded-full bg-success-accent animate-ping" />
               <span>{t('hero.badge')}</span>
             </div>
 
@@ -63,7 +63,7 @@ export const HeroSection: React.FC = () => {
                 onClick={handleConsultationClick}
                 className="gap-2 font-bold flex-1 sm:flex-initial border-primary/30 text-primary dark:text-primary-container hover:bg-primary/5"
               >
-                <span className="material-symbols-outlined text-[20px]">support_agent</span>
+                <span className="material-symbols-outlined text-icon-lg">support_agent</span>
                 <span>{t('hero.ctaConsultation')}</span>
               </Button>
             </div>
@@ -76,7 +76,7 @@ export const HeroSection: React.FC = () => {
                 </span>
                 <div className="flex flex-col">
                   <span className="font-bold text-xs sm:text-sm text-on-surface">{t('hero.fastDelivery')}</span>
-                  <span className="text-[10px] sm:text-xs text-on-surface-variant">{t('hero.toDoorstep')}</span>
+                  <span className="text-3xs sm:text-xs text-on-surface-variant">{t('hero.toDoorstep')}</span>
                 </div>
               </div>
 
@@ -86,7 +86,7 @@ export const HeroSection: React.FC = () => {
                 </span>
                 <div className="flex flex-col">
                   <span className="font-bold text-xs sm:text-sm text-on-surface">{t('hero.authenticMeds')}</span>
-                  <span className="text-[10px] sm:text-xs text-on-surface-variant">{t('hero.licensed')}</span>
+                  <span className="text-3xs sm:text-xs text-on-surface-variant">{t('hero.licensed')}</span>
                 </div>
               </div>
 
@@ -96,7 +96,7 @@ export const HeroSection: React.FC = () => {
                 </span>
                 <div className="flex flex-col">
                   <span className="font-bold text-xs sm:text-sm text-on-surface">{t('hero.service247')}</span>
-                  <span className="text-[10px] sm:text-xs text-on-surface-variant">{t('hero.allWeek')}</span>
+                  <span className="text-3xs sm:text-xs text-on-surface-variant">{t('hero.allWeek')}</span>
                 </div>
               </div>
             </div>
@@ -106,39 +106,39 @@ export const HeroSection: React.FC = () => {
           <div className="lg:col-span-5 relative">
             <div className="relative mx-auto max-w-md lg:max-w-none">
               {/* Main Visual Image Frame */}
-              <div className="rounded-[32px] overflow-hidden shadow-2xl border-4 border-white dark:border-slate-800 bg-surface relative">
+              <div className="rounded-[32px] overflow-hidden shadow-2xl border-4 border-panel-elevated dark:border-panel-elevated bg-surface relative">
                 <img
                   src="https://images.unsplash.com/photo-1576602976047-174e57a47881?auto=format&fit=crop&w=800&q=80"
-                  alt="Yahia Pharmacy Pharmacist"
+                  alt={t('common:a11y.heroImageAlt')}
                   className="w-full h-[360px] sm:h-[420px] object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
 
                 {/* Floating prescription bottom card */}
-                <div className="absolute bottom-4 inset-x-4 p-4 rounded-2xl bg-surface/90 dark:bg-slate-900/90 backdrop-blur-md border border-white/20 shadow-lg text-start flex items-center justify-between gap-3">
+                <div className="absolute bottom-4 inset-x-4 p-4 rounded-2xl bg-surface/90 dark:bg-glass-surface-90 backdrop-blur-md border border-white/20 shadow-lg text-start flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0">
-                      <span className="material-symbols-outlined text-[22px]">medical_services</span>
+                    <div className="w-10 h-10 rounded-xl bg-success-accent text-white flex items-center justify-center shrink-0">
+                      <span className="material-symbols-outlined text-icon-xl">medical_services</span>
                     </div>
                     <div>
                       <p className="font-bold text-xs sm:text-sm text-on-surface">{t('hero.quickPrescriptionCard')}</p>
-                      <p className="text-[11px] text-on-surface-variant">{t('hero.quickPrescriptionDesc')}</p>
+                      <p className="text-2xs text-on-surface-variant">{t('hero.quickPrescriptionDesc')}</p>
                     </div>
                   </div>
-                  <Badge variant="success" className="text-[10px] py-1 px-2.5 shrink-0">
+                  <Badge variant="success" className="text-3xs py-1 px-2.5 shrink-0">
                     {t('hero.availableNow')}
                   </Badge>
                 </div>
               </div>
 
               {/* Floating Top Badge */}
-              <div className="absolute -top-4 -start-4 bg-surface dark:bg-slate-900 border border-outline-variant/30 rounded-2xl p-3 shadow-xl items-center gap-2.5 backdrop-blur-sm hidden sm:flex">
+              <div className="absolute -top-4 -start-4 bg-panel dark:bg-panel border border-outline-variant/30 rounded-2xl p-3 shadow-xl items-center gap-2.5 backdrop-blur-sm hidden sm:flex">
                 <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-                  <span className="material-symbols-outlined text-[22px]">thumb_up</span>
+                  <span className="material-symbols-outlined text-icon-xl">thumb_up</span>
                 </div>
                 <div className="text-start">
                   <div className="font-extrabold text-sm text-on-surface">{t('hero.trustedClients')}</div>
-                  <div className="text-[11px] text-on-surface-variant">{t('hero.trustedClientsLabel')}</div>
+                  <div className="text-2xs text-on-surface-variant">{t('hero.trustedClientsLabel')}</div>
                 </div>
               </div>
             </div>

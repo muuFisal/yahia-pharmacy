@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import { useDashboard } from '@/features/dashboard/context/DashboardContext';
+import type { PermissionKey } from '@/config/permissions';
 
 /**
  * Hook for checking the current admin user's roles and permissions.
@@ -8,7 +9,7 @@ import { useDashboard } from '@/features/dashboard/context/DashboardContext';
  *
  * @example
  * const { hasPermission, hasRole } = usePermissions();
- * if (hasPermission('dashboard.orders.view')) { ... }
+ * if (hasPermission('dashboard.overview.view')) { ... }
  */
 export const usePermissions = () => {
   const { userPermissions, userRoles } = useDashboard();
@@ -17,7 +18,7 @@ export const usePermissions = () => {
    * Check whether the current user has a specific permission.
    * Passing `null` always returns `true` (unrestricted page).
    */
-  const hasPermission = useCallback((permission: string | null): boolean => {
+  const hasPermission = useCallback((permission: PermissionKey | null): boolean => {
     if (permission === null) return true;
     return userPermissions.includes(permission);
   }, [userPermissions]);
@@ -25,7 +26,7 @@ export const usePermissions = () => {
   /**
    * Check whether the current user has at least one of the given permissions.
    */
-  const hasAnyPermission = useCallback((permissions: string[]): boolean => {
+  const hasAnyPermission = useCallback((permissions: PermissionKey[]): boolean => {
     return permissions.some((p) => userPermissions.includes(p));
   }, [userPermissions]);
 

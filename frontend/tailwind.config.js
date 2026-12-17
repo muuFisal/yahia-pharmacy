@@ -1,3 +1,27 @@
+import {
+  ALPHA_CAPABLE_COLORS,
+  DESIGN_TOKENS,
+  SOCIAL_COLORS,
+  colorKebab,
+} from './src/theme/tokens.ts';
+
+/**
+ * Every color token becomes `var(--color-<kebab>)` (values in the generated
+ * src/theme/tokens.css). Pre-existing tokens stay plain `var()` so their current
+ * rendering is unchanged; the new status/accent/social keys are alpha-capable
+ * (`bg-success-accent/10`).
+ */
+const colors = Object.fromEntries(
+  Object.keys(DESIGN_TOKENS.colors.light).map((key) => {
+    const kebab = colorKebab(key);
+    const name = SOCIAL_COLORS.includes(key) ? `social-${kebab}` : kebab;
+    const value = ALPHA_CAPABLE_COLORS.includes(key)
+      ? `color-mix(in srgb, var(--color-${kebab}) calc(<alpha-value> * 100%), transparent)`
+      : `var(--color-${kebab})`;
+    return [name, value];
+  }),
+);
+
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: 'class',
@@ -7,38 +31,21 @@ export default {
   ],
   theme: {
     extend: {
-      colors: {
-        primary: 'var(--color-primary)',
-        'primary-container': 'var(--color-primary-container)',
-        'on-primary': 'var(--color-on-primary)',
-        'on-primary-container': 'var(--color-on-primary-container)',
-        secondary: 'var(--color-secondary)',
-        'secondary-container': 'var(--color-secondary-container)',
-        'on-secondary': 'var(--color-on-secondary)',
-        'on-secondary-container': 'var(--color-on-secondary-container)',
-        tertiary: 'var(--color-tertiary)',
-        'tertiary-container': 'var(--color-tertiary-container)',
-        'on-tertiary': 'var(--color-on-tertiary)',
-        'on-tertiary-container': 'var(--color-on-tertiary-container)',
-        background: 'var(--color-background)',
-        'on-background': 'var(--color-on-background)',
-        surface: 'var(--color-surface)',
-        'on-surface': 'var(--color-on-surface)',
-        'surface-variant': 'var(--color-surface-variant)',
-        'on-surface-variant': 'var(--color-on-surface-variant)',
-        outline: 'var(--color-outline)',
-        'outline-variant': 'var(--color-outline-variant)',
-        'surface-dim': 'var(--color-surface-dim)',
-        'surface-bright': 'var(--color-surface-bright)',
-        'surface-container-lowest': 'var(--color-surface-container-lowest)',
-        'surface-container-low': 'var(--color-surface-container-low)',
-        'surface-container': 'var(--color-surface-container)',
-        'surface-container-high': 'var(--color-surface-container-high)',
-        'surface-container-highest': 'var(--color-surface-container-highest)',
-        error: 'var(--color-error)',
-        'on-error': 'var(--color-on-error)',
-        'error-container': 'var(--color-error-container)',
-        'on-error-container': 'var(--color-on-error-container)',
+      colors,
+      fontSize: {
+        // Font-size only (no line-height), same output as the former text-[Npx] arbitrary values.
+        '2xs': '0.6875rem',
+        '3xs': '0.625rem',
+        'icon-2xs': '0.875rem',
+        'icon-xs': '0.9375rem',
+        'icon-sm': '1rem',
+        'icon-md': '1.125rem',
+        'icon-lg': '1.25rem',
+        'icon-xl': '1.375rem',
+        'icon-2xl': '1.5rem',
+        'icon-3xl': '1.625rem',
+        'icon-4xl': '2rem',
+        'display-code': '7.5rem',
       },
       borderRadius: {
         DEFAULT: 'var(--radius-default)',

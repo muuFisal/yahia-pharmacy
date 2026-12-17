@@ -1,0 +1,79 @@
+import type { ReactNode } from 'react';
+import { describe, expect, it } from 'vitest';
+import { Route, Routes } from 'react-router-dom';
+import { screen } from '@testing-library/react';
+import { renderWithProviders } from '@/test/renderWithProviders';
+import { DashboardContext, type DashboardContextType } from '../context/DashboardContext';
+import { DashboardSidebar } from '../components/DashboardSidebar';
+import { RequirePermission } from './RequirePermission';
+import { PERMISSIONS } from '@/config/permissions';
+
+const makeContext = (permissions: string[]): DashboardContextType => ({
+  isCollapsed: false,
+  setIsCollapsed: () => {},
+  isMobileOpen: false,
+  setIsMobileOpen: () => {},
+  adminProfile: { id: 1, name: 'Admin', email: 'a@test.test', roles: ['admin'], permissions },
+  userPermissions: permissions,
+  userRoles: ['admin'],
+  refreshPermissions: async () => {},
+});
+
+const withContext = (permissions: string[], children: ReactNode) => (
+  <DashboardContext.Provider value={makeContext(permissions)}>{children}</DashboardContext.Provider>
+);
+
+const guarded = (permission: Parameters<typeof RequirePermission>[0]['permission']) => (
+  <Routes>
+    <Route
+      path="/admin/dashboard"
+      element={
+        <RequirePermission permission={permission}>
+          <div>PROTECTED</div>
+        </RequirePermission>
+      }
+    />
+    <Route path="/admin/dashboard/forbidden" element={<div>FORBIDDEN_PAGE</div>} />
+  </Routes>
+);
+
+describe('RequirePermission', () => {
+  it('redirects_to_forbidden_without_permission', () => {
+    renderWithProviders(withContext([], guarded(PERMISSIONS.DASHBOARD.OVERVIEW_VIEW)), {
+      route: '/admin/dashboard',
+    });
+    expect(screen.getByText('FORBIDDEN_PAGE')).toBeInTheDocument();
+    expect(screen.queryByText('PROTECTED')).not.toBeInTheDocument();
+  });
+
+  it('renders_children_with_permission', () => {
+    renderWithProviders(
+      withContext(['dashboard.overview.view'], guarded(PERMISSIONS.DASHBOARD.OVERVIEW_VIEW)),
+      { route: '/admin/dashboard' },
+    );
+    expect(screen.getByText('PROTECTED')).toBeInTheDocument();
+  });
+
+  it('accepts_any_of_array', () => {
+    renderWithProviders(
+      withContext(['dashboard.overview.view'], guarded([PERMISSIONS.DASHBOARD.OVERVIEW_VIEW])),
+      { route: '/admin/dashboard' },
+    );
+    expect(screen.getByText('PROTECTED')).toBeInTheDocument();
+  });
+});
+
+describe('DashboardSidebar', () => {
+  it('sidebar_hides_items_without_permission', () => {
+    const { unmount } = renderWithProviders(withContext([], <DashboardSidebar />), {
+      route: '/admin/dashboard',
+    });
+    expect(screen.queryByRole('link', { name: /نظرة عامة/ })).not.toBeInTheDocument();
+    unmount();
+
+    renderWithProviders(withContext(['dashboard.overview.view'], <DashboardSidebar />), {
+      route: '/admin/dashboard',
+    });
+    expect(screen.getByRole('link', { name: /نظرة عامة/ })).toBeInTheDocument();
+  });
+});

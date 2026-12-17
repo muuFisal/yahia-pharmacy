@@ -1,10 +1,11 @@
 import React from 'react';
 import { Navigate } from 'react-router-dom';
 import { usePermissions } from '../../../hooks/usePermissions';
+import type { PermissionKey } from '@/config/permissions';
 
 interface RequirePermissionProps {
   children?: React.ReactNode;
-  permission: string | string[] | null;
+  permission: PermissionKey | PermissionKey[] | null;
 }
 
 export const RequirePermission: React.FC<RequirePermissionProps> = ({ children, permission }) => {

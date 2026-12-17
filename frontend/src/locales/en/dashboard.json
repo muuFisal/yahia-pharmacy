@@ -1,6 +1,6 @@
 {
   "title": "Admin Dashboard",
-  "welcome": "Welcome",
+  "welcome": "Welcome {{name}}",
   "welcomeSubtitle": "Here is your system overview and key performance indicators.",
   "nav": {
     "overview": "Overview",
@@ -26,5 +26,13 @@
     "sectionTitle": "Recent Activity",
     "readyMessage": "The dashboard is ready for your modules",
     "readyDesc": "You can easily plug in data tables, analytics charts, and expand management sections."
+  },
+  "roles": {
+    "admin": "System Admin",
+    "manager": "Pharmacy Manager",
+    "pharmacist": "Pharmacist"
+  },
+  "navbar": {
+    "toggleMenu": "Toggle navigation menu"
   }
 }

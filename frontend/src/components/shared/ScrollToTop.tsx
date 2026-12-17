@@ -2,10 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 export const ScrollToTop: React.FC = () => {
-  const { i18n } = useTranslation();
+  const { t } = useTranslation();
   const [isVisible, setIsVisible] = useState(false);
-
-  const isRtl = i18n.language === 'ar';
 
   useEffect(() => {
     const handleScroll = () => {
@@ -63,16 +61,14 @@ export const ScrollToTop: React.FC = () => {
     <button
       onClick={handleScrollToTop}
       onTouchEnd={handleScrollToTop}
-      className={`fixed bottom-6 ${
-        isRtl ? 'left-6' : 'right-6'
-      } z-50 w-12 h-12 rounded-full bg-gradient-to-b from-primary to-primary-container text-white dark:from-slate-900/90 dark:to-slate-950/90 dark:text-primary dark:backdrop-blur-md shadow-lg shadow-primary/10 flex items-center justify-center transition-all duration-300 md:hover:scale-110 md:hover:-translate-y-1 active:scale-95 border border-slate-200/20 dark:border-primary/25 cursor-pointer ${
+      className={`fixed bottom-6 end-6 z-50 w-12 h-12 rounded-full bg-gradient-to-b from-fab-from dark:from-fab-from to-fab-to dark:to-fab-to text-white dark:text-primary dark:backdrop-blur-md shadow-lg shadow-primary/10 flex items-center justify-center transition-all duration-300 md:hover:scale-110 md:hover:-translate-y-1 active:scale-95 border border-hairline dark:border-primary/25 cursor-pointer ${
         isVisible
           ? 'opacity-100 scale-100 pointer-events-auto'
           : 'opacity-0 scale-50 pointer-events-none'
       }`}
-      aria-label="Scroll to top"
+      aria-label={t('common:a11y.scrollToTop')}
     >
-      <span className="material-symbols-outlined text-[26px]" style={{ fontVariationSettings: "'wght' 700" }}>
+      <span className="material-symbols-outlined text-icon-3xl" style={{ fontVariationSettings: "'wght' 700" }}>
         arrow_upward
       </span>
     </button>

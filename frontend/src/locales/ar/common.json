@@ -5,6 +5,8 @@
   "errorOccurred": "حدث خطأ غير متوقع",
   "tryAgainLater": "يرجى المحاولة مرة أخرى لاحقاً",
   "retry": "إعادة المحاولة",
+  "cancel": "إلغاء",
+  "confirm": "تأكيد",
   "retrying": "جاري الإعادة...",
   "switchLanguage": "English",
   "currentLanguage": "العربية",
@@ -13,7 +15,9 @@
     "products": "الأدوية والمنتجات",
     "about": "من نحن",
     "contact": "تواصل معنا",
-    "dashboard": "لوحة التحكم"
+    "dashboard": "لوحة التحكم",
+    "openMenu": "فتح القائمة",
+    "closeMenu": "إغلاق القائمة"
   },
   "announcement": {
     "texts": [
@@ -32,7 +36,8 @@
     "rights": "جميع الحقوق محفوظة © 2026 صيدلية يحيى",
     "developedBy": "تم التطوير بواسطة",
     "helpCenter": "مركز المساعدة",
-    "aboutApp": "عن الصيدلية"
+    "aboutApp": "عن الصيدلية",
+    "doctorName": "د/ يوسف يحيى"
   },
   "toast": {
     "loginRequired": "يرجى تسجيل الدخول أولاً للمتابعة"
@@ -48,6 +53,123 @@
       "title": "الصفحة غير موجودة",
       "subtitle": "عذراً، الصفحة التي تبحث عنها غير موجودة أو تم نقلها.",
       "backButton": "العودة للصفحة الرئيسية"
+    },
+    "serverError": {
+      "code": "500",
+      "title": "حدث خطأ غير متوقع",
+      "subtitle": "عذراً، حدث خطأ من جانبنا. يرجى المحاولة مرة أخرى أو العودة إلى الصفحة الرئيسية.",
+      "retryButton": "إعادة المحاولة"
     }
+  },
+  "currency": "ج.م",
+  "whatsapp": {
+    "notConfigured": "رقم الواتساب غير مُعدّ حالياً، يرجى المحاولة لاحقاً",
+    "order": {
+      "greeting": "السلام عليكم، أود طلب هذا المنتج من صيدلية يحيى 💊:",
+      "product": "• اسم المنتج: *{{name}}*",
+      "category": "• القسم: {{category}}",
+      "offerPrice": "• السعر في العرض: *{{price}} {{currency}}* (بدلاً من ~{{originalPrice}} {{currency}}~)",
+      "price": "• السعر: *{{price}} {{currency}}*",
+      "code": "• كود المنتج: #{{id}}",
+      "note": "• ملاحظات إضافية: {{note}}",
+      "confirm": "📍 برجاء تأكيد توفر المنتج وتفاصيل التوصيل للعنوان."
+    },
+    "prescription": "السلام عليكم، أود إرسال صورة الروشتة الطبية 📋 لتحضير الأدوية وتوصيلها إلى العنوان.\n\n(مرفق صورة الروشتة في الرسالة التالية)",
+    "consultation": "السلام عليكم، أود استشارة الصيدلي بخصوص استفسار طبي أو دواء 🩺",
+    "floatingLabel": "تحدث مع الصيدلي",
+    "contact": {
+      "greeting": "السلام عليكم، لدي استفسار من خلال صفحة التواصل في موقع صيدلية يحيى 💊:",
+      "name": "• الاسم: {{name}}",
+      "phone": "• رقم الهاتف: {{phone}}",
+      "subject": "• الموضوع: {{subject}}",
+      "message": "• الرسالة: {{message}}"
+    }
+  },
+  "brand": {
+    "name": "صيدلية يحيى",
+    "tagline": "د/ يوسف يحيى",
+    "documentTitle": "{{name}} | {{tagline}}"
+  },
+  "languageAndTheme": "اللغة والمظهر:",
+  "copied": "تم النسخ!",
+  "loadingScreen": {
+    "subtitle": "صيدلية يحيى .. جاري تحضير الخدمات..."
+  },
+  "pagination": {
+    "previous": "الصفحة السابقة",
+    "next": "الصفحة التالية"
+  },
+  "chunkError": {
+    "title": "تعذر تحميل الصفحة",
+    "description": "حدث خطأ أثناء تحميل جزء من التطبيق. يرجى محاولة إعادة الاتصال.",
+    "retry": "إعادة محاولة التحميل",
+    "reload": "إعادة تحميل الصفحة",
+    "cooldown": "يرجى الإنتظار {{seconds}} ثوان قبل إعادة التحميل مرة أخرى."
+  },
+  "language": {
+    "ar": "العربية",
+    "en": "English",
+    "badge": {
+      "ar": "عربي",
+      "en": "EN"
+    },
+    "switchTo": {
+      "ar": "التحويل إلى اللغة العربية",
+      "en": "Switch to English"
+    },
+    "toggle": "تبديل اللغة إلى {{language}}"
+  },
+  "editor": {
+    "undo": "تراجع",
+    "redo": "إعادة",
+    "bold": "خط عريض",
+    "italic": "خط مائل",
+    "underline": "خط تحت النص",
+    "strikeThrough": "خط وسط النص",
+    "justifyLeft": "محاذاة لليسار",
+    "justifyCenter": "محاذاة للوسط",
+    "justifyRight": "محاذاة لليمين",
+    "justifyFull": "ضبط كامل",
+    "foreColor": "لون الخط",
+    "bgColor": "لون الخلفية",
+    "bulletList": "قائمة نقطية",
+    "numberList": "قائمة مرقمة",
+    "insertLink": "إدراج رابط",
+    "removeLink": "إزالة الرابط",
+    "clearFormat": "مسح التنسيق",
+    "viewHtml": "عرض كود HTML",
+    "formatting": "تنسيق الخط",
+    "paragraph": "فقرة عادية",
+    "heading1": "عنوان رئيسي H1",
+    "heading2": "عنوان فرعي H2",
+    "heading3": "عنوان H3",
+    "codeBlock": "كود برمجى",
+    "linkUrl": "رابط URL",
+    "linkText": "النص المعروض (اختياري)",
+    "linkTextPlaceholder": "اضغط هنا للزيارة...",
+    "cancel": "إلغاء",
+    "insert": "إدراج",
+    "rawHtmlPlaceholder": "<p>اكتب كود HTML هنا...</p>"
+  },
+  "clear": "مسح",
+  "today": "اليوم",
+  "theme": {
+    "switchToDark": "التبديل إلى الوضع الداكن",
+    "switchToLight": "التبديل إلى الوضع الفاتح",
+    "toggle": "تبديل المظهر"
+  },
+  "a11y": {
+    "hidePassword": "إخفاء كلمة المرور",
+    "showPassword": "إظهار كلمة المرور",
+    "copy": "نسخ",
+    "scrollToTop": "العودة إلى أعلى الصفحة",
+    "breadcrumb": "مسار التنقل",
+    "previousItems": "العناصر السابقة",
+    "nextItems": "العناصر التالية",
+    "aboutImageAlt": "فريق وفرع صيدلية يحيى",
+    "heroImageAlt": "صيدلي من صيدلية يحيى",
+    "expandSidebar": "توسيع القائمة الجانبية",
+    "collapseSidebar": "طي القائمة الجانبية",
+    "close": "إغلاق"
   }
 }

@@ -5,6 +5,8 @@
   "errorOccurred": "An unexpected error occurred",
   "tryAgainLater": "Please try again later",
   "retry": "Retry",
+  "cancel": "Cancel",
+  "confirm": "Confirm",
   "retrying": "Retrying...",
   "switchLanguage": "العربية",
   "currentLanguage": "English",
@@ -13,7 +15,9 @@
     "products": "Medicines & Products",
     "about": "About Us",
     "contact": "Contact Us",
-    "dashboard": "Dashboard"
+    "dashboard": "Dashboard",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
   },
   "announcement": {
     "texts": [
@@ -32,7 +36,8 @@
     "rights": "All rights reserved © 2026 Yahia Pharmacy",
     "developedBy": "Developed by",
     "helpCenter": "Help Center",
-    "aboutApp": "About Pharmacy"
+    "aboutApp": "About Pharmacy",
+    "doctorName": "Dr/ Youssif Yahia"
   },
   "toast": {
     "loginRequired": "Please log in first to continue"
@@ -48,6 +53,123 @@
       "title": "Page Not Found",
       "subtitle": "Sorry, the page you are looking for does not exist or has been moved.",
       "backButton": "Back to Home"
+    },
+    "serverError": {
+      "code": "500",
+      "title": "Something went wrong",
+      "subtitle": "Sorry, something went wrong on our side. Please try again or go back to the home page.",
+      "retryButton": "Try Again"
     }
+  },
+  "currency": "EGP",
+  "whatsapp": {
+    "notConfigured": "The WhatsApp number is not configured yet, please try again later",
+    "order": {
+      "greeting": "Hello, I would like to order this item from Yahia Pharmacy 💊:",
+      "product": "• Product: *{{name}}*",
+      "category": "• Category: {{category}}",
+      "offerPrice": "• Offer Price: *{{price}} {{currency}}* (was ~{{originalPrice}} {{currency}}~)",
+      "price": "• Price: *{{price}} {{currency}}*",
+      "code": "• SKU/ID: #{{id}}",
+      "note": "• Notes: {{note}}",
+      "confirm": "📍 Please confirm product availability and delivery details to my address."
+    },
+    "prescription": "Hello, I would like to send my medical prescription 📋 for preparation and delivery to my address.\n\n(Prescription photo attached in next message)",
+    "consultation": "Hello, I would like to consult the pharmacist regarding a medical inquiry or medication 🩺",
+    "floatingLabel": "Chat with Pharmacist",
+    "contact": {
+      "greeting": "Hello, I have an inquiry from the Yahia Pharmacy website contact page 💊:",
+      "name": "• Name: {{name}}",
+      "phone": "• Phone: {{phone}}",
+      "subject": "• Subject: {{subject}}",
+      "message": "• Message: {{message}}"
+    }
+  },
+  "brand": {
+    "name": "Yahia Pharmacy",
+    "tagline": "Dr. Youssif Yahia",
+    "documentTitle": "{{name}} | {{tagline}}"
+  },
+  "languageAndTheme": "Language & Theme:",
+  "copied": "Copied!",
+  "loadingScreen": {
+    "subtitle": "Yahia Pharmacy .. Preparing healthcare services..."
+  },
+  "pagination": {
+    "previous": "Previous page",
+    "next": "Next page"
+  },
+  "chunkError": {
+    "title": "Failed to load page",
+    "description": "An error occurred while loading a page component. Please try reconnecting.",
+    "retry": "Retry Loading",
+    "reload": "Reload Page",
+    "cooldown": "Please wait {{seconds}} seconds before reloading again."
+  },
+  "language": {
+    "ar": "العربية",
+    "en": "English",
+    "badge": {
+      "ar": "عربي",
+      "en": "EN"
+    },
+    "switchTo": {
+      "ar": "Switch to Arabic",
+      "en": "Switch to English"
+    },
+    "toggle": "Toggle language to {{language}}"
+  },
+  "editor": {
+    "undo": "Undo",
+    "redo": "Redo",
+    "bold": "Bold",
+    "italic": "Italic",
+    "underline": "Underline",
+    "strikeThrough": "Strikethrough",
+    "justifyLeft": "Align Left",
+    "justifyCenter": "Align Center",
+    "justifyRight": "Align Right",
+    "justifyFull": "Justify",
+    "foreColor": "Text Color",
+    "bgColor": "Background Color",
+    "bulletList": "Bulleted List",
+    "numberList": "Numbered List",
+    "insertLink": "Insert Link",
+    "removeLink": "Remove Link",
+    "clearFormat": "Clear Formatting",
+    "viewHtml": "View HTML Source",
+    "formatting": "Formatting",
+    "paragraph": "Normal Text",
+    "heading1": "Heading 1",
+    "heading2": "Heading 2",
+    "heading3": "Heading 3",
+    "codeBlock": "Code Block",
+    "linkUrl": "Link URL",
+    "linkText": "Link Text (Optional)",
+    "linkTextPlaceholder": "Click here to visit...",
+    "cancel": "Cancel",
+    "insert": "Insert",
+    "rawHtmlPlaceholder": "<p>Write raw HTML here...</p>"
+  },
+  "clear": "Clear",
+  "today": "Today",
+  "theme": {
+    "switchToDark": "Switch to dark mode",
+    "switchToLight": "Switch to light mode",
+    "toggle": "Toggle theme"
+  },
+  "a11y": {
+    "hidePassword": "Hide password",
+    "showPassword": "Show password",
+    "copy": "Copy",
+    "scrollToTop": "Scroll to top",
+    "breadcrumb": "Breadcrumb",
+    "previousItems": "Previous items",
+    "nextItems": "Next items",
+    "aboutImageAlt": "Yahia Pharmacy store and team",
+    "heroImageAlt": "Yahia Pharmacy pharmacist",
+    "expandSidebar": "Expand sidebar",
+    "collapseSidebar": "Collapse sidebar",
+    "close": "Close"
   }
 }

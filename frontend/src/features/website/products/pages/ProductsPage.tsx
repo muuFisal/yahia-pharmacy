@@ -8,7 +8,8 @@ import { Badge } from '@/components/ui/Badge/Badge';
 import { Input } from '@/components/ui/Input/Input';
 import { ProductCard } from '../../components/cards/ProductCard';
 import { WhatsAppIcon } from '@/components/shared/WhatsAppIcon';
-import { createPrescriptionWhatsAppUrl } from '../../utils/whatsapp';
+import { useWhatsApp } from '@/hooks/useWhatsApp';
+import { buildPrescriptionMessage } from '../../utils/whatsappMessages';
 import {
   PHARMACY_REGULAR_PRODUCTS,
   PHARMACY_OFFERS,
@@ -20,6 +21,7 @@ type SortOption = 'popular' | 'price-asc' | 'price-desc' | 'rating';
 
 export const ProductsPage: React.FC = () => {
   const { t, i18n } = useTranslation('products');
+  const { open } = useWhatsApp();
   const isEn = i18n.language === 'en';
 
   // Combine regular products and offer products for full catalog
@@ -372,7 +374,7 @@ export const ProductsPage: React.FC = () => {
         <div className="mb-6 text-start">
           <div className="flex items-center gap-2 text-xs text-on-surface-variant mb-2">
             <Link to="/" className="hover:text-primary transition-colors">
-              {isEn ? 'Home' : 'الرئيسية'}
+              {t('common:nav.home')}
             </Link>
             <span>/</span>
             <span className="text-primary font-bold">{t('title')}</span>
@@ -391,10 +393,7 @@ export const ProductsPage: React.FC = () => {
             {/* Quick WhatsApp Prescription Button */}
             <Button
               size="sm"
-              onClick={() => {
-                const url = createPrescriptionWhatsAppUrl();
-                window.open(url, '_blank', 'noopener,noreferrer');
-              }}
+              onClick={() => open(buildPrescriptionMessage(t))}
               className="bg-primary hover:bg-primary-container text-white shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 gap-2 text-xs font-bold shrink-0 transition-all duration-300 group"
             >
               <WhatsAppIcon className="w-4 h-4" />
@@ -504,7 +503,7 @@ export const ProductsPage: React.FC = () => {
                 </span>
                 {selectedCategory !== 'all' && (
                   <span className="text-xs text-on-surface-variant font-normal hidden sm:inline">
-                    ({isEn ? 'In: ' : 'في قسم: '}<strong className="text-on-surface font-bold">
+                    ({t('inCategory')}{' '}<strong className="text-on-surface font-bold">
                       {isEn ? (PHARMACY_CATEGORIES.find(c => c.name === selectedCategory)?.nameEn || selectedCategory) : selectedCategory}
                     </strong>)
                   </span>

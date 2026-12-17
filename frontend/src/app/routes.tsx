@@ -14,11 +14,20 @@ import {
   importForbiddenPage,
 } from './routeImporters';
 import { RequireGuest } from '../features/dashboard/guards/RequireGuest';
+import { RequirePermission } from '../features/dashboard/guards/RequirePermission';
+import { PERMISSIONS } from '../config/permissions';
 
 // ── Dashboard Routes (nested under DashboardLayout) ─────────
 const dashboardRoutes = (
   <>
-    <Route index element={lazyRoute(importDashboardOverview)} />
+    <Route
+      index
+      element={
+        <RequirePermission permission={PERMISSIONS.DASHBOARD.OVERVIEW_VIEW}>
+          {lazyRoute(importDashboardOverview)}
+        </RequirePermission>
+      }
+    />
     <Route path="forbidden" element={lazyRoute(importForbiddenPage)} />
     <Route path="*" element={lazyRoute(importNotFoundPage)} />
   </>
@@ -40,14 +49,6 @@ export const AppRouter: React.FC = () => {
         {/* ── Dashboard Routes ── */}
         <Route
           path="/admin/login"
-          element={
-            <RequireGuest>
-              {standaloneLazyRoute(importAdminLoginPage)}
-            </RequireGuest>
-          }
-        />
-        <Route
-          path="/dashboard/login"
           element={
             <RequireGuest>
               {standaloneLazyRoute(importAdminLoginPage)}

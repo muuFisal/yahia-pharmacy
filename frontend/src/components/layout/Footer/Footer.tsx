@@ -2,29 +2,28 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useBranding } from '../../../hooks/useBranding';
-import { useLanguage } from '../../../hooks/useLanguage';
-import { formatWhatsappUrl } from '../../../utils/html';
+import { safeExternalUrl } from '../../../lib/safeUrl';
+import { toWhatsAppHref } from '../../../lib/whatsapp';
+import { env } from '../../../lib/env';
 
 export const Footer: React.FC = () => {
   const { t } = useTranslation();
   const { brandName, settings } = useBranding();
-  const { language } = useLanguage();
-  const isArabic = language === 'ar';
 
   const logoSrc = settings?.logo || '/logo-icon.png';
+  const contactEmail = settings?.contactEmail || env.CONTACT_EMAIL;
 
   const socialLinks = settings?.socialLinks;
-  const facebookUrl = settings ? socialLinks?.facebook : '#';
-  const whatsappRaw = settings ? socialLinks?.whatsapp : '#';
-  const whatsappUrl = formatWhatsappUrl(whatsappRaw);
-  const instagramUrl = settings ? socialLinks?.instagram : '#';
-  const youtubeUrl = settings ? socialLinks?.youtube : '#';
-  const tiktokUrl = settings ? socialLinks?.tiktok : null;
-  const xUrl = settings ? socialLinks?.xUrl : '#';
-  const linkedinUrl = settings ? socialLinks?.linkedin : null;
+  const facebookUrl = safeExternalUrl(socialLinks?.facebook);
+  const whatsappUrl = toWhatsAppHref(socialLinks?.whatsapp);
+  const instagramUrl = safeExternalUrl(socialLinks?.instagram);
+  const youtubeUrl = safeExternalUrl(socialLinks?.youtube);
+  const tiktokUrl = safeExternalUrl(socialLinks?.tiktok);
+  const xUrl = safeExternalUrl(socialLinks?.xUrl);
+  const linkedinUrl = safeExternalUrl(socialLinks?.linkedin);
 
   return (
-    <footer className="bg-surface-container-highest dark:bg-slate-950 full-width pt-12 pb-6 mt-16 border-t border-slate-200 dark:border-slate-800/60 text-on-surface transition-colors duration-300">
+    <footer className="bg-footer-surface dark:bg-footer-surface full-width pt-12 pb-6 mt-16 border-t border-footer-border dark:border-footer-border text-on-surface transition-colors duration-300">
       {/* 4-Column Balanced Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto text-start">
         {/* Column 1: Brand & Slogan */}
@@ -42,8 +41,8 @@ export const Footer: React.FC = () => {
               <span className="font-bold text-lg text-primary dark:text-primary-container leading-tight font-primary">
                 {brandName}
               </span>
-              <span className="text-[11px] text-on-surface-variant font-medium leading-tight">
-                {isArabic ? 'د/ يوسف يحيى' : 'Dr/ Youssif Yahia'}
+              <span className="text-2xs text-on-surface-variant font-medium leading-tight">
+                {t('footer.doctorName')}
               </span>
             </div>
           </Link>
@@ -60,23 +59,23 @@ export const Footer: React.FC = () => {
           </h4>
           <div className="flex flex-col gap-2.5 mt-2">
             <Link to="/" className="text-on-surface-variant hover:text-primary dark:hover:text-primary-container transition-all font-body-md text-sm flex items-center gap-1.5 hover:translate-x-1 rtl:hover:-translate-x-1 duration-200">
-              <span className="material-symbols-outlined text-[16px] rtl:rotate-180 text-primary shrink-0">chevron_right</span>
+              <span className="material-symbols-outlined text-icon-sm rtl:rotate-180 text-primary shrink-0">chevron_right</span>
               {t('nav.home')}
             </Link>
             <Link to="/products" className="text-on-surface-variant hover:text-primary dark:hover:text-primary-container transition-all font-body-md text-sm flex items-center gap-1.5 hover:translate-x-1 rtl:hover:-translate-x-1 duration-200">
-              <span className="material-symbols-outlined text-[16px] rtl:rotate-180 text-primary shrink-0">chevron_right</span>
+              <span className="material-symbols-outlined text-icon-sm rtl:rotate-180 text-primary shrink-0">chevron_right</span>
               {t('nav.products')}
             </Link>
             <Link to="/about" className="text-on-surface-variant hover:text-primary dark:hover:text-primary-container transition-all font-body-md text-sm flex items-center gap-1.5 hover:translate-x-1 rtl:hover:-translate-x-1 duration-200">
-              <span className="material-symbols-outlined text-[16px] rtl:rotate-180 text-primary shrink-0">chevron_right</span>
+              <span className="material-symbols-outlined text-icon-sm rtl:rotate-180 text-primary shrink-0">chevron_right</span>
               {t('nav.about')}
             </Link>
             <Link to="/contact" className="text-on-surface-variant hover:text-primary dark:hover:text-primary-container transition-all font-body-md text-sm flex items-center gap-1.5 hover:translate-x-1 rtl:hover:-translate-x-1 duration-200">
-              <span className="material-symbols-outlined text-[16px] rtl:rotate-180 text-primary shrink-0">chevron_right</span>
+              <span className="material-symbols-outlined text-icon-sm rtl:rotate-180 text-primary shrink-0">chevron_right</span>
               {t('nav.contact')}
             </Link>
             <Link to="/admin/login" className="text-on-surface-variant hover:text-primary dark:hover:text-primary-container transition-all font-body-md text-sm flex items-center gap-1.5 hover:translate-x-1 rtl:hover:-translate-x-1 duration-200">
-              <span className="material-symbols-outlined text-[16px] text-primary shrink-0">dashboard</span>
+              <span className="material-symbols-outlined text-icon-sm text-primary shrink-0">dashboard</span>
               {t('nav.dashboard')}
             </Link>
           </div>
@@ -90,11 +89,11 @@ export const Footer: React.FC = () => {
           </h4>
           <div className="flex flex-col gap-2.5 mt-2">
             <Link to="/about" className="text-on-surface-variant hover:text-primary dark:hover:text-primary-container transition-all font-body-md text-sm flex items-center gap-1.5 hover:translate-x-1 rtl:hover:-translate-x-1 duration-200">
-              <span className="material-symbols-outlined text-[16px] rtl:rotate-180 text-primary shrink-0">chevron_right</span>
+              <span className="material-symbols-outlined text-icon-sm rtl:rotate-180 text-primary shrink-0">chevron_right</span>
               {t('footer.aboutApp')}
             </Link>
             <Link to="/contact" className="text-on-surface-variant hover:text-primary dark:hover:text-primary-container transition-all font-body-md text-sm flex items-center gap-1.5 hover:translate-x-1 rtl:hover:-translate-x-1 duration-200">
-              <span className="material-symbols-outlined text-[16px] rtl:rotate-180 text-primary shrink-0">chevron_right</span>
+              <span className="material-symbols-outlined text-icon-sm rtl:rotate-180 text-primary shrink-0">chevron_right</span>
               {t('footer.helpCenter')}
             </Link>
           </div>
@@ -107,19 +106,21 @@ export const Footer: React.FC = () => {
             <span className="absolute bottom-0 start-0 w-8 h-0.5 bg-primary rounded-full block" />
           </h4>
           <div className="flex flex-col gap-4 mt-2">
-            <a 
-              href={`mailto:${settings?.contactEmail || 'dr.youssif.yahia@gmail.com'}`} 
-              className="text-on-surface-variant hover:text-primary dark:hover:text-primary-container transition-colors font-body-md text-sm flex items-center gap-2 hover:underline"
-            >
-              <span className="material-symbols-outlined text-primary text-[18px]">mail</span>
-              {settings?.contactEmail || 'dr.youssif.yahia@gmail.com'}
-            </a>
+            {contactEmail && (
+              <a
+                href={`mailto:${contactEmail}`}
+                className="text-on-surface-variant hover:text-primary dark:hover:text-primary-container transition-colors font-body-md text-sm flex items-center gap-2 hover:underline"
+              >
+                <span className="material-symbols-outlined text-primary text-icon-md">mail</span>
+                {contactEmail}
+              </a>
+            )}
             {settings?.contactPhone && (
               <a 
                 href={`tel:${settings.contactPhone}`} 
                 className="text-on-surface-variant hover:text-primary dark:hover:text-primary-container transition-colors font-body-md text-sm flex items-center gap-2 hover:underline"
               >
-                <span className="material-symbols-outlined text-primary text-[18px]">phone</span>
+                <span className="material-symbols-outlined text-primary text-icon-md">phone</span>
                 {settings.contactPhone}
               </a>
             )}
@@ -130,12 +131,12 @@ export const Footer: React.FC = () => {
                 {t('footer.followUs')}
               </span>
               <div className="flex gap-2.5 flex-wrap justify-start">
-                {facebookUrl && facebookUrl !== '#' && (
+                {facebookUrl && (
                   <a
                     href={facebookUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-9 h-9 rounded-xl bg-slate-200/80 dark:bg-white/[0.06] hover:bg-[#1877f2] flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 text-slate-600 dark:text-slate-400 hover:text-white"
+                    className="w-9 h-9 rounded-xl bg-social-chip dark:bg-social-chip hover:bg-social-facebook flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 text-on-surface-variant dark:text-on-surface-variant hover:text-white"
                     aria-label="Facebook"
                   >
                     <svg className="w-[18px] h-[18px]" fill="currentColor" viewBox="0 0 24 24">
@@ -144,12 +145,12 @@ export const Footer: React.FC = () => {
                   </a>
                 )}
 
-                {whatsappUrl && whatsappUrl !== '#' && (
+                {whatsappUrl && (
                   <a
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-9 h-9 rounded-xl bg-slate-200/80 dark:bg-white/[0.06] hover:bg-[#25d366] flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 text-slate-600 dark:text-slate-400 hover:text-white"
+                    className="w-9 h-9 rounded-xl bg-social-chip dark:bg-social-chip hover:bg-social-whatsapp flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 text-on-surface-variant dark:text-on-surface-variant hover:text-white"
                     aria-label="WhatsApp"
                   >
                     <svg className="w-[18px] h-[18px]" fill="currentColor" viewBox="0 0 24 24">
@@ -158,12 +159,12 @@ export const Footer: React.FC = () => {
                   </a>
                 )}
 
-                {instagramUrl && instagramUrl !== '#' && (
+                {instagramUrl && (
                   <a
                     href={instagramUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-9 h-9 rounded-xl bg-slate-200/80 dark:bg-white/[0.06] hover:bg-[#e4405f] flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 text-slate-600 dark:text-slate-400 hover:text-white"
+                    className="w-9 h-9 rounded-xl bg-social-chip dark:bg-social-chip hover:bg-social-instagram flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 text-on-surface-variant dark:text-on-surface-variant hover:text-white"
                     aria-label="Instagram"
                   >
                     <svg className="w-[18px] h-[18px]" fill="currentColor" viewBox="0 0 24 24">
@@ -172,12 +173,12 @@ export const Footer: React.FC = () => {
                   </a>
                 )}
 
-                {youtubeUrl && youtubeUrl !== '#' && (
+                {youtubeUrl && (
                   <a
                     href={youtubeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-9 h-9 rounded-xl bg-slate-200/80 dark:bg-white/[0.06] hover:bg-[#ff0000] flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 text-slate-600 dark:text-slate-400 hover:text-white"
+                    className="w-9 h-9 rounded-xl bg-social-chip dark:bg-social-chip hover:bg-social-youtube flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 text-on-surface-variant dark:text-on-surface-variant hover:text-white"
                     aria-label="YouTube"
                   >
                     <svg className="w-[18px] h-[18px]" fill="currentColor" viewBox="0 0 24 24">
@@ -186,36 +187,36 @@ export const Footer: React.FC = () => {
                   </a>
                 )}
 
-                {tiktokUrl && tiktokUrl !== '#' && (
+                {tiktokUrl && (
                   <a
                     href={tiktokUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-9 h-9 rounded-xl bg-slate-200/80 dark:bg-white/[0.06] hover:bg-black flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 text-slate-600 dark:text-slate-400 hover:text-white"
+                    className="w-9 h-9 rounded-xl bg-social-chip dark:bg-social-chip hover:bg-social-tiktok flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 text-on-surface-variant dark:text-on-surface-variant hover:text-white"
                     aria-label="TikTok"
                   >
-                    <span className="material-symbols-outlined text-[18px]">music_note</span>
+                    <span className="material-symbols-outlined text-icon-md">music_note</span>
                   </a>
                 )}
 
-                {xUrl && xUrl !== '#' && (
+                {xUrl && (
                   <a
                     href={xUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-9 h-9 rounded-xl bg-slate-200/80 dark:bg-white/[0.06] hover:bg-black flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 text-slate-600 dark:text-slate-400 hover:text-white"
+                    className="w-9 h-9 rounded-xl bg-social-chip dark:bg-social-chip hover:bg-social-x-black flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 text-on-surface-variant dark:text-on-surface-variant hover:text-white"
                     aria-label="X"
                   >
                     <span className="text-xs font-black">𝕏</span>
                   </a>
                 )}
 
-                {linkedinUrl && linkedinUrl !== '#' && (
+                {linkedinUrl && (
                   <a
                     href={linkedinUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-9 h-9 rounded-xl bg-slate-200/80 dark:bg-white/[0.06] hover:bg-[#0a66c2] flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 text-slate-600 dark:text-slate-400 hover:text-white"
+                    className="w-9 h-9 rounded-xl bg-social-chip dark:bg-social-chip hover:bg-social-linkedin flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 text-on-surface-variant dark:text-on-surface-variant hover:text-white"
                     aria-label="LinkedIn"
                   >
                     <span className="text-xs font-black">in</span>
@@ -228,7 +229,7 @@ export const Footer: React.FC = () => {
       </div>
 
       {/* Footer Bottom Bar */}
-      <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop mt-8 pt-4 border-t border-slate-200 dark:border-slate-800/50 flex flex-col sm:flex-row justify-between items-center gap-2 text-center">
+      <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop mt-8 pt-4 border-t border-footer-divider dark:border-footer-divider flex flex-col sm:flex-row justify-between items-center gap-2 text-center">
         <p className="text-on-surface-variant font-body-md text-xs">
           {t('footer.rights')}
         </p>

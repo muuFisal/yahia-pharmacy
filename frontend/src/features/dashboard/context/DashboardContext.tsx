@@ -1,22 +1,13 @@
-import React, { createContext, useContext } from 'react';
-
-export interface AdminProfile {
-  nameAr: string;
-  nameEn: string;
-  roleAr: string;
-  roleEn: string;
-  avatar: string;
-  email: string;
-  phone: string;
-}
+import { createContext, useContext } from 'react';
+import type { DashboardUser } from '@/types/api';
 
 export interface DashboardContextType {
   isCollapsed: boolean;
   setIsCollapsed: (v: boolean) => void;
   isMobileOpen: boolean;
   setIsMobileOpen: (v: boolean) => void;
-  adminProfile: AdminProfile;
-  setAdminProfile: React.Dispatch<React.SetStateAction<AdminProfile>>;
+  /** The authenticated admin, always loaded from the server */
+  adminProfile: DashboardUser;
   /** Permission strings from the backend (e.g. "dashboard.orders.view") */
   userPermissions: string[];
   /** Role strings from the backend (e.g. "admin") */

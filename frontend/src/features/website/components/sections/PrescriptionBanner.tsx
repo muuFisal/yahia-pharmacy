@@ -3,14 +3,15 @@ import { useTranslation } from 'react-i18next';
 import { Container } from '@/components/ui/Container/Container';
 import { Button } from '@/components/ui/Button/Button';
 import { WhatsAppIcon } from '@/components/shared/WhatsAppIcon';
-import { createPrescriptionWhatsAppUrl } from '../../utils/whatsapp';
+import { useWhatsApp } from '@/hooks/useWhatsApp';
+import { buildPrescriptionMessage } from '../../utils/whatsappMessages';
 
 export const PrescriptionBanner: React.FC = () => {
   const { t } = useTranslation('home');
+  const { open } = useWhatsApp();
 
   const handleSendPrescription = () => {
-    const url = createPrescriptionWhatsAppUrl();
-    window.open(url, '_blank', 'noopener,noreferrer');
+    open(buildPrescriptionMessage(t));
   };
 
   return (
@@ -25,7 +26,7 @@ export const PrescriptionBanner: React.FC = () => {
             {/* Text details (8 cols) */}
             <div className="lg:col-span-8 flex flex-col gap-3 text-start">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-white text-xs font-bold self-start border border-white/20">
-                <span className="material-symbols-outlined text-[16px]">receipt_long</span>
+                <span className="material-symbols-outlined text-icon-sm">receipt_long</span>
                 <span>{t('prescription.pill')}</span>
               </div>
 
@@ -39,15 +40,15 @@ export const PrescriptionBanner: React.FC = () => {
 
               <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-white/80 pt-2 font-medium">
                 <span className="flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-[18px]">check_circle</span>
+                  <span className="material-symbols-outlined text-icon-md">check_circle</span>
                   {t('prescription.check1')}
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-[18px]">check_circle</span>
+                  <span className="material-symbols-outlined text-icon-md">check_circle</span>
                   {t('prescription.check2')}
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-[18px]">check_circle</span>
+                  <span className="material-symbols-outlined text-icon-md">check_circle</span>
                   {t('prescription.check3')}
                 </span>
               </div>
@@ -58,7 +59,7 @@ export const PrescriptionBanner: React.FC = () => {
               <Button
                 size="lg"
                 onClick={handleSendPrescription}
-                className="bg-white hover:bg-slate-50 text-slate-900 border-0 shadow-2xl shadow-black/20 hover:scale-105 transition-all duration-300 gap-2.5 font-bold text-base w-full sm:w-auto group"
+                className="bg-white hover:bg-banner-cta-hover text-banner-cta-text border-0 shadow-2xl shadow-black/20 hover:scale-105 transition-all duration-300 gap-2.5 font-bold text-base w-full sm:w-auto group"
               >
                 <WhatsAppIcon className="w-6 h-6" />
                 <span>{t('prescription.cta')}</span>

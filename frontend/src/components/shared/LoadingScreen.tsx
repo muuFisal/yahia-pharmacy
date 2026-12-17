@@ -1,13 +1,13 @@
 import React from 'react';
-import { useLanguage } from '@/hooks/useLanguage';
+import { useTranslation } from 'react-i18next';
 import { useBranding } from '@/hooks/useBranding';
 
 export const LoadingScreen: React.FC = () => {
-  const { language } = useLanguage();
+  const { t } = useTranslation();
   const { brandName, settings } = useBranding();
 
   return (
-    <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-slate-50/90 dark:bg-slate-950/95 backdrop-blur-xl transition-all duration-500">
+    <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-loading-scrim dark:bg-loading-scrim backdrop-blur-xl transition-all duration-500">
       {/* CSS Styles for custom premium loading animations */}
       <style>{`
         @keyframes pulse-glowing {
@@ -55,7 +55,7 @@ export const LoadingScreen: React.FC = () => {
         <div className="absolute w-40 h-40 rounded-full border-r-2 border-l-2 border-primary dark:border-primary-container animate-orbit-ccw"></div>
 
         {/* Center Logo Box */}
-        <div className="absolute w-28 h-28 bg-white dark:bg-slate-900 rounded-3xl flex flex-col items-center justify-center shadow-2xl shadow-primary/20 border border-primary/10 animate-pulse-glowing p-2">
+        <div className="absolute w-28 h-28 bg-panel dark:bg-panel rounded-3xl flex flex-col items-center justify-center shadow-2xl shadow-primary/20 border border-primary/10 animate-pulse-glowing p-2">
           <img
             src={settings?.logo || '/logo-icon.png'}
             alt={brandName}
@@ -73,7 +73,7 @@ export const LoadingScreen: React.FC = () => {
           {brandName}
         </h2>
         <p className="text-sm font-medium text-primary dark:text-primary-container animate-pulse-text">
-          {language === 'ar' ? 'صيدلية يحيى .. جاري تحضير الخدمات...' : 'Yahia Pharmacy .. Preparing healthcare services...'}
+          {t('common:loadingScreen.subtitle')}
         </p>
       </div>
 

@@ -26,7 +26,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   type = 'danger',
   isLoading = false,
 }) => {
-  const { t } = useTranslation('dashboard');
+  const { t } = useTranslation('common');
 
   const icons = {
     danger: {
@@ -35,7 +35,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
     },
     warning: {
       symbol: 'warning',
-      colorClass: 'text-amber-600 bg-amber-500/10 dark:text-amber-400 dark:bg-amber-500/20',
+      colorClass: 'text-warning dark:text-warning bg-warning-accent/10 dark:bg-warning-accent/20',
     },
     info: {
       symbol: 'info',
@@ -43,7 +43,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
     },
     success: {
       symbol: 'check_circle',
-      colorClass: 'text-green-600 bg-green-500/10 dark:text-green-400 dark:bg-green-500/20',
+      colorClass: 'text-positive dark:text-positive bg-positive-accent/10 dark:bg-positive-accent/20',
     },
   };
 
@@ -54,7 +54,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
       <div className="flex flex-col items-center text-center gap-5 mt-2 animate-in fade-in zoom-in-95 duration-200">
         {/* Type Icon Circle */}
         <div className={`w-14 h-14 rounded-full flex items-center justify-center ${currentType.colorClass}`}>
-          <span className="material-symbols-outlined text-[32px]">{currentType.symbol}</span>
+          <span className="material-symbols-outlined text-icon-4xl">{currentType.symbol}</span>
         </div>
 
         {/* Title & Description */}
@@ -76,7 +76,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
             className="flex-1 py-2.5 rounded-xl font-bold text-xs"
             disabled={isLoading}
           >
-            {cancelText || t('branches.cancel')}
+            {cancelText || t('cancel')}
           </Button>
           <Button
             type="button"
@@ -85,7 +85,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
             className={type === 'danger' ? 'flex-1 py-2.5 rounded-xl font-bold text-xs bg-error hover:bg-error/90 text-white shadow-md shadow-error/15 active:scale-95 focus:ring-error' : 'flex-1 py-2.5 rounded-xl font-bold text-xs'}
             isLoading={isLoading}
           >
-            {confirmText || t('branches.confirm')}
+            {confirmText || t('confirm')}
           </Button>
         </div>
       </div>

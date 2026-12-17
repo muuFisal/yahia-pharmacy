@@ -12,8 +12,6 @@ import staticAr from '../locales/ar/static.json';
 import staticEn from '../locales/en/static.json';
 import authAr from '../locales/ar/auth.json';
 import authEn from '../locales/en/auth.json';
-import profileAr from '../locales/ar/profile.json';
-import profileEn from '../locales/en/profile.json';
 import dashboardAr from '../locales/ar/dashboard.json';
 import dashboardEn from '../locales/en/dashboard.json';
 
@@ -24,7 +22,6 @@ const resources = {
     products: productsAr,
     static: staticAr,
     auth: authAr,
-    profile: profileAr,
     dashboard: dashboardAr,
   },
   en: {
@@ -33,12 +30,26 @@ const resources = {
     products: productsEn,
     static: staticEn,
     auth: authEn,
-    profile: profileEn,
     dashboard: dashboardEn,
   },
 };
 
-const savedLang = (typeof localStorage !== 'undefined' && localStorage.getItem('language')) || 'ar';
+/**
+ * localStorage key holding the visitor's language. `LanguageProvider` is the only
+ * writer; this bootstrap is the only reader (it needs the value synchronously, before
+ * React mounts, so the first render and <html dir/lang> are already correct).
+ */
+export const LANGUAGE_STORAGE_KEY = 'language';
+
+export type AppLanguage = 'ar' | 'en';
+
+/** Anything other than a supported code (corrupt storage, 'fr', 'en-US', ...) falls back to Arabic. */
+export const normalizeLanguage = (value: string | null | undefined): AppLanguage =>
+  value === 'en' ? 'en' : 'ar';
+
+const savedLang: AppLanguage = normalizeLanguage(
+  typeof localStorage !== 'undefined' ? localStorage.getItem(LANGUAGE_STORAGE_KEY) : null,
+);
 
 export const viteBackend = {
   type: 'backend' as const,
@@ -60,7 +71,7 @@ i18n
     lng: savedLang,
     fallbackLng: 'ar',
     defaultNS: 'common',
-    ns: ['common', 'home', 'products', 'auth', 'profile', 'static', 'dashboard'],
+    ns: ['common', 'home', 'products', 'auth', 'static', 'dashboard'],
     interpolation: {
       escapeValue: false,
     },
@@ -75,9 +86,6 @@ export const updateDocumentDirection = (lng: string) => {
     const dir = lng === 'ar' ? 'rtl' : 'ltr';
     document.documentElement.dir = dir;
     document.documentElement.lang = lng;
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem('language', lng);
-    }
   }
 };
 
@@ -111,16 +119,6 @@ export function getRouteNamespaces(pathname: string, basename = ''): string[] {
     return ['common', 'dashboard'];
   }
   if (
-    p.startsWith('/profile') ||
-    p.startsWith('/orders') ||
-    p.startsWith('/my-codes') ||
-    p.startsWith('/purchased-codes') ||
-    p.startsWith('/addresses') ||
-    p.startsWith('/support')
-  ) {
-    return ['common', 'profile'];
-  }
-  if (
     p.startsWith('/products') ||
     p.startsWith('/cart') ||
     p.startsWith('/checkout') ||
@@ -138,13 +136,11 @@ export function getRouteNamespaces(pathname: string, basename = ''): string[] {
     p.startsWith('/terms') ||
     p.startsWith('/privacy') ||
     p.startsWith('/about') ||
-    p.startsWith('/contact') ||
-    p.startsWith('/refund') ||
-    p.startsWith('/refund-policy')
+    p.startsWith('/contact')
   ) {
     return ['common', 'static'];
   }
-  if (p === '/' || p.startsWith('/teachers')) {
+  if (p === '/') {
     return ['common', 'home'];
   }
   return ['common'];

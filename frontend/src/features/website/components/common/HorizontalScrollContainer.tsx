@@ -1,4 +1,5 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/cn';
 
 interface HorizontalScrollContainerProps {
@@ -18,6 +19,7 @@ export const HorizontalScrollContainer: React.FC<HorizontalScrollContainerProps>
   controlsPosition = 'sides',
   scrollAmount = 340
 }) => {
+  const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(true);
@@ -112,15 +114,15 @@ export const HorizontalScrollContainer: React.FC<HorizontalScrollContainerProps>
             type="button"
             onClick={() => handleScroll('prev')}
             disabled={!canScrollPrev}
-            aria-label="Previous items"
+            aria-label={t('common:a11y.previousItems')}
             className={cn(
               'absolute top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full flex items-center justify-center transition-all duration-300 shadow-xl border backdrop-blur-md active:scale-90',
               'start-0 sm:-start-4',
-              'bg-surface/90 dark:bg-slate-900/90 text-on-surface border-outline-variant/30 hover:bg-primary hover:text-white dark:hover:bg-primary',
+              'bg-surface/90 dark:bg-glass-surface-90 text-on-surface border-outline-variant/30 hover:bg-primary hover:text-white dark:hover:bg-primary',
               'disabled:opacity-0 disabled:pointer-events-none opacity-90 sm:opacity-0 sm:group-hover/scroll-container:opacity-100'
             )}
           >
-            <span className="material-symbols-outlined text-[24px] rtl:rotate-180">
+            <span className="material-symbols-outlined text-icon-2xl rtl:rotate-180">
               chevron_left
             </span>
           </button>
@@ -130,15 +132,15 @@ export const HorizontalScrollContainer: React.FC<HorizontalScrollContainerProps>
             type="button"
             onClick={() => handleScroll('next')}
             disabled={!canScrollNext}
-            aria-label="Next items"
+            aria-label={t('common:a11y.nextItems')}
             className={cn(
               'absolute top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full flex items-center justify-center transition-all duration-300 shadow-xl border backdrop-blur-md active:scale-90',
               'end-0 sm:-end-4',
-              'bg-surface/90 dark:bg-slate-900/90 text-on-surface border-outline-variant/30 hover:bg-primary hover:text-white dark:hover:bg-primary',
+              'bg-surface/90 dark:bg-glass-surface-90 text-on-surface border-outline-variant/30 hover:bg-primary hover:text-white dark:hover:bg-primary',
               'disabled:opacity-0 disabled:pointer-events-none opacity-90 sm:opacity-0 sm:group-hover/scroll-container:opacity-100'
             )}
           >
-            <span className="material-symbols-outlined text-[24px] rtl:rotate-180">
+            <span className="material-symbols-outlined text-icon-2xl rtl:rotate-180">
               chevron_right
             </span>
           </button>

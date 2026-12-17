@@ -1,3 +1,5 @@
+import i18n from '../i18n';
+
 // ─────────────────────────────────────────────────────────────────
 // Standardized Resource Names
 // ─────────────────────────────────────────────────────────────────
@@ -73,7 +75,7 @@ class ApiCache {
     params?: unknown,
     lang?: string,
   ): string {
-    const currentLang = lang || (typeof localStorage !== 'undefined' ? localStorage.getItem('language') : null) || 'ar';
+    const currentLang = lang || i18n.language || 'ar';
     const normParams = normalizeParams(params);
     const paramsHash = normParams ? hashStringSync(normParams) : 'none';
 
@@ -170,7 +172,7 @@ class ApiCache {
 
     // 3️⃣ Check Max Pending Limits
     if (this.pendingRequests.size >= this.maxPending) {
-      if (process.env.NODE_ENV === 'development') {
+      if (import.meta.env.DEV) {
         console.warn(`[ApiCache] Pending request limit (${this.maxPending}) reached. Executing un-deduplicated request.`);
       }
       return fetcher(signal);

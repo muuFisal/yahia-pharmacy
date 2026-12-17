@@ -13,10 +13,10 @@ export const NavLinks: React.FC<NavLinksProps> = ({ className, onLinkClick, isMo
   const { t } = useTranslation();
 
   const links = [
-    { to: '/', label: t('nav.home', 'الرئيسية'), icon: 'home' },
-    { to: '/products', label: t('nav.products', 'الأدوية والمنتجات'), icon: 'medication' },
-    { to: '/about', label: t('nav.about', 'من نحن'), icon: 'info' },
-    { to: '/contact', label: t('nav.contact', 'تواصل معنا'), icon: 'mail' },
+    { to: '/', label: t('common:nav.home'), icon: 'home' },
+    { to: '/products', label: t('common:nav.products'), icon: 'medication' },
+    { to: '/about', label: t('common:nav.about'), icon: 'info' },
+    { to: '/contact', label: t('common:nav.contact'), icon: 'mail' },
   ];
 
   return (
@@ -45,7 +45,7 @@ export const NavLinks: React.FC<NavLinksProps> = ({ className, onLinkClick, isMo
         >
           {isMobile && (
             <span
-              className="material-symbols-outlined text-[20px]"
+              className="material-symbols-outlined text-icon-lg"
               style={{ fontVariationSettings: "'FILL' 0" }}
             >
               {link.icon}

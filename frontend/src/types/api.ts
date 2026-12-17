@@ -4,40 +4,27 @@
  * Matches standard backend ApiResponse format.
  */
 
-// ── Generic success response ────────────────────────────────────
-export interface ApiResponse<T> {
-  code?: number;
-  success?: boolean;
-  message: string;
-  data: T;
-  pagination?: {
-    total: number;
-    current_page: number;
-    last_page: number;
-    per_page: number;
-  };
-}
-
-// ── Paginated list response ─────────────────────────────────────
-export interface PaginatedResponse<T> {
-  success: boolean;
-  message: string;
-  data: T[];
-  meta: PaginationMeta;
-}
-
-export interface PaginationMeta {
+// ── Pagination ──────────────────────────────────────────────────
+export interface Pagination {
+  total: number;
+  per_page: number;
   current_page: number;
   last_page: number;
-  per_page: number;
-  total: number;
-  from: number | null;
-  to: number | null;
+}
+
+// ── Generic response envelope ───────────────────────────────────
+export interface ApiResponse<T> {
+  status: boolean;
+  code: number | string;
+  message: string;
+  data: T;
+  pagination?: Pagination;
 }
 
 // ── Error response ──────────────────────────────────────────────
-export interface ApiError {
-  success: false;
+export interface ApiErrorBody {
+  status: false;
+  code: number | string;
   message: string;
   /** Validation errors keyed by field name */
   errors?: Record<string, string[]>;
@@ -81,12 +68,4 @@ export interface DashboardUpdateProfilePayload {
 export interface DashboardChangePasswordPayload {
   current_password: string;
   new_password: string;
-}
-
-export interface ApiProfileStatisticsResponse {
-  stats: {
-    total_orders?: number;
-    reward_points?: number;
-  };
-  recent_reviews?: unknown[];
 }

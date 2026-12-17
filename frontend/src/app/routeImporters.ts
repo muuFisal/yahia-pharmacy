@@ -12,7 +12,7 @@ export const importHomePage = () => import('../features/website/home/pages/HomeP
 export const importProductsPage = () => import('../features/website/products/pages/ProductsPage');
 export const importAboutPage = () => import('../features/website/static/pages/AboutPage');
 export const importContactPage = () => import('../features/website/static/pages/ContactPage');
-export const importNotFoundPage = () => import('../pages/NotFoundPage');
+export const importNotFoundPage = () => import('../pages/errors/NotFoundPage');
 
 // ── Dashboard Pages ────────────────────────────────────────────
 export const importDashboardLayout = () => import('../features/dashboard/layout/DashboardLayout');

@@ -24,7 +24,6 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   icon,
 }) => {
   const { t, i18n } = useTranslation('dashboard');
-  const isAr = i18n.language === 'ar';
   const containerRef = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
 
@@ -64,20 +63,12 @@ export const DatePicker: React.FC<DatePickerProps> = ({
     };
   }, []);
 
-  // Names of Months and Weekdays
-  const monthsAr = [
-    'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
-    'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
-  ];
-  const monthsEn = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'
-  ];
-  const weekdaysAr = ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'];
-  const weekdaysEn = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
-
-  const months = isAr ? monthsAr : monthsEn;
-  const weekdays = isAr ? weekdaysAr : weekdaysEn;
+  // Names of months and weekdays, localized by the active language
+  const monthFormatter = new Intl.DateTimeFormat(i18n.language, { month: 'long', timeZone: 'UTC' });
+  const weekdayFormatter = new Intl.DateTimeFormat(i18n.language, { weekday: 'narrow', timeZone: 'UTC' });
+  const months = Array.from({ length: 12 }, (_, m) => monthFormatter.format(new Date(Date.UTC(2023, m, 1))));
+  // 2023-01-01 is a Sunday
+  const weekdays = Array.from({ length: 7 }, (_, d) => weekdayFormatter.format(new Date(Date.UTC(2023, 0, 1 + d))));
 
   // Calendar Calculation Helpers
   const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
@@ -166,18 +157,18 @@ export const DatePicker: React.FC<DatePickerProps> = ({
           disabled={disabled}
           onClick={() => setIsOpen(!isOpen)}
           className={cn(
-            'w-full flex items-center justify-between px-3 py-2.5 rounded-xl border text-[11px] font-bold transition-all duration-300 select-none bg-white/70 dark:bg-slate-900/40 backdrop-blur-md text-on-surface',
+            'w-full flex items-center justify-between px-3 py-2.5 rounded-xl border text-2xs font-bold transition-all duration-300 select-none bg-field-surface dark:bg-field-surface backdrop-blur-md text-on-surface',
             isOpen
               ? 'border-primary dark:border-primary-container ring-4 ring-primary/10 dark:ring-primary-container/10 shadow-sm'
-              : 'border-slate-200 dark:border-slate-800 text-on-surface-variant hover:border-primary/30 dark:hover:border-primary-container/30',
-            disabled && 'opacity-50 cursor-not-allowed bg-slate-100 dark:bg-slate-800/50',
+              : 'border-divider dark:border-divider text-on-surface-variant hover:border-primary/30 dark:hover:border-primary-container/30',
+            disabled && 'opacity-50 cursor-not-allowed bg-muted-surface-soft dark:bg-muted-surface-soft',
             error && 'border-error focus:ring-error',
             className
           )}
         >
           <div className="flex items-center gap-2 truncate">
             {icon && (
-              <span className="material-symbols-outlined text-[16px] text-on-surface-variant/60 flex items-center justify-center shrink-0">
+              <span className="material-symbols-outlined text-icon-sm text-on-surface-variant/60 flex items-center justify-center shrink-0">
                 {icon}
               </span>
             )}
@@ -185,22 +176,22 @@ export const DatePicker: React.FC<DatePickerProps> = ({
               {value || placeholder}
             </span>
           </div>
-          <span className="material-symbols-outlined text-[16px] text-on-surface-variant/60 shrink-0">
+          <span className="material-symbols-outlined text-icon-sm text-on-surface-variant/60 shrink-0">
             calendar_today
           </span>
         </button>
 
         {/* Premium Styled Calendar Popover */}
         {isOpen && !disabled && (
-          <div className="absolute top-[calc(100%+6px)] left-0 right-0 z-50 min-w-[270px] max-w-[320px] mx-auto rounded-2xl border border-slate-200 dark:border-slate-800/80 bg-white/95 dark:bg-slate-900/95 shadow-[0_12px_30px_rgba(0,0,0,0.08)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.4)] backdrop-blur-lg p-4 animate-in fade-in duration-200 font-sans">
+          <div className="absolute top-[calc(100%+6px)] inset-x-0 z-50 min-w-[270px] max-w-[320px] mx-auto rounded-2xl border border-outline-soft dark:border-outline-soft bg-glass-surface-95 dark:bg-glass-surface-95 shadow-[0_12px_30px_rgba(0,0,0,0.08)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.4)] backdrop-blur-lg p-4 animate-in fade-in duration-200 font-sans">
             {/* Header: Month/Year navigation */}
             <div className="flex items-center justify-between mb-3">
               <button
                 type="button"
                 onClick={handlePrevMonth}
-                className="w-7 h-7 rounded-lg border border-slate-150 dark:border-slate-800 text-on-surface hover:bg-slate-50 dark:hover:bg-slate-850 flex items-center justify-center transition-colors cursor-pointer"
+                className="w-7 h-7 rounded-lg border dark:border-divider text-on-surface hover:bg-surface-hover-subtle dark:hover:bg-surface-hover-subtle flex items-center justify-center transition-colors cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[16px] font-bold rtl:rotate-180">
+                <span className="material-symbols-outlined text-icon-sm font-bold rtl:rotate-180">
                   chevron_left
                 </span>
               </button>
@@ -212,16 +203,16 @@ export const DatePicker: React.FC<DatePickerProps> = ({
               <button
                 type="button"
                 onClick={handleNextMonth}
-                className="w-7 h-7 rounded-lg border border-slate-150 dark:border-slate-800 text-on-surface hover:bg-slate-50 dark:hover:bg-slate-850 flex items-center justify-center transition-colors cursor-pointer"
+                className="w-7 h-7 rounded-lg border dark:border-divider text-on-surface hover:bg-surface-hover-subtle dark:hover:bg-surface-hover-subtle flex items-center justify-center transition-colors cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[16px] font-bold rtl:rotate-180">
+                <span className="material-symbols-outlined text-icon-sm font-bold rtl:rotate-180">
                   chevron_right
                 </span>
               </button>
             </div>
 
             {/* Weekdays header */}
-            <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-extrabold text-on-surface-variant/60 mb-2 border-b border-slate-100 dark:border-slate-800 pb-1">
+            <div className="grid grid-cols-7 gap-1 text-center text-3xs font-extrabold text-on-surface-variant/60 mb-2 border-b border-divider-faint dark:border-divider-faint pb-1">
               {weekdays.map((day, idx) => (
                 <div key={idx} className="py-1">
                   {day}
@@ -230,14 +221,14 @@ export const DatePicker: React.FC<DatePickerProps> = ({
             </div>
 
             {/* Days grid */}
-            <div className="grid grid-cols-7 gap-1 text-center text-[11px]">
+            <div className="grid grid-cols-7 gap-1 text-center text-2xs">
               {/* Previous Month Days */}
               {prevMonthDays.map((day) => (
                 <button
                   key={`prev-${day}`}
                   type="button"
                   onClick={() => handleDateClick(prevYear, prevMonthIndex, day)}
-                  className="text-on-surface-variant/30 hover:text-on-surface-variant/50 font-semibold py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 text-center transition-all duration-150 cursor-pointer"
+                  className="text-on-surface-variant/30 hover:text-on-surface-variant/50 font-semibold py-1.5 rounded-lg hover:bg-surface-hover-subtle dark:hover:bg-surface-hover-subtle text-center transition-all duration-150 cursor-pointer"
                 >
                   {day}
                 </button>
@@ -271,7 +262,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                   key={`next-${day}`}
                   type="button"
                   onClick={() => handleDateClick(nextYear, nextMonthIndex, day)}
-                  className="text-on-surface-variant/30 hover:text-on-surface-variant/50 font-semibold py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 text-center transition-all duration-150 cursor-pointer"
+                  className="text-on-surface-variant/30 hover:text-on-surface-variant/50 font-semibold py-1.5 rounded-lg hover:bg-surface-hover-subtle dark:hover:bg-surface-hover-subtle text-center transition-all duration-150 cursor-pointer"
                 >
                   {day}
                 </button>
@@ -279,20 +270,20 @@ export const DatePicker: React.FC<DatePickerProps> = ({
             </div>
 
             {/* Footer Buttons */}
-            <div className="flex items-center justify-between border-t border-slate-100 dark:border-slate-800/80 pt-2 mt-2 gap-2">
+            <div className="flex items-center justify-between border-t border-divider-faint-soft dark:border-divider-faint-soft pt-2 mt-2 gap-2">
               <button
                 type="button"
                 onClick={handleClear}
-                className="px-2.5 py-1 text-[10px] font-extrabold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded-lg transition-colors cursor-pointer"
+                className="px-2.5 py-1 text-3xs font-extrabold text-destructive hover:bg-destructive-hover dark:hover:bg-destructive-hover rounded-lg transition-colors cursor-pointer"
               >
-                {t('common.clear') || 'Clear'}
+                {t('common:clear')}
               </button>
               <button
                 type="button"
                 onClick={handleToday}
-                className="px-2.5 py-1 text-[10px] font-extrabold text-primary hover:bg-primary/5 rounded-lg transition-colors cursor-pointer"
+                className="px-2.5 py-1 text-3xs font-extrabold text-primary hover:bg-primary/5 rounded-lg transition-colors cursor-pointer"
               >
-                {t('common.today') || 'Today'}
+                {t('common:today')}
               </button>
             </div>
           </div>

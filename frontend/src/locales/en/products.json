@@ -52,5 +52,7 @@
     "desc": "Try searching with different keywords or reset your filters.",
     "action": "Reset Filters"
   },
-  "prescriptionCta": "Have a prescription? Send it directly"
+  "prescriptionCta": "Have a prescription? Send it directly",
+  "inCategory": "In:",
+  "discountLabel": "{{percent}}% OFF"
 }

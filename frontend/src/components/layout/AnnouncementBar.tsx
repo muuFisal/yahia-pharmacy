@@ -2,7 +2,8 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useBranding } from '../../hooks/useBranding';
-import { processHtmlContent, formatWhatsappUrl } from '../../utils/html';
+import { safeExternalUrl } from '../../lib/safeUrl';
+import { toWhatsAppHref } from '../../lib/whatsapp';
 
 export const AnnouncementBar: React.FC = () => {
   const { t } = useTranslation();
@@ -11,40 +12,36 @@ export const AnnouncementBar: React.FC = () => {
   
   const { settings } = useBranding();
   const socialLinks = settings?.socialLinks;
-  const facebookUrl = settings ? socialLinks?.facebook : '#';
-  const whatsappUrl = settings ? formatWhatsappUrl(socialLinks?.whatsapp) : '#';
-  const instagramUrl = settings ? socialLinks?.instagram : '#';
-  const youtubeUrl = settings ? socialLinks?.youtube : '#';
-  const tiktokUrl = settings ? socialLinks?.tiktok : null;
-  const xUrl = settings ? socialLinks?.xUrl : '#';
-  const linkedinUrl = settings ? socialLinks?.linkedin : null;
+  const facebookUrl = safeExternalUrl(socialLinks?.facebook);
+  const whatsappUrl = toWhatsAppHref(socialLinks?.whatsapp);
+  const instagramUrl = safeExternalUrl(socialLinks?.instagram);
+  const youtubeUrl = safeExternalUrl(socialLinks?.youtube);
+  const tiktokUrl = safeExternalUrl(socialLinks?.tiktok);
+  const xUrl = safeExternalUrl(socialLinks?.xUrl);
+  const linkedinUrl = safeExternalUrl(socialLinks?.linkedin);
 
-  // Get announcement texts from settings or fallback to translations
-  const announcementText = settings?.announcementText;
-  const processedText = announcementText ? processHtmlContent(announcementText) : '';
-  const marqueeContent = processedText || (t('announcement.texts', { returnObjects: true }) as string[]).join('   •   ');
-  // Duplicate for seamless loop
-  const fullMarquee = `${marqueeContent} &nbsp;&nbsp;&nbsp;•&nbsp;&nbsp;&nbsp; ${marqueeContent}`;
+  // Plain text only: the announcement is rendered as a text node, never as HTML.
+  const marqueeText =
+    settings?.announcementText?.trim() ||
+    (t('announcement.texts', { returnObjects: true }) as string[]).join('   •   ');
 
   return (
-    <div className="w-full bg-gradient-to-r from-primary via-primary-container to-primary dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 border-b border-primary-container/20 dark:border-slate-700/40 select-none">
+    <div className="w-full bg-gradient-to-r from-announcement-edge dark:from-announcement-edge via-announcement-center dark:via-announcement-center to-announcement-edge dark:to-announcement-edge border-b border-primary-container/20 dark:border-announcement-border select-none">
       <div className="w-full max-w-container-max mx-auto px-2 sm:px-margin-mobile md:px-margin-desktop">
-        <div className={`flex items-center h-9 sm:h-10 gap-3 ${isRTL ? 'flex-row' : 'flex-row'}`}>
+        <div className="flex items-center h-9 sm:h-10 gap-3">
 
           {/* Social Media Icons - 20% */}
           <div
-            className={`flex items-center gap-1 sm:gap-1.5 shrink-0 ${
-              isRTL ? 'order-last' : 'order-last'
-            }`}
-            style={{ width: '20%', minWidth: 'fit-content', justifyContent: isRTL ? 'flex-start' : 'flex-end' }}
+            className="flex items-center gap-1 sm:gap-1.5 shrink-0 order-last ltr:justify-end rtl:justify-start"
+            style={{ width: '20%', minWidth: 'fit-content' }}
           >
             {/* Facebook */}
-            {facebookUrl && facebookUrl !== '#' && (
+            {facebookUrl && (
               <a
                 href={facebookUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white/15 hover:bg-[#1877f2] flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 group"
+                className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white/15 hover:bg-social-facebook flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 group"
                 aria-label="Facebook"
               >
                 <svg className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white/90 group-hover:text-white transition-colors" fill="currentColor" viewBox="0 0 24 24">
@@ -54,12 +51,12 @@ export const AnnouncementBar: React.FC = () => {
             )}
 
             {/* WhatsApp */}
-            {whatsappUrl && whatsappUrl !== '#' && (
+            {whatsappUrl && (
               <a
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white/15 hover:bg-[#25d366] flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 group"
+                className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white/15 hover:bg-social-whatsapp flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 group"
                 aria-label="WhatsApp"
               >
                 <svg className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white/90 group-hover:text-white transition-colors" fill="currentColor" viewBox="0 0 24 24">
@@ -69,12 +66,12 @@ export const AnnouncementBar: React.FC = () => {
             )}
 
             {/* Instagram */}
-            {instagramUrl && instagramUrl !== '#' && (
+            {instagramUrl && (
               <a
                 href={instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white/15 hover:bg-gradient-to-br hover:from-[#f9ce34] hover:via-[#ee2a7b] hover:to-[#6228d7] flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 group"
+                className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white/15 hover:bg-gradient-to-br hover:from-social-instagram-from hover:via-social-instagram-via hover:to-social-instagram-to flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 group"
                 aria-label="Instagram"
               >
                 <svg className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white/90 group-hover:text-white transition-colors" fill="currentColor" viewBox="0 0 24 24">
@@ -84,12 +81,12 @@ export const AnnouncementBar: React.FC = () => {
             )}
 
             {/* TikTok */}
-            {tiktokUrl && tiktokUrl !== '#' && (
+            {tiktokUrl && (
               <a
                 href={tiktokUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white/15 hover:bg-black flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 group"
+                className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white/15 hover:bg-social-tiktok flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 group"
                 aria-label="TikTok"
               >
                 <svg className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white/90 group-hover:text-white transition-colors" fill="currentColor" viewBox="0 0 24 24">
@@ -99,12 +96,12 @@ export const AnnouncementBar: React.FC = () => {
             )}
 
             {/* X / Twitter */}
-            {xUrl && xUrl !== '#' && (
+            {xUrl && (
               <a
                 href={xUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white/15 hover:bg-[#1b1b24] flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 group"
+                className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white/15 hover:bg-social-x flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 group"
                 aria-label="X / Twitter"
               >
                 <svg className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white/90 group-hover:text-white transition-colors" fill="currentColor" viewBox="0 0 24 24">
@@ -114,12 +111,12 @@ export const AnnouncementBar: React.FC = () => {
             )}
 
             {/* LinkedIn */}
-            {linkedinUrl && linkedinUrl !== '#' && (
+            {linkedinUrl && (
               <a
                 href={linkedinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white/15 hover:bg-[#0a66c2] flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 group"
+                className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white/15 hover:bg-social-linkedin flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 group"
                 aria-label="LinkedIn"
               >
                 <svg className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white/90 group-hover:text-white transition-colors" fill="currentColor" viewBox="0 0 24 24">
@@ -129,12 +126,12 @@ export const AnnouncementBar: React.FC = () => {
             )}
 
             {/* YouTube */}
-            {youtubeUrl && youtubeUrl !== '#' && (
+            {youtubeUrl && (
               <a
                 href={youtubeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white/15 hover:bg-[#ff0000] flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 group"
+                className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white/15 hover:bg-social-youtube flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 group"
                 aria-label="YouTube"
               >
                 <svg className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white/90 group-hover:text-white transition-colors" fill="currentColor" viewBox="0 0 24 24">
@@ -150,10 +147,11 @@ export const AnnouncementBar: React.FC = () => {
             style={{ width: '80%' }}
           >
             <div className={`whitespace-nowrap ${isRTL ? 'animate-marquee-rtl' : 'animate-marquee-ltr'}`}>
-              <div
-                className="inline-block text-white/95 text-[11px] sm:text-xs font-medium tracking-wide [&_*]:inline [&_*]:m-0 [&_*]:p-0 [&_*]:font-normal [&_*]:text-inherit"
-                dangerouslySetInnerHTML={{ __html: fullMarquee }}
-              />
+              <div className="inline-block text-white/95 text-2xs sm:text-xs font-medium tracking-wide">
+                <span>{marqueeText}</span>
+                <span className="px-6" aria-hidden="true">•</span>
+                <span aria-hidden="true">{marqueeText}</span>
+              </div>
             </div>
           </div>
 

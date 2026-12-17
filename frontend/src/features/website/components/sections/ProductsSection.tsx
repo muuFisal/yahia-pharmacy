@@ -39,7 +39,7 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
                 className="gap-2 font-bold text-xs sm:text-sm hover:border-primary hover:text-primary dark:hover:border-primary"
               >
                 <span>{t('products.viewAll')}</span>
-                <span className="material-symbols-outlined text-[18px] rtl:rotate-180">
+                <span className="material-symbols-outlined text-icon-md rtl:rotate-180">
                   arrow_forward
                 </span>
               </Button>

@@ -6,6 +6,7 @@ docs/
 .worktrees/
 .context-mode/
 .claude/settings.local.json
+.claude/launch.json
 
 # OS / editors
 .DS_Store

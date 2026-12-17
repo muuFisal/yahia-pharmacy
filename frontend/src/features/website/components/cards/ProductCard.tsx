@@ -4,23 +4,23 @@ import { Card } from '@/components/ui/Card/Card';
 import { Button } from '@/components/ui/Button/Button';
 import { cn } from '@/lib/cn';
 import { WhatsAppIcon } from '@/components/shared/WhatsAppIcon';
-import { createWhatsAppOrderUrl } from '../../utils/whatsapp';
+import { useWhatsApp } from '@/hooks/useWhatsApp';
+import { buildOrderMessage } from '../../utils/whatsappMessages';
 import type { PharmacyProduct } from '../../data/pharmacyData';
 
 export interface ProductCardProps {
   product: PharmacyProduct;
   onOrder?: (product: PharmacyProduct) => void;
   className?: string;
-  whatsappPhone?: string;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({
   product,
   onOrder,
   className,
-  whatsappPhone,
 }) => {
   const { t, i18n } = useTranslation('products');
+  const { open } = useWhatsApp();
   const isEn = i18n.language === 'en';
 
   const hasDiscount = Boolean(product.originalPrice && product.originalPrice > product.price);
@@ -50,16 +50,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       return;
     }
 
-    const orderUrl = createWhatsAppOrderUrl({
-      productName: displayName,
-      price: product.price,
-      originalPrice: product.originalPrice,
-      category: displayCategory,
-      productId: product.id,
-      phone: whatsappPhone,
-    });
-
-    window.open(orderUrl, '_blank', 'noopener,noreferrer');
+    open(
+      buildOrderMessage(t, {
+        productName: displayName,
+        price: product.price,
+        originalPrice: product.originalPrice,
+        category: displayCategory,
+        productId: product.id,
+      }),
+    );
   };
 
   return (
@@ -67,7 +66,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       hoverEffect
       className={cn(
         'group w-full h-full min-w-0 max-w-full flex flex-col justify-between select-none relative overflow-hidden p-3.5 sm:p-4 rounded-2xl',
-        'bg-surface dark:bg-slate-900 border border-outline-variant/30 hover:border-primary/50 dark:hover:border-primary/50 transition-all duration-300',
+        'bg-surface dark:bg-panel border border-outline-variant/30 hover:border-primary/50 dark:hover:border-primary/50 transition-all duration-300',
         'shadow-sm hover:shadow-xl hover:shadow-primary/5',
         className
       )}
@@ -76,16 +75,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       {discountPercent ? (
         <div className="absolute top-3 start-3 z-10">
           <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-error text-white shadow-md shadow-error/30 flex items-center gap-1">
-            <span className="material-symbols-outlined text-[14px]">local_fire_department</span>
+            <span className="material-symbols-outlined text-icon-2xs">local_fire_department</span>
             <span>
-              {isEn ? `${discountPercent}% ${t('discountOff')}` : `${t('discountOff')} ${discountPercent}%`}
+              {t('discountLabel', { percent: discountPercent })}
             </span>
           </span>
         </div>
       ) : null}
 
       {/* Product Image Frame */}
-      <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-slate-50 dark:bg-slate-800/60 mb-3 flex items-center justify-center p-2">
+      <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-subtle-surface dark:bg-subtle-surface mb-3 flex items-center justify-center p-2">
         <img
           src={product.image}
           alt={displayName}
@@ -106,16 +105,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               {product.brand || displayCategory}
             </span>
             {product.rating && (
-              <div className="flex items-center gap-1 text-xs text-amber-500 font-bold shrink-0">
+              <div className="flex items-center gap-1 text-xs text-warning-accent font-bold shrink-0">
                 <span
-                  className="material-symbols-outlined text-[15px] fill-current"
+                  className="material-symbols-outlined text-icon-xs fill-current"
                   style={{ fontVariationSettings: "'FILL' 1" }}
                 >
                   star
                 </span>
                 <span>{product.rating}</span>
                 {product.reviewCount && (
-                  <span className="text-[10px] text-on-surface-variant font-normal">
+                  <span className="text-3xs text-on-surface-variant font-normal">
                     ({product.reviewCount})
                   </span>
                 )}
@@ -154,8 +153,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               )}
             </div>
 
-            <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1 shrink-0">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
+            <span className="text-2xs text-success dark:text-success font-semibold flex items-center gap-1 shrink-0">
+              <span className="w-1.5 h-1.5 rounded-full bg-success-accent inline-block" />
               {t('inStock')}
             </span>
           </div>

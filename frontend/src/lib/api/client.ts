@@ -1,6 +1,9 @@
 import axios from 'axios';
 import { env } from '../env';
-import { secureStorage } from '../../utils/secureStorage';
+import i18n from '../i18n';
+import { authStorage } from '../auth/authStorage';
+
+const ADMIN_PREFIX = '/v1/admin/';
 
 // ─────────────────────────────────────────────────────────────────
 // Axios instance — every API call in the app goes through here.
@@ -22,13 +25,12 @@ const apiClient = axios.create({
 apiClient.interceptors.request.use(
   (config) => {
     // 1️⃣  Accept-Language — synced with the app's current language
-    const lang = localStorage.getItem('language') || 'ar';
-    config.headers['Accept-Language'] = lang;
+    config.headers['Accept-Language'] = i18n.language || 'ar';
 
     // 2️⃣  Authorization — Bearer token for dashboard authenticated endpoints
-    const isDashboardRequest = config.url?.startsWith('/v1/dashboard');
-    if (isDashboardRequest) {
-      const token = secureStorage.getItem<string>('admin_auth_token');
+    const isAdminRequest = config.url?.startsWith(ADMIN_PREFIX);
+    if (isAdminRequest) {
+      const token = authStorage.getAccessToken();
       if (token) {
         config.headers['Authorization'] = `Bearer ${token}`;
       }
@@ -50,11 +52,9 @@ apiClient.interceptors.response.use(
 
     // 401 Unauthorized → clear dashboard auth state & redirect to admin login if inside admin area
     if (status === 401) {
-      const isDashboardRequest = error.config?.url?.startsWith('/v1/dashboard');
-      if (isDashboardRequest) {
-        secureStorage.removeItem('admin_auth_token');
-        secureStorage.removeItem('admin_user');
-        localStorage.removeItem('isLoggedIn'); // mock login leftover flag
+      const isAdminRequest = error.config?.url?.startsWith(ADMIN_PREFIX);
+      if (isAdminRequest) {
+        authStorage.clear();
 
         // Redirect to admin login if not already there
         if (window.location.pathname.startsWith('/admin') && window.location.pathname !== '/admin/login') {

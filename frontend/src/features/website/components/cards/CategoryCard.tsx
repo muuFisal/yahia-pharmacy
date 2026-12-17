@@ -35,21 +35,21 @@ export const CategoryCard: React.FC<CategoryCardProps> = ({
       wrapper: 'w-20 sm:w-24',
       circle: 'w-16 h-16 sm:w-20 sm:h-20',
       text: 'text-xs',
-      iconSize: 'text-[14px]',
+      iconSize: 'text-icon-2xs',
       badgeSize: 'w-6 h-6'
     },
     md: {
       wrapper: 'w-28 sm:w-32 md:w-36',
       circle: 'w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32',
       text: 'text-xs sm:text-sm md:text-base',
-      iconSize: 'text-[16px]',
+      iconSize: 'text-icon-sm',
       badgeSize: 'w-7 h-7'
     },
     lg: {
       wrapper: 'w-36 sm:w-40 md:w-44',
       circle: 'w-32 h-32 sm:w-36 sm:h-36 md:w-40 md:h-40',
       text: 'text-sm sm:text-base',
-      iconSize: 'text-[18px]',
+      iconSize: 'text-icon-md',
       badgeSize: 'w-8 h-8'
     }
   };
@@ -77,7 +77,7 @@ export const CategoryCard: React.FC<CategoryCardProps> = ({
         <div
           className={cn(
             'rounded-full p-1 border-2 border-outline-variant/30 group-hover:border-primary group-hover:scale-105 transition-all duration-300 shadow-sm group-hover:shadow-xl group-hover:shadow-primary/20',
-            'bg-surface dark:bg-slate-900',
+            'bg-surface dark:bg-panel',
             currentSize.circle
           )}
         >
@@ -98,7 +98,7 @@ export const CategoryCard: React.FC<CategoryCardProps> = ({
         {category.iconName && (
           <div
             className={cn(
-              'absolute bottom-0 start-1/2 -translate-x-1/2 rounded-full bg-surface dark:bg-slate-900 text-primary dark:text-primary-container border border-outline-variant/30 shadow-md flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:bg-primary group-hover:text-white',
+              'absolute bottom-0 start-1/2 -translate-x-1/2 rounded-full bg-surface dark:bg-panel text-primary dark:text-primary-container border border-outline-variant/30 shadow-md flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:bg-primary group-hover:text-white',
               currentSize.badgeSize
             )}
           >

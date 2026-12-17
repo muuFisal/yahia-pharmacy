@@ -1,5 +1,5 @@
 import { createContext } from 'react';
-import { DESIGN_TOKENS } from '../styles/tokens';
+import type { FontOption } from '../theme/tokens';
 
 export interface StorefrontSettings {
   brandName?: string;
@@ -47,6 +47,7 @@ export interface StorefrontSettings {
   metaKeywords?: string;
   metaDescription?: string;
   announcementText?: string;
+  ordersWhatsappPhone?: string | null;
 }
 
 // --- Theme Context ---
@@ -68,19 +69,13 @@ export const LanguageContext = createContext<LanguageContextType | undefined>(un
 export interface FontContextType {
   activeFont: string;
   setFont: (fontId: string) => void;
-  fontOptions: typeof DESIGN_TOKENS.fonts;
+  fontOptions: FontOption[];
 }
 export const FontContext = createContext<FontContextType | undefined>(undefined);
 
 // --- Branding Context ---
 export interface BrandingContextType {
   brandName: string;
-  setBrandName: (name: string) => void;
-  primaryColor: string;
-  setPrimaryColor: (color: string) => void;
-  secondaryColor: string;
-  setSecondaryColor: (color: string) => void;
-  resetBranding: () => void;
   settings: StorefrontSettings | null;
 }
 export const BrandingContext = createContext<BrandingContextType | undefined>(undefined);

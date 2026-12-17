@@ -10,6 +10,10 @@
 export const env = {
   /** Base URL for all API calls */
   API_BASE_URL: (import.meta.env.VITE_API_BASE_URL as string) || '',
+  /** Fallback WhatsApp orders number (used when the backend settings carry none) */
+  WHATSAPP_PHONE: (import.meta.env.VITE_WHATSAPP_PHONE as string) || '',
+  /** Public contact email shown in the footer when the backend settings carry none */
+  CONTACT_EMAIL: (import.meta.env.VITE_CONTACT_EMAIL as string) || '',
 } as const;
 
 export default env;

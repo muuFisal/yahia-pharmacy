@@ -45,7 +45,7 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
               className="gap-2 text-xs sm:text-sm font-bold hover:border-primary hover:text-primary dark:hover:border-primary"
             >
               <span>{t('categories.allCategories')}</span>
-              <span className="material-symbols-outlined text-[18px] rtl:rotate-180">
+              <span className="material-symbols-outlined text-icon-md rtl:rotate-180">
                 arrow_forward
               </span>
             </Button>
