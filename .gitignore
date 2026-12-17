@@ -1,30 +1,15 @@
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
+# Local-only docs and agent tooling (never commit)
+docs/
+.agents/
+.agy/
+.superpowers/
+.worktrees/
+.context-mode/
+.claude/settings.local.json
 
-node_modules
-dist
-dist-ssr
-*.local
-docs
-/docs/*
-# Environment variables
-.env
-.env.local
-.env.*.local
-
-# Editor directories and files
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
 .vscode/*
 !.vscode/extensions.json
-.idea
-.DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
