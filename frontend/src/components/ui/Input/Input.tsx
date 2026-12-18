@@ -14,6 +14,8 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement &
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, type = 'text', label, error, icon, onClear, textarea, rows, ...props }, ref) => {
     const { t } = useTranslation();
+    const generatedId = React.useId();
+    const fieldId = props.id ?? generatedId;
     const [showPassword, setShowPassword] = useState(false);
     const isPasswordType = type === 'password';
     const inputType = isPasswordType && showPassword ? 'text' : type;
@@ -21,7 +23,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="w-full flex flex-col gap-1.5 group/input">
         {label && (
-          <label className="font-label-md text-label-md text-on-surface-variant">
+          <label htmlFor={fieldId} className="font-label-md text-label-md text-on-surface-variant">
             {label}
           </label>
         )}
@@ -33,12 +35,14 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
                 error && 'border-error focus:ring-error',
                 className
               )}
+              id={fieldId}
               rows={rows}
               ref={ref as unknown as React.Ref<HTMLTextAreaElement>}
               {...(props as unknown as React.TextareaHTMLAttributes<HTMLTextAreaElement>)}
             />
           ) : (
             <input
+              id={fieldId}
               type={inputType}
               className={cn(
                 'w-full bg-input-surface dark:bg-input-surface backdrop-blur-sm text-on-surface border border-field-border dark:border-field-border rounded-xl px-4 py-3 font-body-md focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all duration-300 ease-out',

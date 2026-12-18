@@ -46,8 +46,30 @@ export interface StorefrontSettings {
   };
   metaKeywords?: string;
   metaDescription?: string;
-  announcementText?: string;
+  shortDescription?: string;
+  logoDark?: string;
+  contactPhones?: string[];
+  address?: string;
+  mapUrl?: string;
+  workingHours?: string;
+  /** undefined = backend did not say (offline/older API): the bar falls back to its defaults. */
+  announcementEnabled?: boolean;
+  announcementItems?: string[];
   ordersWhatsappPhone?: string | null;
+  ordersEnabled?: boolean;
+  ordersDisabledMessage?: string;
+  currencyLabel?: string;
+  defaultDeliveryFee?: number;
+  minOrderAmount?: number;
+  seo?: {
+    titleTemplate?: string;
+    defaultTitle?: string;
+    defaultDescription?: string;
+    ogImage?: string;
+    pages: Record<string, { title?: string; description?: string }>;
+    googleAnalyticsId?: string;
+    searchConsoleVerification?: string;
+  };
 }
 
 // --- Theme Context ---
@@ -77,5 +99,7 @@ export const FontContext = createContext<FontContextType | undefined>(undefined)
 export interface BrandingContextType {
   brandName: string;
   settings: StorefrontSettings | null;
+  /** Drops the cached settings and refetches them (used after the admin saves settings). */
+  refreshSettings: () => Promise<void>;
 }
 export const BrandingContext = createContext<BrandingContextType | undefined>(undefined);

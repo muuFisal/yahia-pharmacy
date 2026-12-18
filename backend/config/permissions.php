@@ -1,0 +1,25 @@
+<?php
+
+/*
+| Single source of truth for staff permissions. `php artisan permissions:sync`
+| turns every `{module}.{action}` into a row. Labels live in lang/{ar,en}/permissions.php:
+|   group  => permissions.groups.{module}
+|   action => permissions.actions.{action}
+*/
+
+$crud = ['list', 'view', 'create', 'update', 'delete', 'restore', 'force_delete'];
+
+return [
+    'modules' => [
+        'dashboard.overview' => ['actions' => ['view']],
+        'staff.staff' => ['actions' => $crud],
+        'staff.roles' => ['actions' => $crud],
+        'settings.identity' => ['actions' => ['view', 'update']],
+        'settings.contact' => ['actions' => ['view', 'update']],
+        'settings.seo' => ['actions' => ['view', 'update']],
+        'settings.platform' => ['actions' => ['view', 'update']],
+        'settings.announcement' => ['actions' => ['view', 'update']],
+        // Reserved: the route lands with the audit screen in a later phase.
+        'system.audit_logs' => ['actions' => ['list']],
+    ],
+];

@@ -20,10 +20,12 @@ export const AnnouncementBar: React.FC = () => {
   const xUrl = safeExternalUrl(socialLinks?.xUrl);
   const linkedinUrl = safeExternalUrl(socialLinks?.linkedin);
 
-  // Plain text only: the announcement is rendered as a text node, never as HTML.
-  const marqueeText =
-    settings?.announcementText?.trim() ||
-    (t('announcement.texts', { returnObjects: true }) as string[]).join('   •   ');
+  // Plain text only: announcement items are rendered as text nodes, never as HTML.
+  // Backend says "disabled" -> no bar. Backend silent (offline/older API) -> the built-in defaults.
+  const defaults = t('announcement.texts', { returnObjects: true }) as string[];
+  const items = settings?.announcementEnabled === undefined ? defaults : settings.announcementItems ?? [];
+  if (settings?.announcementEnabled === false || items.length === 0) return null;
+  const marqueeText = items.join('   •   ');
 
   return (
     <div className="w-full bg-gradient-to-r from-announcement-edge dark:from-announcement-edge via-announcement-center dark:via-announcement-center to-announcement-edge dark:to-announcement-edge border-b border-primary-container/20 dark:border-announcement-border select-none">

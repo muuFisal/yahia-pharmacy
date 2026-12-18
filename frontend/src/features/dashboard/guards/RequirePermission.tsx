@@ -6,15 +6,17 @@ import type { PermissionKey } from '@/config/permissions';
 interface RequirePermissionProps {
   children?: React.ReactNode;
   permission: PermissionKey | PermissionKey[] | null;
+  /** With an array: require every permission instead of any one. */
+  all?: boolean;
 }
 
-export const RequirePermission: React.FC<RequirePermissionProps> = ({ children, permission }) => {
+export const RequirePermission: React.FC<RequirePermissionProps> = ({ children, permission, all = false }) => {
   const { hasPermission, hasAnyPermission } = usePermissions();
 
   const isAllowed = (() => {
     if (permission === null) return true;
     if (Array.isArray(permission)) {
-      return hasAnyPermission(permission);
+      return all ? permission.every((p) => hasPermission(p)) : hasAnyPermission(permission);
     }
     return hasPermission(permission);
   })();

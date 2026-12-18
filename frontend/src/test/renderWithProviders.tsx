@@ -16,14 +16,16 @@ import { DESIGN_TOKENS } from '../theme/tokens'
 interface RenderOptions {
   route?: string
   language?: 'ar' | 'en'
+  setLanguage?: (lang: 'ar' | 'en') => void
   settings?: StorefrontSettings | null
+  refreshSettings?: () => Promise<void>
 }
 
 export function renderWithProviders(
   ui: ReactElement,
   opts: RenderOptions = {},
 ): RenderResult {
-  const { route = '/', language = 'ar', settings = null } = opts
+  const { route = '/', language = 'ar', setLanguage = () => {}, settings = null, refreshSettings = async () => {} } = opts
   void i18n.changeLanguage(language)
 
   return render(
@@ -31,7 +33,7 @@ export function renderWithProviders(
       <ToastProvider>
         <ThemeContext.Provider value={{ theme: 'light', toggleTheme: () => {} }}>
           <LanguageContext.Provider
-            value={{ language, setLanguage: () => {}, dir: language === 'ar' ? 'rtl' : 'ltr' }}
+            value={{ language, setLanguage, dir: language === 'ar' ? 'rtl' : 'ltr' }}
           >
             <FontContext.Provider
               value={{ activeFont: 'cairo', setFont: () => {}, fontOptions: DESIGN_TOKENS.fonts }}
@@ -40,6 +42,7 @@ export function renderWithProviders(
                 value={{
                   brandName: 'Test Pharmacy',
                   settings,
+                  refreshSettings,
                 }}
               >
                 <MemoryRouter initialEntries={[route]}>{ui}</MemoryRouter>

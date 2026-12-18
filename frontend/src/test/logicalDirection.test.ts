@@ -42,12 +42,12 @@ const PHYSICAL_ON_PURPOSE: { file: string; includes: string; reason: string }[] 
     reason: 'horizontal centering; start-1/2 would break -translate-x-1/2 in RTL',
   },
   {
-    file: 'features/dashboard/pages/auth/AdminLogin.tsx',
+    file: 'features/dashboard/auth/components/AuthShell.tsx',
     includes: 'absolute top-[-10%] right-[-5%]',
     reason: 'decorative blob, same corner in ar/en',
   },
   {
-    file: 'features/dashboard/pages/auth/AdminLogin.tsx',
+    file: 'features/dashboard/auth/components/AuthShell.tsx',
     includes: 'absolute bottom-[-10%] left-[-5%]',
     reason: 'decorative blob, same corner in ar/en',
   },

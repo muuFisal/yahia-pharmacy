@@ -171,5 +171,25 @@
     "expandSidebar": "Expand sidebar",
     "collapseSidebar": "Collapse sidebar",
     "close": "Close"
+  },
+  "ui": {
+    "tabs": {
+      "label": "Filter by status",
+      "active": "Active",
+      "trashed": "Trashed"
+    },
+    "table": {
+      "empty": "No data to display",
+      "error": "Could not load the data",
+      "loading": "Loading data"
+    },
+    "form": {
+      "back": "Back",
+      "save": "Save",
+      "saving": "Saving...",
+      "loadError": "Could not load the form",
+      "saved": "Saved successfully",
+      "submitError": "Could not save, please try again"
+    }
   }
 }

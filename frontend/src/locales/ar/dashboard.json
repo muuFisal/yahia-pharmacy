@@ -4,7 +4,10 @@
   "welcomeSubtitle": "إليك ملخص أداء النظام والإحصائيات الحالية.",
   "nav": {
     "overview": "نظرة عامة",
-    "viewSite": "زيارة الموقع العام"
+    "viewSite": "زيارة الموقع العام",
+    "staff": "الموظفون",
+    "roles": "الأدوار والصلاحيات",
+    "settings": "الإعدادات"
   },
   "login": {
     "title": "تسجيل دخول الإدارة",
@@ -13,7 +16,11 @@
     "password": "كلمة المرور",
     "submit": "دخول لوحة التحكم",
     "success": "مرحباً بك في لوحة التحكم",
-    "failed": "فشل تسجيل الدخول، تأكد من صحة البريد وكلمة المرور"
+    "failed": "فشل تسجيل الدخول، تأكد من صحة البريد وكلمة المرور",
+    "accountDisabled": "تم تعطيل حسابك. تواصل مع مدير النظام.",
+    "tooManyAttempts": "محاولات كثيرة، حاول مرة أخرى بعد قليل",
+    "networkError": "تعذر الاتصال بالخادم، تحقق من الإنترنت وحاول مرة أخرى",
+    "forgotPassword": "نسيت كلمة المرور؟"
   },
   "stats": {
     "users": "إجمالي المستخدمين",
@@ -33,6 +40,319 @@
     "pharmacist": "صيدلي"
   },
   "navbar": {
-    "toggleMenu": "تبديل قائمة التنقل"
+    "toggleMenu": "تبديل قائمة التنقل",
+    "profile": "حسابي"
+  },
+  "loadError": {
+    "title": "تعذر تحميل بياناتك",
+    "message": "حدثت مشكلة في الاتصال بالخادم. جلستك ما زالت محفوظة، حاول مرة أخرى.",
+    "retry": "إعادة المحاولة"
+  },
+  "profile": {
+    "title": "حسابي",
+    "subtitle": "إدارة بياناتك الشخصية وصورتك وكلمة المرور",
+    "info": {
+      "title": "البيانات الشخصية",
+      "description": "الاسم والهاتف واللغة المفضلة",
+      "name": "الاسم الكامل",
+      "email": "البريد الإلكتروني",
+      "phone": "رقم الهاتف",
+      "phoneHint": "رقم موبايل مصري، مثال 01012345678",
+      "locale": "اللغة المفضلة",
+      "save": "حفظ التغييرات",
+      "saving": "جارٍ الحفظ...",
+      "saved": "تم تحديث الحساب"
+    },
+    "avatar": {
+      "title": "الصورة الشخصية",
+      "description": "JPG أو PNG أو WebP بحد أقصى 2 ميجابايت",
+      "choose": "اختيار صورة",
+      "upload": "رفع الصورة",
+      "uploading": "جارٍ الرفع...",
+      "uploaded": "تم تحديث الصورة الشخصية",
+      "invalidType": "اختر صورة بصيغة JPG أو PNG أو WebP",
+      "tooLarge": "حجم الصورة يجب ألا يزيد عن 2 ميجابايت",
+      "previewAlt": "معاينة الصورة المختارة"
+    },
+    "password": {
+      "title": "تغيير كلمة المرور",
+      "description": "بعد التغيير يتم تسجيل خروجك من باقي الأجهزة",
+      "current": "كلمة المرور الحالية",
+      "new": "كلمة المرور الجديدة",
+      "confirm": "تأكيد كلمة المرور الجديدة",
+      "submit": "تغيير كلمة المرور",
+      "submitting": "جارٍ التغيير...",
+      "changed": "تم تغيير كلمة المرور"
+    }
+  },
+  "rowActions": {
+    "refresh": "تحديث",
+    "edit": "تعديل",
+    "delete": "حذف",
+    "restore": "استعادة",
+    "forceDelete": "حذف نهائي",
+    "lockedAccount": "محمي",
+    "yes": "نعم",
+    "no": "لا",
+    "dash": "-"
+  },
+  "staff": {
+    "title": "الموظفون",
+    "subtitle": "تحكّم في من يمكنه دخول لوحة التحكم وما يستطيع فعله",
+    "new": "موظف جديد",
+    "search": "ابحث بالاسم أو البريد أو الهاتف",
+    "searchLabel": "بحث في الموظفين",
+    "filterRole": "تصفية حسب الدور",
+    "allRoles": "كل الأدوار",
+    "filterActive": "تصفية حسب حالة الحساب",
+    "allStates": "كل الحسابات",
+    "stateActive": "مفعّل",
+    "stateInactive": "معطّل",
+    "columns": {
+      "name": "الاسم",
+      "email": "البريد الإلكتروني",
+      "roles": "الأدوار",
+      "status": "الحالة",
+      "lastLogin": "آخر دخول",
+      "actions": "الإجراءات"
+    },
+    "never": "لم يدخل بعد",
+    "superAdmin": "مدير عام",
+    "actions": {
+      "resendInvitation": "إعادة إرسال الدعوة"
+    },
+    "empty": "لا يوجد موظفون بعد",
+    "emptyTrash": "سلة المحذوفات فارغة",
+    "emptyFiltered": "لا يوجد موظفون مطابقون للتصفية",
+    "forbidden": "ليس لديك صلاحية عرض الموظفين",
+    "loadFailed": "تعذر تحميل قائمة الموظفين",
+    "confirm": {
+      "deleteTitle": "حذف الموظف",
+      "deleteMessage": "سيتم نقل {{name}} إلى سلة المحذوفات وتسجيل خروجه فوراً، ويمكنك استعادة الحساب لاحقاً.",
+      "forceTitle": "حذف نهائي",
+      "forceMessage": "سيتم حذف {{name}} نهائياً ولا يمكن التراجع عن ذلك."
+    },
+    "toast": {
+      "deleted": "تم نقل الموظف إلى سلة المحذوفات",
+      "restored": "تمت استعادة الموظف",
+      "forceDeleted": "تم حذف الموظف نهائياً",
+      "invitationSent": "تم إرسال الدعوة",
+      "created": "تم إنشاء الموظف",
+      "updated": "تم تحديث بيانات الموظف"
+    },
+    "form": {
+      "createTitle": "موظف جديد",
+      "editTitle": "تعديل الموظف",
+      "details": "بيانات الحساب",
+      "detailsDescription": "الاسم وبيانات التواصل وحالة الحساب",
+      "access": "الأدوار",
+      "accessDescription": "الصلاحيات تأتي من الأدوار المعيّنة هنا",
+      "name": "الاسم الكامل",
+      "email": "البريد الإلكتروني",
+      "emailLocked": "لا يمكن تغيير البريد بعد تفعيل الحساب",
+      "phone": "رقم الهاتف",
+      "phoneHint": "رقم موبايل مصري، مثال 01012345678",
+      "active": "الحساب مفعّل",
+      "activeDescription": "الحسابات المعطّلة لا يمكنها تسجيل الدخول",
+      "roles": "الأدوار المعيّنة",
+      "rolesRequired": "اختر دوراً واحداً على الأقل",
+      "rolesNoAccess": "تحتاج صلاحية عرض الأدوار حتى تتمكن من تعيينها",
+      "rolesEmpty": "لا توجد أدوار متاحة",
+      "invitationNote": "سيتم إرسال دعوة بالبريد ليضبط الموظف كلمة المرور"
+    }
+  },
+  "rolesPage": {
+    "title": "الأدوار والصلاحيات",
+    "subtitle": "جمّع الصلاحيات في أدوار وعيّنها للموظفين",
+    "new": "دور جديد",
+    "search": "ابحث في الأدوار",
+    "searchLabel": "بحث في الأدوار",
+    "columns": {
+      "name": "الدور",
+      "description": "الوصف",
+      "permissions": "الصلاحيات",
+      "staff": "الموظفون",
+      "actions": "الإجراءات"
+    },
+    "system": "دور نظام",
+    "superAdmin": "صلاحيات كاملة",
+    "permissionsCount": "{{count}} صلاحية",
+    "noDescription": "بدون وصف",
+    "empty": "لا توجد أدوار بعد",
+    "emptyTrash": "سلة المحذوفات فارغة",
+    "emptyFiltered": "لا توجد أدوار مطابقة للبحث",
+    "forbidden": "ليس لديك صلاحية عرض الأدوار",
+    "loadFailed": "تعذر تحميل الأدوار",
+    "confirm": {
+      "deleteTitle": "حذف الدور",
+      "deleteMessage": "سيتم نقل الدور \"{{name}}\" إلى سلة المحذوفات. لا يمكن حذف دور معيّن لموظفين.",
+      "forceTitle": "حذف نهائي",
+      "forceMessage": "سيتم حذف الدور \"{{name}}\" نهائياً ولا يمكن التراجع عن ذلك."
+    },
+    "toast": {
+      "deleted": "تم نقل الدور إلى سلة المحذوفات",
+      "restored": "تمت استعادة الدور",
+      "forceDeleted": "تم حذف الدور نهائياً",
+      "created": "تم إنشاء الدور",
+      "updated": "تم تحديث الدور"
+    },
+    "form": {
+      "createTitle": "دور جديد",
+      "editTitle": "تعديل الدور",
+      "details": "بيانات الدور",
+      "detailsDescription": "الاسم والوصف بكل اللغات المفعّلة",
+      "displayName": "الاسم ({{language}})",
+      "description": "الوصف ({{language}})",
+      "permissions": "الصلاحيات",
+      "permissionsDescription": "اختر ما يستطيع هذا الدور فعله",
+      "permissionsRequired": "اختر صلاحية واحدة على الأقل",
+      "permissionsLoadFailed": "تعذر تحميل قائمة الصلاحيات",
+      "readOnly": "لا يمكن تعديل أدوار النظام"
+    },
+    "matrix": {
+      "selectAll": "تحديد الكل",
+      "clearAll": "إلغاء التحديد",
+      "selectedOf": "{{selected}} من {{total}}",
+      "groupLabel": "الصلاحيات: {{group}}",
+      "selectAllIn": "تحديد كل صلاحيات {{group}}",
+      "notGrantable": "لا تملك هذه الصلاحية، لذلك لا يمكنك منحها"
+    }
+  },
+  "settings": {
+    "title": "إعدادات المتجر",
+    "subtitle": "الهوية، بيانات التواصل، السيو، الطلبات وشريط الإعلانات",
+    "tabsLabel": "مجموعات الإعدادات",
+    "readOnly": "تقدر تشوف الإعدادات دي لكن مالكش صلاحية تعدّلها.",
+    "tabs": {
+      "identity": "الهوية",
+      "contact": "التواصل",
+      "seo": "السيو",
+      "platform": "الطلبات",
+      "announcement": "الإعلانات"
+    },
+    "toast": {
+      "saved": "تم حفظ الإعدادات. المتجر بيستخدم القيم الجديدة دلوقتي."
+    },
+    "image": {
+      "choose": "اختيار صورة",
+      "replace": "استبدال الصورة",
+      "remove": "إزالة",
+      "willRemove": "هتتشال الصورة لما تحفظ.",
+      "invalidType": "استخدم صورة PNG أو JPG أو WebP أو ICO (مش SVG).",
+      "tooLarge": "حجم الصورة لازم يكون 2 ميجا أو أقل."
+    },
+    "colors": {
+      "light": "الوضع الفاتح",
+      "dark": "الوضع الداكن",
+      "keys": {
+        "primary": "الأساسي",
+        "primaryContainer": "حاوية الأساسي",
+        "secondary": "الثانوي",
+        "secondaryContainer": "حاوية الثانوي",
+        "background": "الخلفية",
+        "surface": "السطح",
+        "onBackground": "النص على الخلفية",
+        "onSurface": "النص على السطح",
+        "error": "الخطأ"
+      },
+      "picker": "منتقي اللون",
+      "short": {
+        "light": "فاتح",
+        "dark": "داكن"
+      }
+    },
+    "identity": {
+      "brand": "العلامة التجارية",
+      "brandDescription": "الاسم والوصف المختصر اللي بيظهروا في المتجر كله",
+      "brandName": "اسم العلامة",
+      "shortDescription": "وصف مختصر",
+      "images": "الشعارات والأيقونة",
+      "imagesDescription": "PNG أو JPG أو WebP أو ICO حتى 2 ميجا. الأيقونة (favicon) بتقبل PNG أو ICO.",
+      "logoLight": "الشعار (الوضع الفاتح)",
+      "logoDark": "الشعار (الوضع الداكن)",
+      "favicon": "أيقونة الموقع (favicon)",
+      "colors": "الألوان",
+      "colorsDescription": "كل لون له قيمة للوضع الفاتح وقيمة للداكن. استخدم كود hex كامل زي #123456.",
+      "typography": "الخط والشكل",
+      "font": "الخط",
+      "roundness": "استدارة الحواف",
+      "roundnessHint": "مقاس بوحدة rem أو px، مثلاً 0.75rem."
+    },
+    "contact": {
+      "reach": "تواصل معانا",
+      "reachDescription": "أرقام التليفون والإيميل اللي بتظهر في الفوتر وصفحة التواصل",
+      "phone": "رقم التليفون",
+      "addPhone": "إضافة رقم",
+      "removePhone": "حذف الرقم",
+      "email": "البريد الإلكتروني",
+      "location": "العنوان ومواعيد العمل",
+      "address": "العنوان",
+      "mapUrl": "رابط الخريطة (https)",
+      "workingHours": "مواعيد العمل",
+      "social": "روابط التواصل الاجتماعي",
+      "socialDescription": "سيب الحقل فاضي عشان تخفي الشبكة. واتساب بيقبل رقم أو رابط wa.me.",
+      "networks": {
+        "facebook": "فيسبوك",
+        "instagram": "إنستجرام",
+        "tiktok": "تيك توك",
+        "youtube": "يوتيوب",
+        "x": "إكس (تويتر)",
+        "linkedin": "لينكدإن",
+        "whatsapp": "واتساب"
+      }
+    },
+    "seo": {
+      "defaults": "الإعدادات الافتراضية للبحث",
+      "defaultsDescription": "بتتستخدم في الصفحات اللي ملهاش عنوان أو وصف خاص",
+      "titleTemplate": "قالب العنوان",
+      "titleTemplateHint": "لازم يحتوي على %s وهيتبدل بعنوان الصفحة.",
+      "defaultTitle": "العنوان الافتراضي",
+      "defaultDescription": "الوصف الافتراضي",
+      "ogImage": "صورة المشاركة (Open Graph)",
+      "pages": "الصفحات",
+      "pagesDescription": "عنوان ووصف اختياريين لكل صفحة",
+      "pageTitle": "عنوان الصفحة",
+      "pageDescription": "وصف الصفحة",
+      "pageNames": {
+        "home": "الرئيسية",
+        "products": "المنتجات",
+        "about": "من نحن",
+        "contact": "تواصل معنا"
+      },
+      "tracking": "التتبع والتحقق",
+      "analyticsId": "معرّف Google Analytics (G-XXXX)",
+      "searchConsole": "كود التحقق من Search Console"
+    },
+    "platform": {
+      "orders": "الطلبات",
+      "ordersDescription": "إزاي الزباين بيبعتوا الطلبات على واتساب",
+      "ordersEnabled": "استقبال الطلبات",
+      "ordersEnabledDescription": "لما يتقفل، الزبون بيشوف الرسالة اللي تحت بدل زرار الطلب",
+      "disabledMessage": "رسالة إيقاف الطلبات",
+      "whatsappPhone": "رقم واتساب الطلبات",
+      "whatsappPhoneHint": "رقم موبايل مصري، مثلاً 01012345678.",
+      "pricing": "الأسعار",
+      "deliveryFee": "رسوم التوصيل الافتراضية",
+      "minOrder": "أقل مبلغ للطلب",
+      "currencyLabel": "اسم العملة"
+    },
+    "announcement": {
+      "bar": "شريط الإعلانات",
+      "barDescription": "الشريط المتحرك فوق هيدر المتجر",
+      "enabled": "عرض الشريط",
+      "enabledDescription": "لما يتقفل، الشريط بيختفي من عند الزوار",
+      "items": "الرسائل",
+      "itemsDescription": "نص عادي فقط، حتى 10 رسائل",
+      "empty": "مفيش رسائل لسه.",
+      "item": "رسالة",
+      "addItem": "إضافة رسالة",
+      "removeItem": "حذف الرسالة"
+    },
+    "discard": {
+      "title": "تجاهل التعديلات غير المحفوظة؟",
+      "message": "عندك تعديلات في التبويب ده لسه ما اتحفظتش. لو خرجت هتضيع.",
+      "confirm": "تجاهل وخروج",
+      "cancel": "ابقى هنا"
+    }
   }
 }

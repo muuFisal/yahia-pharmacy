@@ -19,3 +19,11 @@ export const importDashboardLayout = () => import('../features/dashboard/layout/
 export const importAdminLoginPage = () => import('../features/dashboard/pages/auth/AdminLogin');
 export const importDashboardOverview = () => import('../features/dashboard/pages/DashboardOverview/DashboardOverview');
 export const importForbiddenPage = () => import('../features/dashboard/pages/ForbiddenPage/ForbiddenPage');
+export const importForgotPasswordPage = () => import('../features/dashboard/auth/pages/ForgotPasswordPage');
+export const importAcceptInvitationPage = () => import('../features/dashboard/auth/pages/AcceptInvitationPage');
+export const importProfilePage = () => import('../features/dashboard/profile/pages/ProfilePage');
+export const importStaffPage = () => import('../features/dashboard/staff/pages/StaffPage');
+export const importStaffFormPage = () => import('../features/dashboard/staff/pages/StaffFormPage');
+export const importRolesPage = () => import('../features/dashboard/roles/pages/RolesPage');
+export const importRoleFormPage = () => import('../features/dashboard/roles/pages/RoleFormPage');
+export const importSettingsPage = () => import('../features/dashboard/settings/pages/SettingsPage');

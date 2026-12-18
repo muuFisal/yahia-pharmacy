@@ -4,6 +4,11 @@ import DashboardSidebar from '@/features/dashboard/components/DashboardSidebar';
 import DashboardNavbar from '@/features/dashboard/components/DashboardNavbar';
 import { DashboardContext } from '@/features/dashboard/context/DashboardContext';
 import { DashboardAuthService } from '@/services/dashboard-auth.service';
+import { authStorage } from '@/lib/auth/authStorage';
+import { restoreSession, setLoginNotice } from '@/lib/auth/session';
+import { toApiError } from '@/lib/api/errors';
+import { Button } from '@/components/ui/Button/Button';
+import { useTranslation } from 'react-i18next';
 import RouteTranslationBoundary from '@/components/layout/RouteTranslationBoundary';
 import LoadingScreen from '@/components/shared/LoadingScreen';
 import type { DashboardUser } from '@/types/api';
@@ -11,10 +16,9 @@ import type { DashboardUser } from '@/types/api';
 export const DashboardLayout: React.FC = () => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const { t } = useTranslation('dashboard');
   const mainRef = useRef<HTMLDivElement>(null);
   const prevPathRef = useRef(pathname);
-
-  const hasToken = DashboardAuthService.isAuthenticated();
 
   // Shared Layout States
   const [isCollapsed, setIsCollapsed] = useState(() => {
@@ -24,28 +28,52 @@ export const DashboardLayout: React.FC = () => {
 
   // The profile always comes from the server (getMe); nothing is cached or faked.
   const [adminProfile, setAdminProfile] = useState<DashboardUser | null>(null);
+  const [isGuest, setIsGuest] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   const refreshPermissions = useCallback(async () => {
     const freshUser = await DashboardAuthService.getMe();
     setAdminProfile(freshUser);
   }, []);
 
+  // Mount (and Retry): use the in-memory token, or restore the session from the refresh
+  // cookie (page reload), then load the profile from the server.
   useEffect(() => {
-    if (!hasToken) return;
     let cancelled = false;
-    DashboardAuthService.getMe()
-      .then((user) => {
+    const load = async () => {
+      try {
+        if (!authStorage.getAccessToken() && !(await restoreSession())) {
+          if (!cancelled) setIsGuest(true);
+          return;
+        }
+        const user = await DashboardAuthService.getMe();
         if (!cancelled) setAdminProfile(user);
-      })
-      .catch(async () => {
+      } catch (e) {
         if (cancelled) return;
-        await DashboardAuthService.logout();
-        navigate('/admin/login', { replace: true });
-      });
+        const error = toApiError(e);
+        if (error.status === 401 || error.code === 'ACCOUNT_DISABLED') {
+          if (error.code === 'ACCOUNT_DISABLED') setLoginNotice('accountDisabled');
+          // Local only: the refresh cookie may belong to another tab's live session, so never call logout().
+          authStorage.clear();
+          navigate('/admin/login', { replace: true });
+        } else {
+          // Offline / timeout / 5xx: the session is probably fine. Never revoke it (logout is
+          // shared by every tab); let the admin retry.
+          setLoadError(true);
+        }
+      }
+    };
+    void load();
     return () => {
       cancelled = true;
     };
-  }, [hasToken, navigate]);
+  }, [navigate, attempt]);
+
+  const retry = () => {
+    setLoadError(false);
+    setAttempt((n) => n + 1);
+  };
 
   useEffect(() => {
     localStorage.setItem('adminSidebarCollapsed', String(isCollapsed));
@@ -61,8 +89,23 @@ export const DashboardLayout: React.FC = () => {
     }
   }, [pathname]);
 
-  if (!hasToken) {
+  if (isGuest) {
     return <Navigate to="/admin/login" replace />;
+  }
+
+  if (loadError && !adminProfile) {
+    return (
+      <div className="flex min-h-screen w-screen items-center justify-center bg-background p-4">
+        <div className="w-full max-w-md rounded-2xl border border-outline-variant/10 bg-surface p-8 text-center shadow-lg">
+          <span className="material-symbols-outlined mb-3 text-icon-2xl text-error" aria-hidden="true">
+            cloud_off
+          </span>
+          <h1 className="mb-2 text-lg font-bold text-on-surface">{t('loadError.title')}</h1>
+          <p className="mb-6 text-sm text-on-surface-variant">{t('loadError.message')}</p>
+          <Button onClick={retry}>{t('loadError.retry')}</Button>
+        </div>
+      </div>
+    );
   }
 
   if (!adminProfile) {
@@ -78,7 +121,7 @@ export const DashboardLayout: React.FC = () => {
         setIsMobileOpen,
         adminProfile,
         userPermissions: adminProfile.permissions,
-        userRoles: adminProfile.roles,
+        userRoles: adminProfile.roles.map((role) => role.name),
         refreshPermissions,
       }}
     >

@@ -15,8 +15,13 @@ const user: DashboardUser = {
   id: 1,
   name: 'Real Admin',
   email: 'real@pharmacy.test',
-  roles: ['admin'],
+  phone: null,
+  avatar_url: null,
+  locale: 'ar',
+  is_super_admin: false,
+  roles: [{ id: 1, name: 'admin', display_name: 'Admin' }],
   permissions: ['dashboard.overview.view'],
+  last_login_at: null,
 };
 
 describe('DashboardAuthService', () => {
@@ -46,13 +51,31 @@ describe('DashboardAuthService', () => {
 
   it('login_stores_token_in_memory_only', async () => {
     post.mockResolvedValue({
-      data: { status: true, code: 200, message: 'ok', data: { token: 't1', user } },
+      data: { status: true, code: 200, message: 'ok', data: { access_token: 't1', token_type: 'Bearer', expires_in: 900, admin: user } },
     });
     await DashboardAuthService.login({ email: 'real@pharmacy.test', password: 'secret' });
     expect(authStorage.getAccessToken()).toBe('t1');
     expect(DashboardAuthService.isAuthenticated()).toBe(true);
     expect(localStorage.length).toBe(0);
     expect(sessionStorage.length).toBe(0);
+  });
+
+  it('login_rejects_with_a_typed_ApiError_carrying_the_backend_code', async () => {
+    post.mockRejectedValue({
+      response: { status: 403, data: { code: 'ACCOUNT_DISABLED', message: 'off' } },
+    });
+    await expect(
+      DashboardAuthService.login({ email: 'a@b.co', password: 'x' }),
+    ).rejects.toMatchObject({ status: 403, code: 'ACCOUNT_DISABLED' });
+  });
+
+  it('change_password_posts_and_adopts_the_reissued_token', async () => {
+    post.mockResolvedValue({
+      data: { status: true, code: 200, message: 'ok', data: { access_token: 't9', token_type: 'Bearer', expires_in: 900, admin: user } },
+    });
+    await DashboardAuthService.changePassword({ current_password: 'a', password: 'b', password_confirmation: 'b' });
+    expect(post).toHaveBeenCalledWith('/v1/admin/auth/change-password', expect.any(Object));
+    expect(authStorage.getAccessToken()).toBe('t9');
   });
 
   it('getMe_rejects_when_request_fails', async () => {

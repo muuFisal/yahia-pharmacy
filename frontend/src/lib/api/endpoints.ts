@@ -15,6 +15,12 @@ export const API_ENDPOINTS = {
   // ── Admin Authentication ─────────────────────────────────────
   ADMIN_AUTH: ADMIN_AUTH_ENDPOINTS,
 
+  // ── System (public) ──────────────────────────────────────────
+  SYSTEM: {
+    /** GET — Active languages (code, native_name, direction, is_default) */
+    LANGUAGES: '/v1/system/languages',
+  },
+
   // ── Storefront Settings ──────────────────────────────────────
   STOREFRONT: {
     /** GET — Get storefront settings (branding, colors, etc.) */

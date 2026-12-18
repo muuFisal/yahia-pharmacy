@@ -12,10 +12,36 @@ import {
   importAdminLoginPage,
   importDashboardOverview,
   importForbiddenPage,
+  importForgotPasswordPage,
+  importAcceptInvitationPage,
+  importProfilePage,
+  importStaffPage,
+  importStaffFormPage,
+  importRolesPage,
+  importRoleFormPage,
+  importSettingsPage,
 } from './routeImporters';
+import type { RouteImporter } from './routeImporters';
 import { RequireGuest } from '../features/dashboard/guards/RequireGuest';
 import { RequirePermission } from '../features/dashboard/guards/RequirePermission';
-import { PERMISSIONS } from '../config/permissions';
+import { PERMISSIONS, type PermissionKey } from '../config/permissions';
+
+/** A dashboard route behind one permission (unauthorised users land on the 403 page). */
+const guarded = (path: string, permission: PermissionKey | PermissionKey[], importer: RouteImporter, all = false) => (
+  <Route
+    key={path}
+    path={path}
+    element={<RequirePermission permission={permission} all={all}>{lazyRoute(importer)}</RequirePermission>}
+  />
+);
+
+const SETTINGS_VIEW_PERMISSIONS: PermissionKey[] = [
+  PERMISSIONS.SETTINGS.IDENTITY_VIEW,
+  PERMISSIONS.SETTINGS.CONTACT_VIEW,
+  PERMISSIONS.SETTINGS.SEO_VIEW,
+  PERMISSIONS.SETTINGS.PLATFORM_VIEW,
+  PERMISSIONS.SETTINGS.ANNOUNCEMENT_VIEW,
+];
 
 // ── Dashboard Routes (nested under DashboardLayout) ─────────
 const dashboardRoutes = (
@@ -28,6 +54,16 @@ const dashboardRoutes = (
         </RequirePermission>
       }
     />
+ 
+    {guarded('staff', PERMISSIONS.STAFF.LIST, importStaffPage)}
+    {guarded('staff/new', PERMISSIONS.STAFF.CREATE, importStaffFormPage)}
+    {guarded('staff/:id/edit', [PERMISSIONS.STAFF.UPDATE, PERMISSIONS.STAFF.VIEW], importStaffFormPage, true)}
+    {guarded('roles', PERMISSIONS.ROLES.LIST, importRolesPage)}
+    {guarded('roles/new', PERMISSIONS.ROLES.CREATE, importRoleFormPage)}
+    {guarded('roles/:id/edit', [PERMISSIONS.ROLES.UPDATE, PERMISSIONS.ROLES.VIEW], importRoleFormPage, true)}
+    {guarded('settings', SETTINGS_VIEW_PERMISSIONS, importSettingsPage)}
+    {guarded('settings/:group', SETTINGS_VIEW_PERMISSIONS, importSettingsPage)}
+    <Route path="profile" element={lazyRoute(importProfilePage)} />
     <Route path="forbidden" element={lazyRoute(importForbiddenPage)} />
     <Route path="*" element={lazyRoute(importNotFoundPage)} />
   </>
@@ -52,6 +88,22 @@ export const AppRouter: React.FC = () => {
           element={
             <RequireGuest>
               {standaloneLazyRoute(importAdminLoginPage)}
+            </RequireGuest>
+          }
+        />
+        <Route
+          path="/admin/forgot-password"
+          element={
+            <RequireGuest>
+              {standaloneLazyRoute(importForgotPasswordPage)}
+            </RequireGuest>
+          }
+        />
+        <Route
+          path="/admin/accept-invitation"
+          element={
+            <RequireGuest whenSignedIn="notice">
+              {standaloneLazyRoute(importAcceptInvitationPage)}
             </RequireGuest>
           }
         />

@@ -1,18 +1,6 @@
 import { colorVarName, hexToRgbChannels } from '../../theme/tokens';
+import { SETTINGS_COLOR_KEYS } from '../../lib/settingsColors';
 import type { StorefrontSettings } from '../context';
-
-/** Color keys the storefront settings API may override (see StorefrontSettings.colors). */
-const SETTINGS_COLOR_KEYS = [
-  'primary',
-  'secondary',
-  'primaryContainer',
-  'secondaryContainer',
-  'background',
-  'surface',
-  'onBackground',
-  'onSurface',
-  'error',
-] as const;
 
 type ThemeColorOverrides = NonNullable<NonNullable<StorefrontSettings['colors']>['light']>;
 
@@ -42,7 +30,7 @@ function applyColors(s: StorefrontSettings, theme: 'light' | 'dark'): void {
 }
 
 function applyRadius(roundness: string): void {
-  const value = parseInt(roundness);
+  const value = parseFloat(roundness);
   const unit = roundness.replace(String(value), '') || 'px';
   if (isNaN(value)) return;
   const root = document.documentElement.style;

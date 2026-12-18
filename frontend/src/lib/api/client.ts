@@ -2,8 +2,28 @@ import axios from 'axios';
 import { env } from '../env';
 import i18n from '../i18n';
 import { authStorage } from '../auth/authStorage';
+import { forceLogoutDisabled, redirectToLogin, refreshSession } from '../auth/session';
+import type { InternalAxiosRequestConfig } from 'axios';
 
 const ADMIN_PREFIX = '/v1/admin/';
+
+/** Public admin auth endpoints: their 401 means "wrong credentials / code", never "session expired". */
+const NO_REFRESH_PATHS = [
+  'auth/login',
+  'auth/refresh',
+  'auth/logout',
+  'auth/forgot-password',
+  'auth/verify-otp',
+  'auth/reset-password',
+  'auth/resend-otp',
+  'auth/accept-invitation',
+].map((path) => `${ADMIN_PREFIX}${path}`);
+
+const isAdminUrl = (url: string | undefined): boolean => url?.startsWith(ADMIN_PREFIX) ?? false;
+const isPublicAuthUrl = (url: string | undefined): boolean =>
+  NO_REFRESH_PATHS.some((path) => url?.startsWith(path));
+
+type RetriableConfig = InternalAxiosRequestConfig & { _retried?: boolean };
 
 // ─────────────────────────────────────────────────────────────────
 // Axios instance — every API call in the app goes through here.
@@ -17,15 +37,17 @@ const apiClient = axios.create({
     'Content-Type': 'application/json',
     Accept: 'application/json',
   },
-  // Sanctum Bearer Token Auth: do NOT send cookies as it conflicts with Bearer token authentication
-  withCredentials: false,
+  // Same-origin (Vite proxy in dev, same domain in production): the browser attaches the
+  // HttpOnly refresh cookie by itself, scoped to /api/v1/admin/auth.
+  withCredentials: true,
 });
 
 // ── Request Interceptor ──────────────────────────────────────────
 apiClient.interceptors.request.use(
   (config) => {
     // 1️⃣  Accept-Language — synced with the app's current language
-    config.headers['Accept-Language'] = i18n.language || 'ar';
+    // (a caller may pin the language explicitly, e.g. the storefront settings fetch)
+    if (!config.headers['Accept-Language']) config.headers['Accept-Language'] = i18n.language || 'ar';
 
     // 2️⃣  Authorization — Bearer token for dashboard authenticated endpoints
     const isAdminRequest = config.url?.startsWith(ADMIN_PREFIX);
@@ -47,25 +69,36 @@ apiClient.interceptors.response.use(
   (response) => response,
 
   // Error handling
-  (error) => {
+  async (error) => {
     const status = error.response?.status;
+    const config: RetriableConfig | undefined = error.config;
+    const url = config?.url;
 
-    // 401 Unauthorized → clear dashboard auth state & redirect to admin login if inside admin area
-    if (status === 401) {
-      const isAdminRequest = error.config?.url?.startsWith(ADMIN_PREFIX);
-      if (isAdminRequest) {
-        authStorage.clear();
-
-        // Redirect to admin login if not already there
-        if (window.location.pathname.startsWith('/admin') && window.location.pathname !== '/admin/login') {
-          window.location.href = '/admin/login';
+    // 401 on a protected admin call → renew the access token once, then replay the request.
+    if (status === 401 && config && isAdminUrl(url) && !isPublicAuthUrl(url)) {
+      if (!config._retried) {
+        config._retried = true;
+        const result = await refreshSession();
+        if (result.kind === 'ok') {
+          return apiClient(config); // the request interceptor attaches the new Bearer
+        }
+        if (result.kind === 'transient') {
+          // Offline / 5xx while renewing: the session may be fine. Fail this request, keep the token.
+          return Promise.reject(error);
         }
       }
+      authStorage.clear();
+      redirectToLogin();
     }
 
-    // 403 Forbidden
-    if (status === 403) {
-      console.error('[API] Forbidden access');
+    // 403 ACCOUNT_DISABLED → the account was deactivated: force logout, never retry.
+    if (
+      status === 403 &&
+      error.response?.data?.code === 'ACCOUNT_DISABLED' &&
+      isAdminUrl(url) &&
+      !isPublicAuthUrl(url)
+    ) {
+      forceLogoutDisabled();
     }
 
     // 429 Too Many Requests → rate limited

@@ -13,7 +13,18 @@ const makeContext = (permissions: string[]): DashboardContextType => ({
   setIsCollapsed: () => {},
   isMobileOpen: false,
   setIsMobileOpen: () => {},
-  adminProfile: { id: 1, name: 'Admin', email: 'a@test.test', roles: ['admin'], permissions },
+  adminProfile: {
+    id: 1,
+    name: 'Admin',
+    email: 'a@test.test',
+    phone: null,
+    avatar_url: null,
+    locale: 'ar',
+    is_super_admin: false,
+    roles: [{ id: 1, name: 'admin', display_name: 'Admin' }],
+    permissions,
+    last_login_at: null,
+  },
   userPermissions: permissions,
   userRoles: ['admin'],
   refreshPermissions: async () => {},
@@ -23,12 +34,12 @@ const withContext = (permissions: string[], children: ReactNode) => (
   <DashboardContext.Provider value={makeContext(permissions)}>{children}</DashboardContext.Provider>
 );
 
-const guarded = (permission: Parameters<typeof RequirePermission>[0]['permission']) => (
+const guarded = (permission: Parameters<typeof RequirePermission>[0]['permission'], all = false) => (
   <Routes>
     <Route
       path="/admin/dashboard"
       element={
-        <RequirePermission permission={permission}>
+        <RequirePermission permission={permission} all={all}>
           <div>PROTECTED</div>
         </RequirePermission>
       }
@@ -59,6 +70,20 @@ describe('RequirePermission', () => {
       withContext(['dashboard.overview.view'], guarded([PERMISSIONS.DASHBOARD.OVERVIEW_VIEW])),
       { route: '/admin/dashboard' },
     );
+    expect(screen.getByText('PROTECTED')).toBeInTheDocument();
+  });
+});
+
+describe('RequirePermission all-of', () => {
+  const both = [PERMISSIONS.STAFF.UPDATE, PERMISSIONS.STAFF.VIEW];
+
+  it('forbids when only one of the required permissions is held', () => {
+    renderWithProviders(withContext([PERMISSIONS.STAFF.UPDATE], guarded(both, true)), { route: '/admin/dashboard' });
+    expect(screen.getByText('FORBIDDEN_PAGE')).toBeInTheDocument();
+  });
+
+  it('renders when every required permission is held', () => {
+    renderWithProviders(withContext(both, guarded(both, true)), { route: '/admin/dashboard' });
     expect(screen.getByText('PROTECTED')).toBeInTheDocument();
   });
 });

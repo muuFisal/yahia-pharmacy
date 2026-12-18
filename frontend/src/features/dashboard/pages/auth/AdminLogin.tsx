@@ -1,22 +1,30 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Card } from '@/components/ui/Card/Card';
 import { Input } from '@/components/ui/Input/Input';
 import { Button } from '@/components/ui/Button/Button';
+import { toApiError } from '@/lib/api/errors';
+import { consumeLoginNotice } from '@/lib/auth/session';
 import { DashboardAuthService } from '@/services/dashboard-auth.service';
 import { useToast } from '@/hooks/useToast';
 import { useBranding } from '@/hooks/useBranding';
-import ThemeSwitcher from '@/components/layout/Navbar/ThemeSwitcher';
-import LanguageSwitcher from '@/components/layout/Navbar/LanguageSwitcher';
+import AuthShell from '@/features/dashboard/auth/components/AuthShell';
 
 export const AdminLogin: React.FC = () => {
   const { t } = useTranslation(['dashboard', 'common']);
-  const { brandName, settings } = useBranding();
+  const { brandName } = useBranding();
   const { showToast } = useToast();
   const navigate = useNavigate();
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [isLoading, setIsLoading] = useState(false);
+
+  // A forced logout (e.g. the account was disabled) leaves a one-shot notice for this page.
+  useEffect(() => {
+    if (consumeLoginNotice() === 'accountDisabled') {
+      showToast(t('dashboard:login.accountDisabled'), 'error');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on mount
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,99 +34,72 @@ export const AdminLogin: React.FC = () => {
       showToast(t('dashboard:login.success'), 'success');
       navigate('/admin/dashboard', { replace: true });
     } catch (err: unknown) {
-      console.error(err);
-      showToast(t('dashboard:login.failed'), 'error');
+      const error = toApiError(err);
+      if (error.code === 'ACCOUNT_DISABLED') {
+        showToast(t('dashboard:login.accountDisabled'), 'error');
+      } else if (error.status === 429) {
+        showToast(t('dashboard:login.tooManyAttempts'), 'error');
+      } else if (error.code === 'NETWORK_ERROR') {
+        showToast(t('dashboard:login.networkError'), 'error');
+      } else {
+        showToast(t('dashboard:login.failed'), 'error');
+      }
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen relative flex items-center justify-center bg-canvas dark:bg-canvas p-4 transition-colors duration-300 overflow-hidden">
-      {/* Decorative ambient background blobs */}
-      {/* physical on purpose: decorative blob, same side in ar/en */}
-      <div className="absolute top-[-10%] right-[-5%] w-[450px] h-[450px] bg-primary/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-[-10%] left-[-5%] w-[450px] h-[450px] bg-secondary/10 dark:bg-primary/5 rounded-full blur-3xl pointer-events-none" />
-
-      {/* Top Header Actions Bar */}
-      <div className="absolute top-4 inset-x-4 flex items-center justify-between z-10 max-w-5xl mx-auto">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface/80 dark:bg-glass-surface-80 backdrop-blur-md border border-outline-variant/10 text-xs sm:text-sm font-medium text-on-surface-variant hover:text-primary transition-all active:scale-95 shadow-sm"
-        >
-          <span className="material-symbols-outlined text-icon-md">arrow_back</span>
-          <span>{t('dashboard:nav.viewSite')}</span>
-        </Link>
-
-        <div className="flex items-center gap-1 sm:gap-2 bg-surface/80 dark:bg-glass-surface-80 backdrop-blur-md p-1 rounded-2xl border border-outline-variant/10 shadow-sm">
-          <LanguageSwitcher />
-          <ThemeSwitcher />
-        </div>
-      </div>
-
-      {/* Main Login Card */}
-      <Card className="w-full max-w-md p-8 shadow-2xl border border-outline-variant/10 bg-surface/90 dark:bg-glass-surface-90 backdrop-blur-xl relative z-10 animate-fade-in-up">
-        <div className="text-center mb-8">
-          <div className="w-16 h-16 rounded-2xl bg-panel-elevated dark:bg-panel-elevated p-2 border border-outline-variant/20 flex items-center justify-center mx-auto mb-4 shadow-lg shadow-primary/15">
-            <img
-              src={settings?.logo || '/logo-icon.png'}
-              alt={brandName}
-              className="w-12 h-12 object-contain"
-              onError={(e) => {
-                (e.target as HTMLImageElement).src = '/logo-icon.png';
-              }}
-            />
-          </div>
-          <h1 className="text-2xl font-bold font-primary text-on-surface mb-2">
-            {t('dashboard:login.title')}
-          </h1>
-          <p className="text-xs text-on-surface-variant">
-            {brandName} — {t('dashboard:login.subtitle')}
-          </p>
+    <AuthShell
+      title={t('dashboard:login.title')}
+      subtitle={`${brandName} — ${t('dashboard:login.subtitle')}`}
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label className="block text-sm font-medium text-on-surface mb-1.5">
+            {t('dashboard:login.email')}
+          </label>
+          <Input
+            required
+            type="email"
+            value={formData.email}
+            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+            placeholder="admin@domain.com"
+            className="w-full"
+          />
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-on-surface mb-1.5">
-              {t('dashboard:login.email')}
-            </label>
-            <Input
-              required
-              type="email"
-              value={formData.email}
-              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              placeholder="admin@domain.com"
-              className="w-full"
-            />
+        <div>
+          <label className="block text-sm font-medium text-on-surface mb-1.5">
+            {t('dashboard:login.password')}
+          </label>
+          <Input
+            required
+            type="password"
+            value={formData.password}
+            onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+            placeholder="••••••••"
+            className="w-full"
+          />
+          <div className="mt-2 text-end">
+            <Link to="/admin/forgot-password" className="text-xs font-semibold text-primary">
+              {t('dashboard:login.forgotPassword')}
+            </Link>
           </div>
+        </div>
 
-          <div>
-            <label className="block text-sm font-medium text-on-surface mb-1.5">
-              {t('dashboard:login.password')}
-            </label>
-            <Input
-              required
-              type="password"
-              value={formData.password}
-              onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-              placeholder="••••••••"
-              className="w-full"
-            />
-          </div>
-
-          <Button type="submit" disabled={isLoading} className="w-full mt-6 shadow-lg shadow-primary/20">
-            {isLoading ? (
-              <span className="flex items-center gap-2 justify-center">
-                <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                <span>{t('common:loading')}</span>
-              </span>
-            ) : (
-              t('dashboard:login.submit')
-            )}
-          </Button>
-        </form>
-      </Card>
-    </div>
+        <Button type="submit" disabled={isLoading} className="w-full mt-6 shadow-lg shadow-primary/20">
+          {isLoading ? (
+            <span className="flex items-center gap-2 justify-center">
+              <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              <span>{t('common:loading')}</span>
+            </span>
+          ) : (
+            t('dashboard:login.submit')
+          )}
+        </Button>
+      </form>
+    </AuthShell>
   );
 };
 

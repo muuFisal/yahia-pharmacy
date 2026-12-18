@@ -4,7 +4,10 @@
   "welcomeSubtitle": "Here is your system overview and key performance indicators.",
   "nav": {
     "overview": "Overview",
-    "viewSite": "Visit Public Website"
+    "viewSite": "Visit Public Website",
+    "staff": "Staff",
+    "roles": "Roles & permissions",
+    "settings": "Settings"
   },
   "login": {
     "title": "Administrator Login",
@@ -13,7 +16,11 @@
     "password": "Password",
     "submit": "Enter Dashboard",
     "success": "Welcome to the dashboard",
-    "failed": "Sign in failed, please check email and password"
+    "failed": "Sign in failed, please check email and password",
+    "accountDisabled": "Your account has been disabled. Contact the administrator.",
+    "tooManyAttempts": "Too many attempts, please try again shortly",
+    "networkError": "Cannot reach the server, check your connection and try again",
+    "forgotPassword": "Forgot your password?"
   },
   "stats": {
     "users": "Total Users",
@@ -33,6 +40,319 @@
     "pharmacist": "Pharmacist"
   },
   "navbar": {
-    "toggleMenu": "Toggle navigation menu"
+    "toggleMenu": "Toggle navigation menu",
+    "profile": "My profile"
+  },
+  "loadError": {
+    "title": "Could not load your data",
+    "message": "There was a problem reaching the server. Your session is still saved, please try again.",
+    "retry": "Try again"
+  },
+  "profile": {
+    "title": "My profile",
+    "subtitle": "Manage your personal details, avatar and password",
+    "info": {
+      "title": "Personal details",
+      "description": "Name, phone and preferred language",
+      "name": "Full name",
+      "email": "Email address",
+      "phone": "Phone number",
+      "phoneHint": "Egyptian mobile number, for example 01012345678",
+      "locale": "Preferred language",
+      "save": "Save changes",
+      "saving": "Saving...",
+      "saved": "Profile updated"
+    },
+    "avatar": {
+      "title": "Profile picture",
+      "description": "JPG, PNG or WebP, up to 2 MB",
+      "choose": "Choose image",
+      "upload": "Upload picture",
+      "uploading": "Uploading...",
+      "uploaded": "Profile picture updated",
+      "invalidType": "Choose a JPG, PNG or WebP image",
+      "tooLarge": "The image must be 2 MB or smaller",
+      "previewAlt": "Selected picture preview"
+    },
+    "password": {
+      "title": "Change password",
+      "description": "After changing it, your other sessions are signed out",
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Confirm new password",
+      "submit": "Change password",
+      "submitting": "Changing...",
+      "changed": "Password changed"
+    }
+  },
+  "rowActions": {
+    "refresh": "Refresh",
+    "edit": "Edit",
+    "delete": "Delete",
+    "restore": "Restore",
+    "forceDelete": "Delete permanently",
+    "lockedAccount": "Protected",
+    "yes": "Yes",
+    "no": "No",
+    "dash": "-"
+  },
+  "staff": {
+    "title": "Staff",
+    "subtitle": "Manage who can sign in to the dashboard and what they can do",
+    "new": "New staff member",
+    "search": "Search by name, email or phone",
+    "searchLabel": "Search staff",
+    "filterRole": "Filter by role",
+    "allRoles": "All roles",
+    "filterActive": "Filter by account state",
+    "allStates": "All accounts",
+    "stateActive": "Enabled",
+    "stateInactive": "Disabled",
+    "columns": {
+      "name": "Name",
+      "email": "Email",
+      "roles": "Roles",
+      "status": "Status",
+      "lastLogin": "Last sign-in",
+      "actions": "Actions"
+    },
+    "never": "Never",
+    "superAdmin": "Super admin",
+    "actions": {
+      "resendInvitation": "Resend invitation"
+    },
+    "empty": "No staff members yet",
+    "emptyTrash": "The trash is empty",
+    "emptyFiltered": "No staff members match your filters",
+    "forbidden": "You do not have permission to view staff members",
+    "loadFailed": "Could not load the staff list",
+    "confirm": {
+      "deleteTitle": "Delete staff member",
+      "deleteMessage": "{{name}} will be moved to the trash and signed out immediately. You can restore the account later.",
+      "forceTitle": "Delete permanently",
+      "forceMessage": "{{name}} will be deleted for good. This cannot be undone."
+    },
+    "toast": {
+      "deleted": "Staff member moved to the trash",
+      "restored": "Staff member restored",
+      "forceDeleted": "Staff member deleted permanently",
+      "invitationSent": "Invitation sent",
+      "created": "Staff member created",
+      "updated": "Staff member updated"
+    },
+    "form": {
+      "createTitle": "New staff member",
+      "editTitle": "Edit staff member",
+      "details": "Account details",
+      "detailsDescription": "Name, contact details and access state",
+      "access": "Roles",
+      "accessDescription": "Permissions come from the roles assigned here",
+      "name": "Full name",
+      "email": "Email address",
+      "emailLocked": "The email cannot be changed once the account is activated",
+      "phone": "Phone number",
+      "phoneHint": "Egyptian mobile number, for example 01012345678",
+      "active": "Account enabled",
+      "activeDescription": "Disabled accounts cannot sign in",
+      "roles": "Assigned roles",
+      "rolesRequired": "Choose at least one role",
+      "rolesNoAccess": "You need the permission to list roles in order to assign them",
+      "rolesEmpty": "No roles available",
+      "invitationNote": "An invitation email will be sent so the staff member can set a password"
+    }
+  },
+  "rolesPage": {
+    "title": "Roles & permissions",
+    "subtitle": "Group permissions into roles and assign them to staff",
+    "new": "New role",
+    "search": "Search roles",
+    "searchLabel": "Search roles",
+    "columns": {
+      "name": "Role",
+      "description": "Description",
+      "permissions": "Permissions",
+      "staff": "Staff",
+      "actions": "Actions"
+    },
+    "system": "System role",
+    "superAdmin": "Full access",
+    "permissionsCount": "{{count}} permissions",
+    "noDescription": "No description",
+    "empty": "No roles yet",
+    "emptyTrash": "The trash is empty",
+    "emptyFiltered": "No roles match your search",
+    "forbidden": "You do not have permission to view roles",
+    "loadFailed": "Could not load the roles",
+    "confirm": {
+      "deleteTitle": "Delete role",
+      "deleteMessage": "The role \"{{name}}\" will be moved to the trash. Roles that are assigned to staff cannot be deleted.",
+      "forceTitle": "Delete permanently",
+      "forceMessage": "The role \"{{name}}\" will be deleted for good. This cannot be undone."
+    },
+    "toast": {
+      "deleted": "Role moved to the trash",
+      "restored": "Role restored",
+      "forceDeleted": "Role deleted permanently",
+      "created": "Role created",
+      "updated": "Role updated"
+    },
+    "form": {
+      "createTitle": "New role",
+      "editTitle": "Edit role",
+      "details": "Role details",
+      "detailsDescription": "The name and description in every active language",
+      "displayName": "Name ({{language}})",
+      "description": "Description ({{language}})",
+      "permissions": "Permissions",
+      "permissionsDescription": "Choose what this role can do",
+      "permissionsRequired": "Select at least one permission",
+      "permissionsLoadFailed": "Could not load the permission list",
+      "readOnly": "System roles cannot be edited"
+    },
+    "matrix": {
+      "selectAll": "Select all",
+      "clearAll": "Clear all",
+      "selectedOf": "{{selected}} of {{total}}",
+      "groupLabel": "Permissions: {{group}}",
+      "selectAllIn": "Select all in {{group}}",
+      "notGrantable": "You do not hold this permission, so you cannot grant it"
+    }
+  },
+  "settings": {
+    "title": "Store settings",
+    "subtitle": "Brand, contact details, SEO, orders and the announcement bar",
+    "tabsLabel": "Settings groups",
+    "readOnly": "You can view these settings but you do not have permission to change them.",
+    "tabs": {
+      "identity": "Identity",
+      "contact": "Contact",
+      "seo": "SEO",
+      "platform": "Orders",
+      "announcement": "Announcement"
+    },
+    "toast": {
+      "saved": "Settings saved. The storefront now uses the new values."
+    },
+    "image": {
+      "choose": "Choose image",
+      "replace": "Replace image",
+      "remove": "Remove",
+      "willRemove": "The image will be removed when you save.",
+      "invalidType": "Use a PNG, JPG, WebP or ICO image (not SVG).",
+      "tooLarge": "The image must be 2 MB or smaller."
+    },
+    "colors": {
+      "light": "Light mode",
+      "dark": "Dark mode",
+      "keys": {
+        "primary": "Primary",
+        "primaryContainer": "Primary container",
+        "secondary": "Secondary",
+        "secondaryContainer": "Secondary container",
+        "background": "Background",
+        "surface": "Surface",
+        "onBackground": "Text on background",
+        "onSurface": "Text on surface",
+        "error": "Error"
+      },
+      "picker": "color picker",
+      "short": {
+        "light": "Light",
+        "dark": "Dark"
+      }
+    },
+    "identity": {
+      "brand": "Brand",
+      "brandDescription": "The name and short description shown across the storefront",
+      "brandName": "Brand name",
+      "shortDescription": "Short description",
+      "images": "Logos and icon",
+      "imagesDescription": "PNG, JPG, WebP or ICO up to 2 MB. The favicon accepts PNG or ICO.",
+      "logoLight": "Logo (light mode)",
+      "logoDark": "Logo (dark mode)",
+      "favicon": "Favicon",
+      "colors": "Colors",
+      "colorsDescription": "Each color has a light and a dark value. Use full hex codes such as #123456.",
+      "typography": "Typography and shape",
+      "font": "Font",
+      "roundness": "Corner roundness",
+      "roundnessHint": "A size in rem or px, for example 0.75rem."
+    },
+    "contact": {
+      "reach": "Reach us",
+      "reachDescription": "Phone numbers and e-mail shown in the footer and contact page",
+      "phone": "Phone",
+      "addPhone": "Add phone number",
+      "removePhone": "Remove phone",
+      "email": "E-mail address",
+      "location": "Location and hours",
+      "address": "Address",
+      "mapUrl": "Map link (https)",
+      "workingHours": "Working hours",
+      "social": "Social links",
+      "socialDescription": "Leave a field empty to hide that network. WhatsApp accepts a phone number or a wa.me link.",
+      "networks": {
+        "facebook": "Facebook",
+        "instagram": "Instagram",
+        "tiktok": "TikTok",
+        "youtube": "YouTube",
+        "x": "X (Twitter)",
+        "linkedin": "LinkedIn",
+        "whatsapp": "WhatsApp"
+      }
+    },
+    "seo": {
+      "defaults": "Search defaults",
+      "defaultsDescription": "Used by pages that have no title or description of their own",
+      "titleTemplate": "Title template",
+      "titleTemplateHint": "Must contain %s, which is replaced by the page title.",
+      "defaultTitle": "Default title",
+      "defaultDescription": "Default description",
+      "ogImage": "Sharing image (Open Graph)",
+      "pages": "Pages",
+      "pagesDescription": "Optional title and description per page",
+      "pageTitle": "Page title",
+      "pageDescription": "Page description",
+      "pageNames": {
+        "home": "Home",
+        "products": "Products",
+        "about": "About",
+        "contact": "Contact"
+      },
+      "tracking": "Tracking and verification",
+      "analyticsId": "Google Analytics ID (G-XXXX)",
+      "searchConsole": "Search Console verification code"
+    },
+    "platform": {
+      "orders": "Orders",
+      "ordersDescription": "How customers place orders through WhatsApp",
+      "ordersEnabled": "Accept orders",
+      "ordersEnabledDescription": "When off, customers see the message below instead of the order button",
+      "disabledMessage": "Message when orders are off",
+      "whatsappPhone": "Orders WhatsApp number",
+      "whatsappPhoneHint": "Egyptian mobile number, for example 01012345678.",
+      "pricing": "Pricing",
+      "deliveryFee": "Default delivery fee",
+      "minOrder": "Minimum order amount",
+      "currencyLabel": "Currency label"
+    },
+    "announcement": {
+      "bar": "Announcement bar",
+      "barDescription": "The scrolling bar above the storefront header",
+      "enabled": "Show the bar",
+      "enabledDescription": "When off, the bar is hidden for visitors",
+      "items": "Messages",
+      "itemsDescription": "Plain text only, up to 10 messages",
+      "empty": "No messages yet.",
+      "item": "Message",
+      "addItem": "Add message",
+      "removeItem": "Remove message"
+    },
+    "discard": {
+      "title": "Discard unsaved changes?",
+      "message": "You have edits in this tab that are not saved. Leaving will lose them.",
+      "confirm": "Discard and leave",
+      "cancel": "Stay here"
+    }
   }
 }

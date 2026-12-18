@@ -1,0 +1,296 @@
+<?php
+
+namespace App\Services\Settings;
+
+use App\Enums\SettingGroup;
+use App\Models\Admin;
+use App\Models\Language;
+use App\Repositories\Settings\SettingRepository;
+use App\Settings\SettingDefinitions as Defs;
+use App\Utils\ImageManager;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Throwable;
+
+class SettingService
+{
+    private const CACHE_PREFIX = 'settings.public.v1';
+
+    /** Monotonic counter baked into every cache key: bumping it orphans all cached payloads at once. */
+    private const CACHE_VERSION = 'settings.public.version';
+
+    public function __construct(
+        private readonly SettingRepository $settings,
+        private readonly ImageManager $images,
+    ) {}
+
+    /**
+     * Admin view of one group: every definition merged with its stored value (full translation maps).
+     * Images are exposed as `{key}` (stored path) and `{key}_url`.
+     *
+     * @return array<string, mixed>
+     */
+    public function group(SettingGroup $group): array
+    {
+        $stored = $this->settings->forGroup($group->value);
+        $out = [];
+
+        foreach (Defs::group($group) as $key => $definition) {
+            $value = $this->effective($definition, $stored->get($key)?->value);
+            $out[$key] = $this->asJsonObject($definition['type'], $value);
+
+            if ($definition['type'] === 'image') {
+                $out["{$key}_url"] = ImageManager::url($value);
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     * @return array<string, mixed> the group after the update
+     */
+    public function update(SettingGroup $group, array $validated, Admin $by): array
+    {
+        $existing = $this->settings->forGroup($group->value);
+        $uploaded = [];
+        $stale = [];
+
+        try {
+            DB::transaction(function () use ($group, $validated, $by, $existing, &$uploaded, &$stale): void {
+                foreach (Defs::group($group) as $key => $definition) {
+                    $row = $existing->get($key);
+
+                    if ($definition['type'] === 'image') {
+                        $file = $validated[$key] ?? null;
+                        $remove = filter_var($validated["{$key}_remove"] ?? false, FILTER_VALIDATE_BOOLEAN);
+
+                        if ($file instanceof UploadedFile) {
+                            $value = $this->images->upload(Defs::IMAGE_DIRECTORY, $file);
+                            $uploaded[] = $value;
+                        } elseif ($remove) {
+                            $value = null;
+                        } else {
+                            continue;
+                        }
+
+                        if (is_string($row?->value)) {
+                            $stale[] = $row->value;
+                        }
+                    } elseif (array_key_exists($key, $validated)) {
+                        $value = $this->normalize($definition['type'], $validated[$key]);
+                    } else {
+                        continue;
+                    }
+
+                    if ($definition['type'] === 'color_map' && is_array($row?->value)) {
+                        $value = array_replace_recursive($row->value, $value);
+                    }
+
+                    if (($row === null && $value === null) || ($row !== null && $row->value === $value)) {
+                        continue;
+                    }
+
+                    $this->settings->save($group->value, $key, $value, $by->getKey(), $row);
+                }
+            });
+        } catch (Throwable $e) {
+            // The write rolled back: do not leave orphan uploads behind.
+            foreach ($uploaded as $path) {
+                $this->images->delete($path);
+            }
+
+            throw $e;
+        }
+
+        // Old files are removed only after the commit, so a rollback never loses the current image.
+        foreach ($stale as $path) {
+            $this->images->delete($path);
+        }
+
+        $this->clearCache();
+
+        return $this->group($group);
+    }
+
+    /**
+     * Locale-resolved payload of the public keys only. Cached forever per locale.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public function publicPayload(?string $locale = null): array
+    {
+        $locale ??= app()->getLocale();
+        if (! in_array($locale, Language::getActiveCodes(), true)) {
+            $locale = Language::getDefaultCode();
+        }
+
+        // A reader that started before an update can only write under the version it read, which is never served again.
+        $version = (int) Cache::get(self::CACHE_VERSION, 1);
+
+        return Cache::rememberForever(self::CACHE_PREFIX.".{$version}.{$locale}", fn (): array => $this->buildPublic($locale));
+    }
+
+    public function clearCache(): void
+    {
+        Cache::add(self::CACHE_VERSION, 1);
+        Cache::increment(self::CACHE_VERSION);
+    }
+
+    /** Brand name in the locale (default-locale fallback); null when no usable value is stored. */
+    public function brandName(string $locale): ?string
+    {
+        $map = $this->settings->value(SettingGroup::Identity->value, 'brand_name');
+        $name = is_array($map) ? $this->localize($map, $locale) : '';
+
+        return $name !== '' ? $name : null;
+    }
+
+    /** @return array<string, array<string, mixed>> */
+    private function buildPublic(string $locale): array
+    {
+        $all = $this->settings->all();
+        $payload = [];
+
+        foreach (SettingGroup::cases() as $group) {
+            $stored = $all->get($group->value);
+            $section = [];
+
+            foreach (Defs::group($group) as $key => $definition) {
+                if (! $definition['public']) {
+                    continue;
+                }
+
+                $value = $this->effective($definition, $stored?->get($key)?->value);
+
+                switch ($definition['type']) {
+                    case 'translatable':
+                        $section["{$key}_display"] = $this->localize($value, $locale);
+                        break;
+                    case 'translatable_list':
+                        $section["{$key}_display"] = array_values(array_filter(
+                            array_map(fn (array $item): string => $this->localize($item, $locale), $value),
+                            fn (string $text): bool => $text !== '',
+                        ));
+                        break;
+                    case 'seo_pages':
+                        $section["{$key}_display"] = $this->resolvePages($value, $locale);
+                        break;
+                    case 'image':
+                        $section["{$key}_url"] = ImageManager::url($value);
+                        break;
+                    default:
+                        $section[$key] = $this->asJsonObject($definition['type'], $value);
+                }
+            }
+
+            $payload[$group->value] = $section;
+        }
+
+        return $payload;
+    }
+
+    /** Key => value maps must stay JSON objects even when empty (PHP would encode an empty array as []). */
+    private function asJsonObject(string $type, mixed $value): mixed
+    {
+        return in_array($type, ['translatable', 'social_map', 'seo_pages', 'color_map'], true) && $value === []
+            ? new \stdClass
+            : $value;
+    }
+
+    /** @param  array{type: string, public: bool, rules: array<string, mixed>, default: mixed}  $definition */
+    private function effective(array $definition, mixed $stored): mixed
+    {
+        $default = $definition['default'];
+
+        if (in_array($definition['type'], ['translatable', 'translatable_list', 'string_list', 'social_map', 'seo_pages'], true)) {
+            return is_array($stored) ? $stored : ($default ?? []);
+        }
+
+        if ($definition['type'] === 'color_map') {
+            return array_replace_recursive($default ?? [], is_array($stored) ? $stored : []);
+        }
+
+        return $stored ?? $default;
+    }
+
+    /**
+     * @param  array<string, mixed>  $map
+     * @return array<string, array{title: string, description: string}>
+     */
+    private function resolvePages(array $pages, string $locale): array
+    {
+        $out = [];
+        foreach (Defs::SEO_PAGES as $page) {
+            $out[$page] = [
+                'title' => $this->localize((array) ($pages[$page]['title'] ?? []), $locale),
+                'description' => $this->localize((array) ($pages[$page]['description'] ?? []), $locale),
+            ];
+        }
+
+        return $out;
+    }
+
+    /** @param  array<string, mixed>  $map */
+    private function localize(array $map, string $locale): string
+    {
+        foreach ([$locale, Language::getDefaultCode()] as $code) {
+            $text = $map[$code] ?? null;
+            if (is_string($text) && trim($text) !== '') {
+                return $text;
+            }
+        }
+
+        return '';
+    }
+
+    private function normalize(string $type, mixed $value): mixed
+    {
+        return match ($type) {
+            'translatable' => $this->cleanMap($value),
+            'translatable_list' => array_values(array_filter(
+                array_map(fn (mixed $item): array => $this->cleanMap($item), (array) $value),
+                fn (array $item): bool => $item !== [],
+            )),
+            'bool' => filter_var($value, FILTER_VALIDATE_BOOLEAN),
+            'decimal' => number_format((float) $value, 2, '.', ''),
+            'string_list' => array_values(array_filter(array_map('trim', (array) $value), fn (string $v): bool => $v !== '')),
+            'social_map' => array_filter(array_map(fn (mixed $v): ?string => $this->blankToNull($v), (array) $value)),
+            'seo_pages' => $this->cleanPages((array) $value),
+            'color_map' => array_map(fn (mixed $mode): array => (array) $mode, (array) $value),
+            default => $this->blankToNull($value),
+        };
+    }
+
+    /** @return array<string, string> */
+    private function cleanMap(mixed $map): array
+    {
+        return array_filter(
+            array_map(fn (mixed $v): string => is_string($v) ? trim($v) : '', (array) $map),
+            fn (string $v): bool => $v !== '',
+        );
+    }
+
+    /** @return array<string, array<string, array<string, string>>> */
+    private function cleanPages(array $pages): array
+    {
+        $out = [];
+        foreach ($pages as $page => $fields) {
+            foreach (['title', 'description'] as $field) {
+                $map = $this->cleanMap($fields[$field] ?? []);
+                if ($map !== []) {
+                    $out[$page][$field] = $map;
+                }
+            }
+        }
+
+        return $out;
+    }
+
+    private function blankToNull(mixed $value): ?string
+    {
+        return is_string($value) && trim($value) !== '' ? trim($value) : null;
+    }
+}

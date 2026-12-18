@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useDashboard } from '../context/DashboardContext';
 import ThemeSwitcher from '@/components/layout/Navbar/ThemeSwitcher';
@@ -19,6 +19,7 @@ export const DashboardNavbar: React.FC = () => {
     .map((part) => part.charAt(0).toUpperCase())
     .join('');
   const primaryRole = adminProfile.roles[0];
+  const primaryRoleLabel = primaryRole ? primaryRole.display_name || primaryRole.name : null;
 
   const handleLogout = async () => {
     try {
@@ -54,12 +55,17 @@ export const DashboardNavbar: React.FC = () => {
 
         <div className="h-6 w-[1px] bg-outline-variant/20 mx-1" />
 
-        {/* Admin Profile Info */}
-        <div className="flex items-center gap-2">
+        {/* Admin Profile Info (links to the profile page) */}
+        <Link
+          to="/admin/dashboard/profile"
+          title={t('dashboard:navbar.profile')}
+          aria-label={t('dashboard:navbar.profile')}
+          className="flex items-center gap-2 rounded-xl px-1 py-1 hover:bg-surface-hover dark:hover:bg-surface-hover transition-colors"
+        >
           <div className="w-8 h-8 rounded-full overflow-hidden border border-primary/20 shrink-0 bg-primary text-white flex items-center justify-center text-xs font-bold">
-            {adminProfile.image ? (
+            {adminProfile.avatar_url ? (
               <img
-                src={adminProfile.image}
+                src={adminProfile.avatar_url}
                 alt={adminProfile.name}
                 className="w-full h-full object-cover"
               />
@@ -71,13 +77,13 @@ export const DashboardNavbar: React.FC = () => {
             <span className="text-xs font-bold text-on-surface leading-tight">
               {adminProfile.name}
             </span>
-            {primaryRole && (
+            {primaryRoleLabel && (
               <span className="text-3xs text-on-surface-variant leading-none">
-                {t(`dashboard:roles.${primaryRole}`, { defaultValue: primaryRole })}
+                {primaryRoleLabel}
               </span>
             )}
           </div>
-        </div>
+        </Link>
 
         {/* Logout Button */}
         <button

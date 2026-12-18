@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/Input/Input';
 import { Button } from '@/components/ui/Button/Button';
 import { WhatsAppIcon } from '@/components/shared/WhatsAppIcon';
 import { useWhatsApp } from '@/hooks/useWhatsApp';
+import { ContactInfoCard } from '../components/ContactInfoCard';
 import { buildConsultationMessage, buildContactMessage } from '../../utils/whatsappMessages';
 
 export const ContactPage: React.FC = () => {
@@ -60,6 +61,8 @@ export const ContactPage: React.FC = () => {
           <span>{t('contact.whatsappButton')}</span>
         </Button>
       </div>
+
+      <ContactInfoCard />
 
       <Card className="p-6 sm:p-8">
         <form onSubmit={handleSubmit} className="space-y-6">

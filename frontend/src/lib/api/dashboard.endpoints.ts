@@ -20,10 +20,39 @@ export const ADMIN_AUTH_ENDPOINTS = {
   RESEND_OTP: '/v1/admin/auth/resend-otp',
   /** POST — Reset password after OTP verification */
   RESET_PASSWORD: '/v1/admin/auth/reset-password',
-  /** PUT  — Change password */
+  /** POST — Change password (re-issues the session) */
   CHANGE_PASSWORD: '/v1/admin/auth/change-password',
   /** PUT  — Update profile */
   UPDATE_PROFILE: '/v1/admin/auth/profile',
   /** POST — Upload avatar */
-  UPLOAD_AVATAR: '/v1/admin/auth/avatar',
+  UPLOAD_AVATAR: '/v1/admin/auth/profile/avatar',
+  /** POST — Accept a staff invitation (signs the admin in) */
+  ACCEPT_INVITATION: '/v1/admin/auth/accept-invitation',
+} as const;
+
+export const ADMIN_STAFF_ENDPOINTS = {
+  /** GET (list) / POST (create) */
+  LIST: '/v1/admin/staff',
+  /** GET / PUT / DELETE */
+  ITEM: (id: number) => `/v1/admin/staff/${id}`,
+  /** POST — restore a trashed staff member */
+  RESTORE: (id: number) => `/v1/admin/staff/${id}/restore`,
+  /** DELETE — permanently delete a trashed staff member */
+  FORCE: (id: number) => `/v1/admin/staff/${id}/force`,
+  /** POST — resend the invitation mail */
+  RESEND_INVITATION: (id: number) => `/v1/admin/staff/${id}/resend-invitation`,
+} as const;
+
+export const ADMIN_ROLES_ENDPOINTS = {
+  LIST: '/v1/admin/roles',
+  ITEM: (id: number) => `/v1/admin/roles/${id}`,
+  RESTORE: (id: number) => `/v1/admin/roles/${id}/restore`,
+  FORCE: (id: number) => `/v1/admin/roles/${id}/force`,
+  /** GET — permission groups for the role matrix */
+  PERMISSIONS: '/v1/admin/permissions',
+} as const;
+
+export const ADMIN_SETTINGS_ENDPOINTS = {
+  /** GET (full translation maps) / POST (multipart or JSON update) for one settings group */
+  GROUP: (group: string) => `/v1/admin/settings/${group}`,
 } as const;

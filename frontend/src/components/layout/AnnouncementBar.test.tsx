@@ -6,11 +6,35 @@ describe('AnnouncementBar', () => {
   it('renders_html_like_announcement_as_text', () => {
     const raw = '<img src=x onerror=alert(1)>&lt;script&gt;'
     const { container } = renderWithProviders(<AnnouncementBar />, {
-      settings: { announcementText: raw },
+      settings: { announcementEnabled: true, announcementItems: [raw] },
     })
     expect(container.querySelector('img')).toBeNull()
     expect(container.querySelector('script')).toBeNull()
     expect(container.textContent).toContain(raw)
+  })
+
+  it('renders_the_enabled_items_joined_in_order', () => {
+    const { container } = renderWithProviders(<AnnouncementBar />, {
+      settings: { announcementEnabled: true, announcementItems: ['First offer', 'Second offer'] },
+    })
+    expect(container.textContent).toContain('First offer')
+    expect(container.textContent).toContain('Second offer')
+    expect(container.textContent).not.toContain('صيدلية يحيى')
+  })
+
+  it('is_hidden_when_the_backend_disables_it', () => {
+    const { container } = renderWithProviders(<AnnouncementBar />, {
+      settings: { announcementEnabled: false, announcementItems: ['Hidden offer'] },
+    })
+    expect(container.querySelector('.announcement-marquee')).toBeNull()
+    expect(container.textContent).not.toContain('Hidden offer')
+  })
+
+  it('is_hidden_when_enabled_without_items', () => {
+    const { container } = renderWithProviders(<AnnouncementBar />, {
+      settings: { announcementEnabled: true, announcementItems: [] },
+    })
+    expect(container.querySelector('.announcement-marquee')).toBeNull()
   })
 
   it('falls_back_to_translated_texts', () => {

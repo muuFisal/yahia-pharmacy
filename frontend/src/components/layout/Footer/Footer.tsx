@@ -5,6 +5,7 @@ import { useBranding } from '../../../hooks/useBranding';
 import { safeExternalUrl } from '../../../lib/safeUrl';
 import { toWhatsAppHref } from '../../../lib/whatsapp';
 import { env } from '../../../lib/env';
+import { ContactLine } from '../../shared/ContactLine';
 
 export const Footer: React.FC = () => {
   const { t } = useTranslation();
@@ -115,16 +116,20 @@ export const Footer: React.FC = () => {
                 {contactEmail}
               </a>
             )}
-            {settings?.contactPhone && (
-              <a 
-                href={`tel:${settings.contactPhone}`} 
+            {(settings?.contactPhones ?? []).map((phone) => (
+              <a
+                key={phone}
+                href={`tel:${phone}`}
                 className="text-on-surface-variant hover:text-primary dark:hover:text-primary-container transition-colors font-body-md text-sm flex items-center gap-2 hover:underline"
               >
                 <span className="material-symbols-outlined text-primary text-icon-md">phone</span>
-                {settings.contactPhone}
+                <span dir="ltr">{phone}</span>
               </a>
+            ))}
+            {settings?.address && (
+              <ContactLine icon="location_on" text={settings.address} href={safeExternalUrl(settings.mapUrl)} />
             )}
-            
+            {settings?.workingHours && <ContactLine icon="schedule" text={settings.workingHours} />}
             {/* Rich Social Media Links */}
             <div className="flex flex-col gap-2.5 pt-1">
               <span className="text-xs font-semibold text-on-surface-variant tracking-wide uppercase">
