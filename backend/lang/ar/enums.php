@@ -15,6 +15,7 @@ return [
         'seo' => 'محركات البحث',
         'platform' => 'المنصة',
         'announcement' => 'شريط الإعلانات',
+        'home' => 'الصفحة الرئيسية',
     ],
     'staff_status' => [
         'active' => 'نشط',

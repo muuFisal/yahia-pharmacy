@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Enums\OtpPurpose;
 use App\Support\Branding;
+use App\Support\Duration;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -42,7 +43,12 @@ class AdminOtpNotification extends Notification implements ShouldBeEncrypted, Sh
             ->view('emails.admin-otp', [
                 'brand' => $brand,
                 'code' => $this->code,
-                'minutes' => $this->expiryMinutes,
+                'duration' => Duration::humanize($this->expiryMinutes, $locale),
+                'color' => Branding::primaryColor(),
+                'logo' => Branding::logoUrl(),
+                'actionUrl' => $this->purpose === OtpPurpose::StaffInvitation && ! empty($notifiable->email)
+                    ? rtrim((string) config('app.url'), '/').'/admin/accept-invitation?email='.urlencode((string) $notifiable->email)
+                    : null,
                 'purpose' => $purpose,
                 'locale' => $locale,
                 'dir' => $locale === 'ar' ? 'rtl' : 'ltr',

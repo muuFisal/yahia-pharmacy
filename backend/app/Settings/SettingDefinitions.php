@@ -9,7 +9,7 @@ use App\Enums\SettingGroup;
  *
  * Rule options (`rules`): required, max, min (strings/lists/numbers), nullable.
  * Types: string, translatable, bool, decimal, phone, url, email, color_map, font, image,
- *        string_list, translatable_list, social_map, seo_pages.
+ *        string_list, translatable_list, social_map, seo_pages, structured (carries a `schema`, see StructuredSchema).
  */
 final class SettingDefinitions
 {
@@ -17,7 +17,7 @@ final class SettingDefinitions
 
     public const SOCIAL_KEYS = ['facebook', 'instagram', 'tiktok', 'youtube', 'x', 'linkedin', 'whatsapp'];
 
-    public const SEO_PAGES = ['home', 'products', 'about', 'contact'];
+    public const SEO_PAGES = ['home', 'products', 'about', 'contact', 'faq'];
 
     public const FONTS = ['cairo', 'tajawal', 'inter'];
 
@@ -38,6 +38,7 @@ final class SettingDefinitions
             SettingGroup::Identity->value => [
                 'brand_name' => self::def('translatable', ['required' => true, 'max' => 80]),
                 'short_description' => self::def('translatable', ['max' => 200]),
+                'tagline' => self::def('translatable', ['max' => 80]),
                 'logo_light' => self::def('image'),
                 'logo_dark' => self::def('image'),
                 'favicon' => self::def('image'),
@@ -74,6 +75,14 @@ final class SettingDefinitions
                 'enabled' => self::def('bool', [], false),
                 'items' => self::def('translatable_list', ['max' => 10, 'item_max' => 200], []),
             ],
+            SettingGroup::Home->value => [
+                'hero' => self::structured(self::heroSchema()),
+                'hero_image' => self::def('image'),
+                'prescription_banner' => self::structured(self::prescriptionSchema()),
+                'trust_features' => self::structured(self::trustSchema()),
+                'about' => self::structured(self::aboutSchema()),
+                'about_image' => self::def('image'),
+            ],
         ];
     }
 
@@ -102,6 +111,55 @@ final class SettingDefinitions
                 'error' => '#F87171',
             ],
         ];
+    }
+
+    /** @return array<string, array<int, mixed>> */
+    public static function heroSchema(): array
+    {
+        return [
+            'badge' => ['t', 60], 'title_line1' => ['t', 80], 'title_line2' => ['t', 80], 'subtitle' => ['t', 300],
+            'cta_primary_label' => ['t', 40], 'cta_secondary_label' => ['t', 40],
+            'highlights' => ['list', 4, ['icon' => ['icon'], 'title' => ['t', 40], 'subtitle' => ['t', 40]]],
+            'card_title' => ['t', 60], 'card_description' => ['t', 120],
+            'trusted_value' => ['s', 20], 'trusted_label' => ['t', 40],
+        ];
+    }
+
+    /** @return array<string, array<int, mixed>> */
+    public static function prescriptionSchema(): array
+    {
+        return [
+            'pill' => ['t', 40], 'title' => ['t', 100], 'subtitle' => ['t', 300],
+            'checks' => ['list', 5, ['text' => ['t', 80]]],
+            'cta_label' => ['t', 40],
+        ];
+    }
+
+    /** @return array<string, array<int, mixed>> */
+    public static function trustSchema(): array
+    {
+        return ['items' => ['list', 8, ['icon' => ['icon'], 'title' => ['t', 60], 'description' => ['t', 200]]]];
+    }
+
+    /** @return array<string, array<int, mixed>> */
+    public static function aboutSchema(): array
+    {
+        return [
+            'pill' => ['t', 40], 'title' => ['t', 120], 'subtitle' => ['t', 300], 'description' => ['t', 2000],
+            'years_value' => ['s', 10], 'years_title' => ['t', 60], 'years_subtitle' => ['t', 80],
+            'badge' => ['t', 40], 'cta_label' => ['t', 40],
+            'stats' => ['list', 6, ['value' => ['s', 20], 'label' => ['t', 60]]],
+            'features' => ['list', 6, ['icon' => ['icon'], 'title' => ['t', 60], 'description' => ['t', 200]]],
+        ];
+    }
+
+    /**
+     * @param  array<string, array<int, mixed>>  $schema
+     * @return array{type: string, public: bool, rules: array<string, mixed>, default: mixed, schema: array<string, array<int, mixed>>}
+     */
+    private static function structured(array $schema): array
+    {
+        return self::def('structured', [], []) + ['schema' => $schema];
     }
 
     /** @return array{type: string, public: bool, rules: array<string, mixed>, default: mixed} */

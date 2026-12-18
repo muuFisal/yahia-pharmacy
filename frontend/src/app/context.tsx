@@ -1,8 +1,64 @@
 import { createContext } from 'react';
 import type { FontOption } from '../theme/tokens';
 
+/** Home-page marketing copy served by the `home` settings group (already locale-resolved). */
+export interface HomeHeroContent {
+  visible: boolean;
+  badge?: string;
+  titleLine1?: string;
+  titleLine2?: string;
+  subtitle?: string;
+  ctaPrimaryLabel?: string;
+  ctaSecondaryLabel?: string;
+  highlights: Array<{ icon: string; title?: string; subtitle?: string }>;
+  cardTitle?: string;
+  cardDescription?: string;
+  trustedValue?: string;
+  trustedLabel?: string;
+}
+
+export interface HomePrescriptionBannerContent {
+  visible: boolean;
+  pill?: string;
+  title?: string;
+  subtitle?: string;
+  checks: string[];
+  ctaLabel?: string;
+}
+
+export interface HomeTrustFeaturesContent {
+  visible: boolean;
+  items: Array<{ icon: string; title?: string; description?: string }>;
+}
+
+export interface HomeAboutContent {
+  visible: boolean;
+  pill?: string;
+  title?: string;
+  subtitle?: string;
+  description?: string;
+  yearsValue?: string;
+  yearsTitle?: string;
+  yearsSubtitle?: string;
+  badge?: string;
+  ctaLabel?: string;
+  stats: Array<{ value?: string; label?: string }>;
+  features: Array<{ icon: string; title?: string; description?: string }>;
+}
+
+export interface HomeSettings {
+  hero?: HomeHeroContent;
+  heroImageUrl?: string;
+  prescriptionBanner?: HomePrescriptionBannerContent;
+  trustFeatures?: HomeTrustFeaturesContent;
+  about?: HomeAboutContent;
+  aboutImageUrl?: string;
+}
+
 export interface StorefrontSettings {
   brandName?: string;
+  /** undefined = backend did not send the group (offline/older API): sections use neutral fallbacks. */
+  home?: HomeSettings;
   themeMode?: string;
   colors?: {
     light?: {
@@ -47,6 +103,8 @@ export interface StorefrontSettings {
   metaKeywords?: string;
   metaDescription?: string;
   shortDescription?: string;
+  /** Doctor / owner line shown under the brand name; empty hides it. */
+  tagline?: string;
   logoDark?: string;
   contactPhones?: string[];
   address?: string;

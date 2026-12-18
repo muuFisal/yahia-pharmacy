@@ -22,6 +22,9 @@ return [
     'otp_staff_invitation_subject' => 'دعوة للانضمام إلى :brand',
     'otp_password_reset_intro' => 'استخدم هذا الرمز لإعادة تعيين كلمة المرور:',
     'otp_staff_invitation_intro' => 'تمت دعوتك للانضمام إلى الفريق. استخدم هذا الرمز لتفعيل حسابك:',
-    'otp_expires' => 'ينتهي هذا الرمز خلال :minutes دقيقة.',
-    'otp_ignore' => 'إذا لم تطلب ذلك فتجاهل هذه الرسالة.',
+    'otp_expires' => 'ينتهي هذا الرمز خلال :duration.',
+    'otp_password_reset_ignore' => 'إذا لم تطلب إعادة تعيين كلمة المرور فتجاهل هذه الرسالة.',
+    'otp_staff_invitation_ignore' => 'إذا لم تكن تتوقع هذه الدعوة فيمكنك تجاهل هذه الرسالة.',
+    'otp_staff_invitation_cta' => 'قبول الدعوة',
+    'otp_staff_invitation_link_hint' => 'أو افتح الرابط التالي ثم أدخل الرمز:',
 ];

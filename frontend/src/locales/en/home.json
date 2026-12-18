@@ -1,22 +1,6 @@
 {
   "hero": {
-    "badge": "Yahia Pharmacy .. 24/7 At Your Service",
-    "titleLine1": "Your Health & Family Well-being",
-    "titleLine2": "In Safe Hands with Yahia Pharmacy",
-    "subtitle": "We provide all medications, skin & hair care products, and 100% authentic vitamins. Order directly via WhatsApp for instant delivery to your doorstep.",
-    "ctaPrescription": "Send Prescription via WhatsApp",
-    "ctaConsultation": "Consult a Pharmacist",
-    "fastDelivery": "Fast Delivery",
-    "toDoorstep": "To Your Door",
-    "authenticMeds": "Authentic Medicines",
-    "licensed": "100% Certified",
-    "service247": "24/7 Service",
-    "allWeek": "All Week Long",
-    "quickPrescriptionCard": "Quick Prescription Refill",
-    "quickPrescriptionDesc": "Snap your prescription & get it delivered",
-    "availableNow": "Available Now",
-    "trustedClients": "+25,000",
-    "trustedClientsLabel": "Satisfied Customers"
+    "availableNow": "Available Now"
   },
   "categories": {
     "title": "Pharmacy Categories & Departments",
@@ -24,42 +8,38 @@
     "allCategories": "All Categories"
   },
   "offers": {
-    "title": "Yahia Pharmacy Exclusive Offers",
+    "title": "Exclusive offers",
     "subtitle": "Weekly exclusive discounts on skincare, vitamins, supplements, and medical devices",
     "discountBadge": "Up to 35% OFF"
-  },
-  "prescription": {
-    "pill": "Instant Prescription Service",
-    "title": "Have a Prescription or Monthly Refill? 📋",
-    "subtitle": "Take a photo of your prescription and send it directly on WhatsApp to Yahia Pharmacy. Our licensed pharmacist will review dosages and deliver your order in minutes!",
-    "check1": "Accurate Pharmacist Review",
-    "check2": "Safe Alternatives Available",
-    "check3": "Temperature-Controlled Fast Delivery",
-    "cta": "Snap & Send via WhatsApp"
   },
   "products": {
     "title": "Healthcare & Daily Essentials",
     "subtitle": "Handpicked selection of the most trusted medical treatments and personal care essentials",
     "viewAll": "View All Products"
   },
-  "about": {
-    "pill": "About Us",
-    "years": "12+",
-    "yearsTitle": "Years of Excellence",
-    "yearsSubtitle": "Certified Healthcare",
-    "authenticBadge": "100% Authentic Products",
-    "pharmacyBrand": "Yahia Pharmacy",
-    "drTitle": "Dr. Youssif Yahia",
-    "ctaConsult": "Request Free Pharmacist Consultation"
-  },
-  "trust": {
-    "deliveryTitle": "Fast & Safe Delivery",
-    "deliveryDesc": "Quick delivery to your doorstep maintaining complete cold-chain and safety standards.",
-    "authenticTitle": "100% Authentic Products",
-    "authenticDesc": "All medicines, vitamins, and cosmetics are sourced directly from certified authorized agents.",
-    "pharmacistsTitle": "Expert Pharmacists at Your Service",
-    "pharmacistsDesc": "Free clinical consultations, accurate dosage instructions, and safe medical alternatives.",
-    "whatsappTitle": "Direct WhatsApp Ordering",
-    "whatsappDesc": "Frictionless ordering experience in a single click with instant pharmacist response."
+  "fallback": {
+    "hero": {
+      "badge": "Trusted pharmacy care",
+      "titleLine1": "Your health & your family",
+      "titleLine2": "In safe hands",
+      "subtitle": "Order your medicines and health essentials directly via WhatsApp.",
+      "ctaPrimary": "Send Prescription via WhatsApp",
+      "ctaSecondary": "Consult a Pharmacist",
+      "cardTitle": "Quick Prescription Refill",
+      "cardDescription": "Snap your prescription and get it delivered"
+    },
+    "prescription": {
+      "pill": "Prescription service",
+      "title": "Have a prescription?",
+      "subtitle": "Snap your prescription and send it on WhatsApp and we will prepare your order.",
+      "cta": "Send via WhatsApp"
+    },
+    "about": {
+      "pill": "About Us",
+      "title": "Trusted healthcare at your service",
+      "subtitle": "Premier pharmaceutical care for you and your family.",
+      "description": "We provide authentic medicines and medical supplies, with a pharmacist team ready to answer your questions.",
+      "cta": "Request a pharmacist consultation"
+    }
   }
 }

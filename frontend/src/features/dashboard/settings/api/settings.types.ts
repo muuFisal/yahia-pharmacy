@@ -1,7 +1,7 @@
 import { PERMISSIONS, type PermissionKey } from '@/config/permissions';
 import type { SettingsColorKey } from '@/lib/settingsColors';
 
-export const SETTING_GROUPS = ['identity', 'contact', 'seo', 'platform', 'announcement'] as const;
+export const SETTING_GROUPS = ['identity', 'contact', 'home', 'seo', 'platform', 'announcement'] as const;
 export type SettingGroup = (typeof SETTING_GROUPS)[number];
 
 export const isSettingGroup = (value: string | undefined): value is SettingGroup =>
@@ -11,13 +11,14 @@ export const isSettingGroup = (value: string | undefined): value is SettingGroup
 export const GROUP_PERMISSIONS: Record<SettingGroup, { view: PermissionKey; update: PermissionKey }> = {
   identity: { view: PERMISSIONS.SETTINGS.IDENTITY_VIEW, update: PERMISSIONS.SETTINGS.IDENTITY_UPDATE },
   contact: { view: PERMISSIONS.SETTINGS.CONTACT_VIEW, update: PERMISSIONS.SETTINGS.CONTACT_UPDATE },
+  home: { view: PERMISSIONS.SETTINGS.HOME_VIEW, update: PERMISSIONS.SETTINGS.HOME_UPDATE },
   seo: { view: PERMISSIONS.SETTINGS.SEO_VIEW, update: PERMISSIONS.SETTINGS.SEO_UPDATE },
   platform: { view: PERMISSIONS.SETTINGS.PLATFORM_VIEW, update: PERMISSIONS.SETTINGS.PLATFORM_UPDATE },
   announcement: { view: PERMISSIONS.SETTINGS.ANNOUNCEMENT_VIEW, update: PERMISSIONS.SETTINGS.ANNOUNCEMENT_UPDATE },
 };
 
 export const SOCIAL_KEYS = ['facebook', 'instagram', 'tiktok', 'youtube', 'x', 'linkedin', 'whatsapp'] as const;
-export const SEO_PAGES = ['home', 'products', 'about', 'contact'] as const;
+export const SEO_PAGES = ['home', 'products', 'about', 'contact', 'faq'] as const;
 export const FONT_IDS = ['cairo', 'tajawal', 'inter'] as const;
 
 /** Locale code -> text. The API serialises an empty map as `{}`. */
@@ -28,6 +29,7 @@ export type ColorValues = Partial<Record<SettingsColorKey, string>>;
 export interface IdentityResponse {
   brand_name: TranslationMap;
   short_description: TranslationMap;
+  tagline: TranslationMap;
   logo_light: string | null;
   logo_light_url: string | null;
   logo_dark: string | null;

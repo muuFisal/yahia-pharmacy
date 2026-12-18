@@ -9,6 +9,7 @@ import { restoreSession, setLoginNotice } from '@/lib/auth/session';
 import { toApiError } from '@/lib/api/errors';
 import { Button } from '@/components/ui/Button/Button';
 import { useTranslation } from 'react-i18next';
+import { useAdminHead } from '@/lib/seo/useAdminHead';
 import RouteTranslationBoundary from '@/components/layout/RouteTranslationBoundary';
 import LoadingScreen from '@/components/shared/LoadingScreen';
 import type { DashboardUser } from '@/types/api';
@@ -17,6 +18,7 @@ export const DashboardLayout: React.FC = () => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { t } = useTranslation('dashboard');
+  useAdminHead();
   const mainRef = useRef<HTMLDivElement>(null);
   const prevPathRef = useRef(pathname);
 

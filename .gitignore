@@ -18,3 +18,7 @@ Thumbs.db
 # Laravel scaffold AI guideline files (local only)
 backend/CLAUDE.md
 backend/AGENTS.md
+
+# Laravel Boost local agent files (guidelines, skills, MCP config)
+backend/.mcp.json
+backend/.claude/

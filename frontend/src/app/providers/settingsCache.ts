@@ -1,13 +1,31 @@
 import type { StorefrontSettings } from '../context';
 
-const SETTINGS_KEY = 'storefront_settings';
-const TIMESTAMP_KEY = 'storefront_settings_timestamp';
+// v2: the payload gained the `home` group; v1 copies lack it and must never be served.
+const SETTINGS_KEY = 'storefront_settings_v2';
+const TIMESTAMP_KEY = 'storefront_settings_timestamp_v2';
+const LEGACY_PREFIXES = ['storefront_settings:', 'storefront_settings_timestamp:'];
 /** Cached storefront settings stay fresh for 24 hours (non-sensitive, public data). */
 export const SETTINGS_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 
 /** One entry per language: the public payload is locale-resolved (`*_display`). */
-const settingsKey = (language: string): string => `${SETTINGS_KEY}:${language}`;
-const timestampKey = (language: string): string => `${TIMESTAMP_KEY}:${language}`;
+export const settingsKey = (language: string): string => `${SETTINGS_KEY}:${language}`;
+export const timestampKey = (language: string): string => `${TIMESTAMP_KEY}:${language}`;
+
+/** Removes pre-v2 cache entries (one per language). Safe to call repeatedly. */
+export function purgeLegacySettings(): void {
+  try {
+    const doomed: string[] = [];
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i);
+      if (key && LEGACY_PREFIXES.some((prefix) => key.startsWith(prefix))) doomed.push(key);
+    }
+    doomed.forEach((key) => localStorage.removeItem(key));
+  } catch {
+    // Storage unavailable: nothing to purge.
+  }
+}
+
+purgeLegacySettings();
 
 export function readCachedSettings(language: string): StorefrontSettings | null {
   const saved = localStorage.getItem(settingsKey(language));

@@ -56,3 +56,26 @@ export const ADMIN_SETTINGS_ENDPOINTS = {
   /** GET (full translation maps) / POST (multipart or JSON update) for one settings group */
   GROUP: (group: string) => `/v1/admin/settings/${group}`,
 } as const;
+
+export const ADMIN_CONTENT_PAGES_ENDPOINTS = {
+  /** GET (list) / POST (create, multipart) */
+  LIST: '/v1/admin/content/pages',
+  /** GET / POST (update, multipart) / DELETE */
+  ITEM: (id: number) => `/v1/admin/content/pages/${id}`,
+  RESTORE: (id: number) => `/v1/admin/content/pages/${id}/restore`,
+  FORCE: (id: number) => `/v1/admin/content/pages/${id}/force`,
+} as const;
+
+const faqEndpoints = (base: string) => ({
+  /** GET (list) / POST (create) */
+  LIST: base,
+  /** GET / PUT / DELETE */
+  ITEM: (id: number) => `${base}/${id}`,
+  RESTORE: (id: number) => `${base}/${id}/restore`,
+  FORCE: (id: number) => `${base}/${id}/force`,
+  /** POST `{ ids }` — the full ordered id list */
+  REORDER: `${base}/reorder`,
+});
+
+export const ADMIN_CONTENT_FAQS_ENDPOINTS = faqEndpoints('/v1/admin/content/faqs');
+export const ADMIN_CONTENT_FAQ_CATEGORIES_ENDPOINTS = faqEndpoints('/v1/admin/content/faq-categories');

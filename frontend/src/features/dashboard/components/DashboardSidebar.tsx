@@ -22,6 +22,8 @@ export const DashboardSidebar: React.FC = () => {
     label: t(item.labelKey),
     icon: item.icon,
     end: item.path === '/admin/dashboard',
+    groupKey: item.groupKey ?? null,
+    group: item.groupKey ? t(item.groupKey) : null,
   }));
 
   const sidebarContent = (
@@ -56,9 +58,19 @@ export const DashboardSidebar: React.FC = () => {
 
       {/* Navigation Menu */}
       <nav className="flex-1 overflow-y-auto p-3 space-y-1">
-        {navItems.map((item) => (
+        {navItems.map((item, index) => (
+          <React.Fragment key={item.to}>
+            {item.groupKey !== (navItems[index - 1]?.groupKey ?? null) && index > 0 && (
+              item.group && !isCollapsed ? (
+                <p className="px-3 pb-1 pt-4 text-xs font-semibold text-on-surface-variant">{item.group}</p>
+              ) : (
+                <hr role="separator" className="my-2 border-outline-variant/20" />
+              )
+            )}
+            {index === 0 && item.group && !isCollapsed && (
+              <p className="px-3 pb-1 pt-2 text-xs font-semibold text-on-surface-variant">{item.group}</p>
+            )}
           <NavLink
-            key={item.to}
             to={item.to}
             end={item.end}
             onClick={() => setIsMobileOpen(false)}
@@ -77,6 +89,7 @@ export const DashboardSidebar: React.FC = () => {
             </span>
             {!isCollapsed && <span className="truncate">{item.label}</span>}
           </NavLink>
+          </React.Fragment>
         ))}
       </nav>
 

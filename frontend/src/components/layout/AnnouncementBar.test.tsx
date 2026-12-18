@@ -19,7 +19,7 @@ describe('AnnouncementBar', () => {
     })
     expect(container.textContent).toContain('First offer')
     expect(container.textContent).toContain('Second offer')
-    expect(container.textContent).not.toContain('صيدلية يحيى')
+    expect(container.textContent).not.toContain('\u{1F48A}')
   })
 
   it('is_hidden_when_the_backend_disables_it', () => {
@@ -39,7 +39,7 @@ describe('AnnouncementBar', () => {
 
   it('falls_back_to_translated_texts', () => {
     const { container } = renderWithProviders(<AnnouncementBar />, { settings: null })
-    expect(container.textContent).toContain('صيدلية يحيى')
+    expect(container.textContent).toContain('\u{1F48A}')
   })
 
   it('drops_javascript_social_link', () => {

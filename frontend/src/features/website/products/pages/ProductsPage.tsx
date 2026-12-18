@@ -15,11 +15,13 @@ import {
   PHARMACY_OFFERS,
   PHARMACY_CATEGORIES
 } from '../../data/pharmacyData';
+import { useSeo } from '@/lib/seo/useSeo';
 import { cn } from '@/lib/cn';
 
 type SortOption = 'popular' | 'price-asc' | 'price-desc' | 'rating';
 
 export const ProductsPage: React.FC = () => {
+  useSeo({ path: '/products' });
   const { t, i18n } = useTranslation('products');
   const { open } = useWhatsApp();
   const isEn = i18n.language === 'en';

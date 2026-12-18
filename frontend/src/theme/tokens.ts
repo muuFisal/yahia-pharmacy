@@ -322,13 +322,6 @@ const fonts: FontOption[] = [
   { id: 'inter', label: 'Inter', family: '"Inter", sans-serif' },
 ];
 
-/** Text colors offered by the rich text editor toolbar (content data, not theme). */
-export const EDITOR_TEXT_COLORS: readonly string[] = [
-  '#000000', '#4b5563', '#d1d5db', '#ef4444',
-  '#f97316', '#eab308', '#22c55e', '#3b82f6',
-  '#6366f1', '#a855f7', '#ec4899', '#ffffff',
-];
-
 export const DESIGN_TOKENS = {
   colors: { light: light as ColorScheme, dark },
   fonts,

@@ -1,0 +1,152 @@
+<?php
+
+namespace Tests\Feature\Seo;
+
+use App\Enums\SettingGroup;
+use App\Models\Admin;
+use App\Models\Page;
+use App\Services\Content\PageService;
+use App\Services\Seo\SitemapService;
+use App\Services\Settings\SettingService;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
+
+class SitemapTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['app.url' => 'http://yahia-pharmacy.test']);
+    }
+
+    private function page(string $slug, bool $published = true): Page
+    {
+        return Page::create([
+            'slug' => $slug,
+            'title' => ['ar' => 'ع'],
+            'content' => ['ar' => '<p>م</p>'],
+            'is_published' => $published,
+        ]);
+    }
+
+    public function test_lists_static_routes_and_published_pages_only(): void
+    {
+        $this->page('terms');
+        $this->page('hidden', false);
+        $this->page('privacy-policy');
+
+        $xml = $this->get('/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml; charset=UTF-8')->getContent();
+
+        foreach (['/', '/products', '/contact', '/faq', '/pages/terms', '/privacy'] as $path) {
+            $this->assertStringContainsString('<loc>http://yahia-pharmacy.test'.$path.'</loc>', $xml);
+        }
+        $this->assertStringNotContainsString('hidden', $xml);
+        $this->assertStringNotContainsString('privacy-policy', $xml);
+        $this->assertMatchesRegularExpression('#/privacy</loc><lastmod>\d{4}-\d{2}-\d{2}T#', $xml);
+        $this->assertNotNull(simplexml_load_string($xml));
+    }
+
+    public function test_cache_is_cleared_after_a_page_update(): void
+    {
+        $page = $this->page('terms');
+        $this->get('/sitemap.xml')->assertSee('/pages/terms', false);
+
+        $page->update(['is_published' => false]);
+        // Direct model writes bypass the service: the cached copy is still served.
+        $this->get('/sitemap.xml')->assertSee('/pages/terms', false);
+
+        SitemapService::clearCache();
+        $this->get('/sitemap.xml')->assertDontSee('/pages/terms', false);
+    }
+
+    public function test_urls_come_from_app_url_not_the_host_header(): void
+    {
+        $this->withHeaders(['Host' => 'evil.test'])->get('/sitemap.xml')
+            ->assertDontSee('evil.test', false)
+            ->assertSee('http://yahia-pharmacy.test/faq', false);
+    }
+
+    public function test_unpublished_system_page_is_absent_from_the_sitemap(): void
+    {
+        $this->page('about', false);
+
+        $this->get('/sitemap.xml')->assertDontSee('/about</loc>', false);
+    }
+
+    public function test_page_service_writes_refresh_the_next_sitemap(): void
+    {
+        $service = app(PageService::class);
+        $admin = Admin::factory()->create();
+        $page = $this->page('terms');
+
+        $this->get('/sitemap.xml')->assertSee('/pages/terms', false);
+
+        $service->update($page->id, ['is_published' => false], $admin);
+        $this->get('/sitemap.xml')->assertDontSee('/pages/terms', false);
+
+        $service->update($page->id, ['is_published' => true], $admin);
+        $this->get('/sitemap.xml')->assertSee('/pages/terms', false);
+
+        $service->delete($page->id);
+        $this->get('/sitemap.xml')->assertDontSee('/pages/terms', false);
+
+        $service->restore($page->id);
+        $this->get('/sitemap.xml')->assertSee('/pages/terms', false);
+
+        $created = $service->create(['slug' => 'fresh', 'title' => ['ar' => 'ج'], 'content' => ['ar' => '<p>م</p>'], 'is_published' => true], $admin);
+        $this->get('/sitemap.xml')->assertSee('/pages/fresh', false);
+
+        $service->delete($created->id);
+        $service->forceDelete($created->id);
+        $this->get('/sitemap.xml')->assertDontSee('/pages/fresh', false);
+    }
+
+    public function test_seo_settings_update_clears_the_sitemap_cache(): void
+    {
+        $this->get('/sitemap.xml')->assertOk();
+        $key = SitemapService::cacheKey();
+        $this->assertTrue(Cache::has($key));
+
+        app(SettingService::class)->update(SettingGroup::Seo, ['default_title' => ['ar' => 'عنوان']], Admin::factory()->create());
+
+        $this->assertFalse(Cache::has($key));
+        $this->assertNotSame($key, SitemapService::cacheKey());
+    }
+
+    public function test_a_clear_bumps_the_version_so_a_racing_rebuild_cannot_stick(): void
+    {
+        $stale = SitemapService::cacheKey();
+
+        SitemapService::clearCache();
+        // A rebuild that started before the clear can only write under the old key, which is never read again.
+        Cache::put($stale, 'STALE', 3600);
+
+        $this->assertNotSame($stale, SitemapService::cacheKey());
+        $this->get('/sitemap.xml')->assertOk()->assertDontSee('STALE');
+    }
+
+    public function test_non_ascii_slug_is_percent_encoded_in_loc(): void
+    {
+        $this->page('اختبار');
+
+        $this->get('/sitemap.xml')->assertSee('<loc>http://yahia-pharmacy.test/pages/%D8%A7%D8%AE%D8%AA%D8%A8%D8%A7%D8%B1</loc>', false);
+    }
+
+    public function test_cold_sitemap_query_budget(): void
+    {
+        foreach (range(1, 8) as $i) {
+            $this->page("p{$i}");
+        }
+        SitemapService::clearCache();
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $this->get('/sitemap.xml')->assertOk();
+        $count = count(DB::getQueryLog());
+        DB::disableQueryLog();
+
+        $this->assertLessThanOrEqual(4, $count, "cold sitemap used {$count} queries");
+    }
+}

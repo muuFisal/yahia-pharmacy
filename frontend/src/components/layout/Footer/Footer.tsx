@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useBranding } from '../../../hooks/useBranding';
@@ -6,10 +6,24 @@ import { safeExternalUrl } from '../../../lib/safeUrl';
 import { toWhatsAppHref } from '../../../lib/whatsapp';
 import { env } from '../../../lib/env';
 import { ContactLine } from '../../shared/ContactLine';
+import { contentApi } from '../../../features/website/content/api/content.api';
+import { useContentResource } from '../../../features/website/content/hooks/useContentResource';
+
+const SUPPORT_LINK_CLASS =
+  'text-on-surface-variant hover:text-primary dark:hover:text-primary-container transition-all font-body-md text-sm flex items-center gap-1.5 hover:translate-x-1 rtl:hover:-translate-x-1 duration-200';
 
 export const Footer: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { brandName, settings } = useBranding();
+
+  // Published CMS pages, in the order the admin set. Re-fetched per language (titles are localized).
+  const language = i18n.language;
+  const loadPageLinks = useCallback(
+    (signal: AbortSignal) => contentApi.pageLinks(signal, language),
+    [language],
+  );
+  const pageLinksResource = useContentResource(loadPageLinks);
+  const pageLinks = pageLinksResource.status === 'ready' ? pageLinksResource.data : [];
 
   const logoSrc = settings?.logo || '/logo-icon.png';
   const contactEmail = settings?.contactEmail || env.CONTACT_EMAIL;
@@ -42,13 +56,15 @@ export const Footer: React.FC = () => {
               <span className="font-bold text-lg text-primary dark:text-primary-container leading-tight font-primary">
                 {brandName}
               </span>
-              <span className="text-2xs text-on-surface-variant font-medium leading-tight">
-                {t('footer.doctorName')}
-              </span>
+              {settings?.tagline && (
+                <span className="text-2xs text-on-surface-variant font-medium leading-tight">
+                  {settings.tagline}
+                </span>
+              )}
             </div>
           </Link>
           <p className="text-on-surface-variant font-body-md text-sm leading-relaxed max-w-xs">
-            {t('footer.desc')}
+            {settings?.shortDescription || t('footer.desc')}
           </p>
         </div>
 
@@ -89,11 +105,17 @@ export const Footer: React.FC = () => {
             <span className="absolute bottom-0 start-0 w-8 h-0.5 bg-primary rounded-full block" />
           </h4>
           <div className="flex flex-col gap-2.5 mt-2">
-            <Link to="/about" className="text-on-surface-variant hover:text-primary dark:hover:text-primary-container transition-all font-body-md text-sm flex items-center gap-1.5 hover:translate-x-1 rtl:hover:-translate-x-1 duration-200">
+            {pageLinks.map((link) => (
+              <Link key={link.slug} to={link.path} className={SUPPORT_LINK_CLASS}>
+                <span className="material-symbols-outlined text-icon-sm rtl:rotate-180 text-primary shrink-0">chevron_right</span>
+                {link.title_display}
+              </Link>
+            ))}
+            <Link to="/faq" className={SUPPORT_LINK_CLASS}>
               <span className="material-symbols-outlined text-icon-sm rtl:rotate-180 text-primary shrink-0">chevron_right</span>
-              {t('footer.aboutApp')}
+              {t('footer.faq')}
             </Link>
-            <Link to="/contact" className="text-on-surface-variant hover:text-primary dark:hover:text-primary-container transition-all font-body-md text-sm flex items-center gap-1.5 hover:translate-x-1 rtl:hover:-translate-x-1 duration-200">
+            <Link to="/contact" className={SUPPORT_LINK_CLASS}>
               <span className="material-symbols-outlined text-icon-sm rtl:rotate-180 text-primary shrink-0">chevron_right</span>
               {t('footer.helpCenter')}
             </Link>
@@ -236,12 +258,12 @@ export const Footer: React.FC = () => {
       {/* Footer Bottom Bar */}
       <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop mt-8 pt-4 border-t border-footer-divider dark:border-footer-divider flex flex-col sm:flex-row justify-between items-center gap-2 text-center">
         <p className="text-on-surface-variant font-body-md text-xs">
-          {t('footer.rights')}
+          {t('footer.rights', { year: new Date().getFullYear(), brand: brandName })}
         </p>
         <p className="text-on-surface-variant font-body-md text-xs">
           {t('footer.developedBy')}{' '}
           <span className="font-semibold text-primary dark:text-primary-container">
-            Yahia Pharmacy Team
+            {t('footer.team', { brand: brandName })}
           </span>
         </p>
       </div>

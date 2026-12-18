@@ -6,6 +6,7 @@ const FULL: StorefrontSettingsResponse = {
   identity: {
     brand_name_display: 'Yahia Pharmacy',
     short_description_display: 'Care you trust',
+    tagline_display: 'Dr. Doctor',
     logo_light_url: 'https://cdn.test/logo-light.png',
     logo_dark_url: 'https://cdn.test/logo-dark.png',
     favicon_url: 'https://cdn.test/favicon.ico',
@@ -50,6 +51,7 @@ describe('mapStorefrontSettings', () => {
     expect(s).toMatchObject({
       brandName: 'Yahia Pharmacy',
       shortDescription: 'Care you trust',
+      tagline: 'Dr. Doctor',
       logo: 'https://cdn.test/logo-light.png',
       logoDark: 'https://cdn.test/logo-dark.png',
       favicon: 'https://cdn.test/favicon.ico',

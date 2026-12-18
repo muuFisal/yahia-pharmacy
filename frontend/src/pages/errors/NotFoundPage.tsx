@@ -1,11 +1,22 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { useTranslation } from 'react-i18next';
+import { BrandingContext } from '@/app/context';
 import { useNavigate } from 'react-router-dom';
+import { useSeo } from '@/lib/seo/useSeo';
 
-export const NotFoundPage: React.FC = () => {
+interface NotFoundPageProps {
+  /** Set when an unknown content page was requested: its path becomes the (noindex) canonical. */
+  requestedPath?: string;
+}
+
+export const NotFoundPage: React.FC<NotFoundPageProps> = ({ requestedPath }) => {
   const { t, i18n } = useTranslation('common');
+  // The error boundary can sit above the provider: fall back to the neutral default name.
+  const brandName = useContext(BrandingContext)?.brandName ?? t('appName');
   const navigate = useNavigate();
   const isRTL = i18n.language === 'ar';
+  // Same head as the server: an unknown content page keeps its path, any other unknown path points home; both noindex.
+  useSeo(requestedPath ? { path: requestedPath, notFound: true } : { path: '/', noindex: true });
 
   return (
     <div className="min-h-screen w-screen flex flex-col items-center justify-center bg-gradient-to-br from-error-page-from dark:from-error-page-from to-error-page-to dark:to-error-page-to px-6 py-12 relative overflow-hidden transition-colors duration-300">
@@ -52,7 +63,7 @@ export const NotFoundPage: React.FC = () => {
       {/* Decorative Brand Footer */}
       <div className="absolute bottom-6 text-center z-10">
         <p className="text-xs text-text-subtle dark:text-text-subtle font-semibold tracking-wider uppercase opacity-50">
-          {t('appName')}
+          {brandName}
         </p>
       </div>
     </div>

@@ -11,6 +11,7 @@ export interface StorefrontSettingsResponse {
   identity?: {
     brand_name_display?: string;
     short_description_display?: string;
+    tagline_display?: string;
     logo_light_url?: Nullable<string>;
     logo_dark_url?: Nullable<string>;
     favicon_url?: Nullable<string>;
@@ -46,5 +47,49 @@ export interface StorefrontSettingsResponse {
   announcement?: {
     enabled?: boolean;
     items_display?: string[];
+  };
+  home?: {
+    hero?: {
+      visible?: boolean;
+      badge?: Nullable<string>;
+      title_line1?: Nullable<string>;
+      title_line2?: Nullable<string>;
+      subtitle?: Nullable<string>;
+      cta_primary_label?: Nullable<string>;
+      cta_secondary_label?: Nullable<string>;
+      highlights?: Array<{ icon?: Nullable<string>; title?: Nullable<string>; subtitle?: Nullable<string> }>;
+      card_title?: Nullable<string>;
+      card_description?: Nullable<string>;
+      trusted_value?: Nullable<string>;
+      trusted_label?: Nullable<string>;
+    };
+    hero_image_url?: Nullable<string>;
+    prescription_banner?: {
+      visible?: boolean;
+      pill?: Nullable<string>;
+      title?: Nullable<string>;
+      subtitle?: Nullable<string>;
+      checks?: Array<{ text?: Nullable<string> }>;
+      cta_label?: Nullable<string>;
+    };
+    trust_features?: {
+      visible?: boolean;
+      items?: Array<{ icon?: Nullable<string>; title?: Nullable<string>; description?: Nullable<string> }>;
+    };
+    about?: {
+      visible?: boolean;
+      pill?: Nullable<string>;
+      title?: Nullable<string>;
+      subtitle?: Nullable<string>;
+      description?: Nullable<string>;
+      years_value?: Nullable<string>;
+      years_title?: Nullable<string>;
+      years_subtitle?: Nullable<string>;
+      badge?: Nullable<string>;
+      cta_label?: Nullable<string>;
+      stats?: Array<{ value?: Nullable<string>; label?: Nullable<string> }>;
+      features?: Array<{ icon?: Nullable<string>; title?: Nullable<string>; description?: Nullable<string> }>;
+    };
+    about_image_url?: Nullable<string>;
   };
 }

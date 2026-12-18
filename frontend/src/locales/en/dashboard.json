@@ -7,7 +7,13 @@
     "viewSite": "Visit Public Website",
     "staff": "Staff",
     "roles": "Roles & permissions",
-    "settings": "Settings"
+    "settings": "Settings",
+    "pages": "Pages",
+    "groups": {
+      "content": "Content"
+    },
+    "faqs": "FAQs",
+    "faqCategories": "FAQ categories"
   },
   "login": {
     "title": "Administrator Login",
@@ -226,6 +232,7 @@
     "tabs": {
       "identity": "Identity",
       "contact": "Contact",
+      "home": "Home page",
       "seo": "SEO",
       "platform": "Orders",
       "announcement": "Announcement"
@@ -266,6 +273,7 @@
       "brandDescription": "The name and short description shown across the storefront",
       "brandName": "Brand name",
       "shortDescription": "Short description",
+      "tagline": "Tagline (doctor name)",
       "images": "Logos and icon",
       "imagesDescription": "PNG, JPG, WebP or ICO up to 2 MB. The favicon accepts PNG or ICO.",
       "logoLight": "Logo (light mode)",
@@ -317,7 +325,8 @@
         "home": "Home",
         "products": "Products",
         "about": "About",
-        "contact": "Contact"
+        "contact": "Contact",
+        "faq": "FAQ"
       },
       "tracking": "Tracking and verification",
       "analyticsId": "Google Analytics ID (G-XXXX)",
@@ -353,6 +362,262 @@
       "message": "You have edits in this tab that are not saved. Leaving will lose them.",
       "confirm": "Discard and leave",
       "cancel": "Stay here"
+    },
+    "repeater": {
+      "empty": "Nothing here yet.",
+      "add": "Add",
+      "remove": "Remove",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "cancel": "Cancel",
+      "removeTitle": "Remove this item?",
+      "removeMessage": "The item is removed from the list when you save.",
+      "max": "Maximum of {{count}} reached.",
+      "blankDropped": "Rows left completely blank are dropped when you save."
+    },
+    "icon": {
+      "choose": "Choose icon",
+      "picker": "Pharmacy icons",
+      "invalid": "Use lowercase letters, digits and underscores only (up to 40)."
+    },
+    "home": {
+      "visible": "Show on the storefront",
+      "sections": {
+        "hero": {
+          "title": "Hero",
+          "description": "The first screen visitors see"
+        },
+        "prescription_banner": {
+          "title": "Prescription banner",
+          "description": "The call to send a prescription"
+        },
+        "trust_features": {
+          "title": "Trust features",
+          "description": "Short reasons to trust the pharmacy"
+        },
+        "about": {
+          "title": "About block",
+          "description": "Story, numbers and highlights"
+        }
+      },
+      "fields": {
+        "hero": {
+          "hero_image": "Hero image",
+          "badge": "Badge",
+          "title_line1": "Title line 1",
+          "title_line2": "Title line 2",
+          "subtitle": "Subtitle",
+          "cta_primary_label": "Primary button label",
+          "cta_secondary_label": "Secondary button label",
+          "highlights": "Highlights",
+          "card_title": "Card title",
+          "card_description": "Card description",
+          "trusted_value": "Trusted customers value",
+          "trusted_label": "Trusted customers label"
+        },
+        "prescription_banner": {
+          "pill": "Pill text",
+          "title": "Title",
+          "subtitle": "Subtitle",
+          "checks": "Checklist",
+          "cta_label": "Button label"
+        },
+        "trust_features": {
+          "items": "Features"
+        },
+        "about": {
+          "about_image": "About image",
+          "pill": "Pill text",
+          "title": "Title",
+          "subtitle": "Subtitle",
+          "description": "Description",
+          "years_value": "Years value",
+          "years_title": "Years title",
+          "years_subtitle": "Years subtitle",
+          "badge": "Badge",
+          "cta_label": "Button label",
+          "stats": "Statistics",
+          "features": "Features"
+        }
+      },
+      "item": {
+        "icon": "Icon",
+        "title": "Title",
+        "subtitle": "Subtitle",
+        "description": "Description",
+        "text": "Text",
+        "value": "Value",
+        "label": "Label"
+      }
+    }
+  },
+  "content": {
+    "pages": {
+      "title": "Pages",
+      "subtitle": "Manage the static pages of the storefront and their SEO",
+      "new": "New page",
+      "search": "Search by title or slug",
+      "searchLabel": "Search pages",
+      "filterPublished": "Filter by publish state",
+      "allStates": "All pages",
+      "published": "Published",
+      "draft": "Draft",
+      "system": "System",
+      "columns": {
+        "title": "Title",
+        "slug": "Slug",
+        "path": "Path",
+        "published": "State",
+        "updated": "Updated",
+        "actions": "Actions"
+      },
+      "viewOnSite": "View on site",
+      "empty": "No pages yet",
+      "emptyTrash": "The trash is empty",
+      "emptyFiltered": "No pages match your filters",
+      "forbidden": "You do not have permission to view pages",
+      "loadFailed": "Could not load the pages",
+      "localeTabs": "Content language",
+      "confirm": {
+        "deleteTitle": "Delete page",
+        "deleteMessage": "\"{{name}}\" will be moved to the trash and disappear from the storefront. You can restore it later.",
+        "forceTitle": "Delete permanently",
+        "forceMessage": "\"{{name}}\" will be deleted for good. This cannot be undone."
+      },
+      "toast": {
+        "deleted": "Page moved to the trash",
+        "restored": "Page restored",
+        "forceDeleted": "Page deleted permanently",
+        "created": "Page created",
+        "updated": "Page updated"
+      },
+      "seo": {
+        "previewLabel": "Search result preview",
+        "noTitle": "Page title",
+        "noDescription": "The description appears here"
+      },
+      "form": {
+        "createTitle": "New page",
+        "editTitle": "Edit page",
+        "contentSection": "Content",
+        "contentDescription": "Title, body and SEO fields for each language",
+        "settingsSection": "Settings",
+        "settingsDescription": "Address, visibility and social image",
+        "title": "Title",
+        "content": "Content",
+        "metaTitle": "Meta title",
+        "metaTitleHint": "Used exactly as written in search results, so include the brand name yourself. Leave empty to use the site title template.",
+        "metaDescription": "Meta description",
+        "slug": "Slug",
+        "slugHint": "Lowercase letters, numbers and hyphens. Suggested from the English title.",
+        "slugLocked": "The address of a system page cannot be changed",
+        "sortOrder": "Sort order",
+        "published": "Published",
+        "publishedDescription": "Only published pages are visible on the storefront",
+        "ogImage": "Social sharing image"
+      }
+    },
+    "reorder": {
+      "up": "Move up",
+      "down": "Move down",
+      "failed": "Could not save the new order"
+    },
+    "faqs": {
+      "title": "FAQs",
+      "subtitle": "Questions and answers shown on the storefront FAQ page",
+      "new": "New FAQ",
+      "search": "Search by question",
+      "searchLabel": "Search FAQs",
+      "filterCategory": "Filter by category",
+      "allCategories": "All categories",
+      "uncategorized": "Uncategorized",
+      "active": "Active",
+      "inactive": "Inactive",
+      "empty": "No FAQs yet",
+      "emptyTrash": "The trash is empty",
+      "emptyFiltered": "No FAQs match your filters",
+      "forbidden": "You do not have permission to view FAQs",
+      "loadFailed": "Could not load the FAQs",
+      "localeTabs": "Content language",
+      "reorderHint": "Use the arrows to change the order of this group. The order is saved immediately.",
+      "columns": {
+        "order": "Order",
+        "question": "Question",
+        "category": "Category",
+        "active": "Active",
+        "actions": "Actions"
+      },
+      "confirm": {
+        "deleteTitle": "Delete FAQ",
+        "deleteMessage": "\"{{name}}\" will be moved to the trash and disappear from the storefront. You can restore it later.",
+        "forceTitle": "Delete permanently",
+        "forceMessage": "\"{{name}}\" will be deleted for good. This cannot be undone."
+      },
+      "toast": {
+        "deleted": "FAQ moved to the trash",
+        "restored": "FAQ restored",
+        "forceDeleted": "FAQ deleted permanently",
+        "created": "FAQ created",
+        "updated": "FAQ updated"
+      },
+      "form": {
+        "createTitle": "New FAQ",
+        "editTitle": "Edit FAQ",
+        "contentSection": "Content",
+        "contentDescription": "The question and its answer in each language",
+        "settingsSection": "Settings",
+        "settingsDescription": "Category and visibility",
+        "question": "Question",
+        "answer": "Answer",
+        "counter": "{{count}} / {{max}}",
+        "plainTextHint": "Plain text only; line breaks are kept",
+        "category": "Category",
+        "active": "Active",
+        "activeDescription": "Only active FAQs are visible on the storefront"
+      },
+      "reorderTruncated": "Too many items to load at once, so reordering is turned off here. Narrow the list to reorder."
+    },
+    "faqCategories": {
+      "title": "FAQ categories",
+      "subtitle": "Group the FAQs on the storefront",
+      "new": "New category",
+      "search": "Search by name",
+      "searchLabel": "Search categories",
+      "empty": "No categories yet",
+      "emptyTrash": "The trash is empty",
+      "emptyFiltered": "No categories match your search",
+      "forbidden": "You do not have permission to view FAQ categories",
+      "loadFailed": "Could not load the categories",
+      "reorderHint": "Use the arrows to change the order of the categories. The order is saved immediately.",
+      "columns": {
+        "order": "Order",
+        "name": "Name",
+        "faqs": "FAQs",
+        "active": "State",
+        "actions": "Actions"
+      },
+      "confirm": {
+        "deleteTitle": "Delete category",
+        "deleteMessage": "\"{{name}}\" will be moved to the trash. A category that still has FAQs cannot be deleted.",
+        "forceTitle": "Delete permanently",
+        "forceMessage": "\"{{name}}\" will be deleted for good. This cannot be undone."
+      },
+      "toast": {
+        "deleted": "Category moved to the trash",
+        "restored": "Category restored",
+        "forceDeleted": "Category deleted permanently",
+        "created": "Category created",
+        "updated": "Category updated"
+      },
+      "form": {
+        "createTitle": "New category",
+        "editTitle": "Edit category",
+        "section": "Category",
+        "description": "The name in each language",
+        "name": "Name",
+        "active": "Active",
+        "activeDescription": "Inactive categories and their FAQs are hidden from the storefront"
+      }
     }
   }
 }

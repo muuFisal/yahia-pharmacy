@@ -1,5 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { useBranding } from '@/hooks/useBranding';
 import { Card } from '@/components/ui/Card/Card';
 import { Button } from '@/components/ui/Button/Button';
 import { cn } from '@/lib/cn';
@@ -20,6 +21,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   className,
 }) => {
   const { t, i18n } = useTranslation('products');
+  const { brandName } = useBranding();
   const { open } = useWhatsApp();
   const isEn = i18n.language === 'en';
 
@@ -52,6 +54,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
     open(
       buildOrderMessage(t, {
+        brand: brandName,
         productName: displayName,
         price: product.price,
         originalPrice: product.originalPrice,

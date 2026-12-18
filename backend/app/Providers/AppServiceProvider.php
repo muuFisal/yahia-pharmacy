@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\RateLimiter;
@@ -26,6 +27,13 @@ class AppServiceProvider extends ServiceProvider
     {
         Model::preventLazyLoading(! $this->app->isProduction());
         JsonResource::withoutWrapping();
+
+        $proxies = trim((string) config('proxies.trusted'));
+        if ($proxies !== '') {
+            // X-Forwarded-Host is never trusted: URLs are built from APP_URL, not from a client-controllable host.
+            TrustProxies::at($proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+            TrustProxies::withHeaders(Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO | Request::HEADER_X_FORWARDED_PREFIX);
+        }
 
         // Accepted risk: the per-email bucket (20 / 15 min) is shared by every client, so an attacker who knows an admin's
         // e-mail can lock that admin out of password login for up to 15 minutes. Accepted in exchange for capping

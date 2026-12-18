@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { useTranslation } from 'react-i18next';
+import { BrandingContext } from '@/app/context';
 
 interface ServerErrorPageProps {
   onRetry?: () => void;
@@ -7,6 +8,8 @@ interface ServerErrorPageProps {
 
 export const ServerErrorPage: React.FC<ServerErrorPageProps> = ({ onRetry }) => {
   const { t, i18n } = useTranslation('common');
+  // The error boundary can sit above the provider: fall back to the neutral default name.
+  const brandName = useContext(BrandingContext)?.brandName ?? t('appName');
   const isRTL = i18n.language === 'ar';
 
   return (
@@ -55,7 +58,7 @@ export const ServerErrorPage: React.FC<ServerErrorPageProps> = ({ onRetry }) => 
 
       <div className="absolute bottom-6 text-center z-10">
         <p className="text-xs text-text-subtle dark:text-text-subtle font-semibold tracking-wider uppercase opacity-50">
-          {t('appName')}
+          {brandName}
         </p>
       </div>
     </div>

@@ -1,12 +1,6 @@
 {
-  "about": {
-    "title": "About Yahia Pharmacy",
-    "subtitle": "Specialized pharmaceutical care, complete reliability, and continuous 24/7 service under the supervision of Dr. Youssif Yahia.",
-    "heading": "Our Health Mission & Vision",
-    "text1": "Yahia Pharmacy was founded to provide a benchmark in modern pharmacy services, offering 100% authentic medications, expert medical consultations, and cold-chain fast delivery preserving drug efficacy."
-  },
   "contact": {
-    "title": "Contact Yahia Pharmacy",
+    "title": "Contact {{brand}}",
     "subtitle": "Our pharmacy team is always ready to answer your medical inquiries and prepare your prescriptions 24/7.",
     "infoTitle": "Contact details",
     "name": "Full Name",

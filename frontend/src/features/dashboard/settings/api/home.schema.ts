@@ -1,0 +1,99 @@
+import type { ImageState, TranslationMap } from './settings.types';
+
+/** Mirrors `App\Settings\StructuredSchema` field specs (the backend stays the authority on every limit). */
+export type FieldSpec =
+  | { kind: 't'; max: number }
+  | { kind: 's'; max: number }
+  | { kind: 'icon' }
+  | { kind: 'list'; max: number; fields: SectionSchema };
+export type SectionSchema = Record<string, FieldSpec>;
+
+const t = (max: number): FieldSpec => ({ kind: 't', max });
+const s = (max: number): FieldSpec => ({ kind: 's', max });
+const icon: FieldSpec = { kind: 'icon' };
+const list = (max: number, fields: SectionSchema): FieldSpec => ({ kind: 'list', max, fields });
+
+export const HERO_SCHEMA: SectionSchema = {
+  badge: t(60), title_line1: t(80), title_line2: t(80), subtitle: t(300),
+  cta_primary_label: t(40), cta_secondary_label: t(40),
+  highlights: list(4, { icon, title: t(40), subtitle: t(40) }),
+  card_title: t(60), card_description: t(120), trusted_value: s(20), trusted_label: t(40),
+};
+export const PRESCRIPTION_SCHEMA: SectionSchema = {
+  pill: t(40), title: t(100), subtitle: t(300), checks: list(5, { text: t(80) }), cta_label: t(40),
+};
+export const TRUST_SCHEMA: SectionSchema = {
+  items: list(8, { icon, title: t(60), description: t(200) }),
+};
+export const ABOUT_SCHEMA: SectionSchema = {
+  pill: t(40), title: t(120), subtitle: t(300), description: t(2000),
+  years_value: s(10), years_title: t(60), years_subtitle: t(80), badge: t(40), cta_label: t(40),
+  stats: list(6, { value: s(20), label: t(60) }),
+  features: list(6, { icon, title: t(60), description: t(200) }),
+};
+
+/** One section as edited: its `visible` switch plus the schema fields. */
+export interface SectionValues {
+  visible: boolean;
+  [field: string]: unknown;
+}
+
+export interface HomeValues {
+  hero: SectionValues;
+  hero_image: ImageState;
+  prescription_banner: SectionValues;
+  trust_features: SectionValues;
+  about: SectionValues;
+  about_image: ImageState;
+}
+
+export type HomeResponse = {
+  hero: SectionValues;
+  hero_image_url: string | null;
+  prescription_banner: SectionValues;
+  trust_features: SectionValues;
+  about: SectionValues;
+  about_image_url: string | null;
+} & Record<string, unknown>;
+
+export const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** A translation map (locale code -> text); same check as `isRecord`, typed for translatable leaves. */
+export const isMap = isRecord as (value: unknown) => value is TranslationMap;
+
+/** Complete, typed fields (PHP serialises empty maps as `[]`, empty strings may be null). */
+export function normalizeFields(schema: SectionSchema, raw: unknown): Record<string, unknown> {
+  const source = isRecord(raw) ? raw : {};
+  const out: Record<string, unknown> = {};
+  for (const [name, spec] of Object.entries(schema)) {
+    const value = source[name];
+    if (spec.kind === 't') out[name] = isMap(value) ? value : {};
+    else if (spec.kind === 'list') out[name] = Array.isArray(value) ? value.map((item) => normalizeFields(spec.fields, item)) : [];
+    else out[name] = typeof value === 'string' ? value : '';
+  }
+  return out;
+}
+
+export function normalizeSection(schema: SectionSchema, raw: unknown): SectionValues {
+  const visible = isRecord(raw) && typeof raw.visible === 'boolean' ? raw.visible : true;
+  return { ...normalizeFields(schema, raw), visible };
+}
+
+/** Request shape of fields: every active locale sent (blank included) so clearing works; strings trimmed. */
+export function fieldsPayload(
+  schema: SectionSchema,
+  values: Record<string, unknown>,
+  translate: (map: TranslationMap) => TranslationMap,
+): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [name, spec] of Object.entries(schema)) {
+    const value = values[name];
+    if (spec.kind === 't') out[name] = translate(isMap(value) ? value : {});
+    else if (spec.kind === 'list') {
+      const items = Array.isArray(value) ? value : [];
+      out[name] = items.map((item) => fieldsPayload(spec.fields, isRecord(item) ? item : {}, translate));
+    } else out[name] = typeof value === 'string' ? value.trim() : '';
+  }
+  return out;
+}

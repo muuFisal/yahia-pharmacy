@@ -4,12 +4,14 @@ return [
     'groups' => [
         'dashboard' => ['overview' => 'لوحة التحكم'],
         'staff' => ['staff' => 'الموظفون', 'roles' => 'الأدوار'],
+        'content' => ['pages' => 'الصفحات', 'faq_categories' => 'تصنيفات الأسئلة الشائعة', 'faqs' => 'الأسئلة الشائعة'],
         'settings' => [
             'identity' => 'هوية المتجر',
             'contact' => 'بيانات التواصل',
             'seo' => 'تحسين محركات البحث',
             'platform' => 'إعدادات المنصة',
             'announcement' => 'شريط الإعلان',
+            'home' => 'أقسام الصفحة الرئيسية',
         ],
         'system' => ['audit_logs' => 'سجل العمليات'],
     ],

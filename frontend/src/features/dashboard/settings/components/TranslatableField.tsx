@@ -14,11 +14,12 @@ interface TranslatableFieldProps {
   textarea?: boolean;
   required?: boolean;
   hint?: string;
+  maxLength?: number;
 }
 
 /** One input per active locale (codes come from the backend languages, never hardcoded). */
 export const TranslatableField: React.FC<TranslatableFieldProps> = ({
-  label, name, value, onChange, locales, fieldError, textarea = false, required = false, hint,
+  label, name, value, onChange, locales, fieldError, textarea = false, required = false, hint, maxLength,
 }) => (
   <div className="flex flex-col gap-3">
     {locales.map((locale) => (
@@ -32,6 +33,7 @@ export const TranslatableField: React.FC<TranslatableFieldProps> = ({
         textarea={textarea}
         rows={textarea ? 3 : undefined}
         required={required && locale.isDefault}
+        maxLength={maxLength}
       />
     ))}
     {hint && <p className="text-xs text-on-surface-variant">{hint}</p>}

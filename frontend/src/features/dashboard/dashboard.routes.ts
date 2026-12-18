@@ -8,6 +8,8 @@ export interface DashboardRouteConfig {
   labelKey: string;
   icon: string;
   permission: PermissionKey | PermissionKey[];
+  /** Optional sidebar group heading (i18n key); consecutive items share one heading. */
+  groupKey?: string;
 }
 
 export const DASHBOARD_NAV_ITEMS: DashboardRouteConfig[] = [
@@ -30,12 +32,34 @@ export const DASHBOARD_NAV_ITEMS: DashboardRouteConfig[] = [
     permission: PERMISSIONS.ROLES.LIST,
   },
   {
+    path: '/admin/dashboard/content/pages',
+    labelKey: 'dashboard:nav.pages',
+    icon: 'description',
+    permission: PERMISSIONS.CONTENT.PAGES_LIST,
+    groupKey: 'dashboard:nav.groups.content',
+  },
+  {
+    path: '/admin/dashboard/content/faqs',
+    labelKey: 'dashboard:nav.faqs',
+    icon: 'quiz',
+    permission: PERMISSIONS.CONTENT.FAQS_LIST,
+    groupKey: 'dashboard:nav.groups.content',
+  },
+  {
+    path: '/admin/dashboard/content/faq-categories',
+    labelKey: 'dashboard:nav.faqCategories',
+    icon: 'category',
+    permission: PERMISSIONS.CONTENT.FAQ_CATEGORIES_LIST,
+    groupKey: 'dashboard:nav.groups.content',
+  },
+  {
     path: '/admin/dashboard/settings',
     labelKey: 'dashboard:nav.settings',
     icon: 'settings',
     permission: [
       PERMISSIONS.SETTINGS.IDENTITY_VIEW,
       PERMISSIONS.SETTINGS.CONTACT_VIEW,
+      PERMISSIONS.SETTINGS.HOME_VIEW,
       PERMISSIONS.SETTINGS.SEO_VIEW,
       PERMISSIONS.SETTINGS.PLATFORM_VIEW,
       PERMISSIONS.SETTINGS.ANNOUNCEMENT_VIEW,

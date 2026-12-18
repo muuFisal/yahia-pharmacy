@@ -1,6 +1,5 @@
 {
-  "appName": "Yahia Pharmacy",
-  "doctorTitle": "Dr/ Youssif Yahia",
+  "appName": "Pharmacy",
   "loading": "Loading...",
   "errorOccurred": "An unexpected error occurred",
   "tryAgainLater": "Please try again later",
@@ -21,23 +20,24 @@
   },
   "announcement": {
     "texts": [
-      "💊 Yahia Pharmacy .. At your service 24/7 all week long",
+      "💊 At your service 24/7 all week long",
       "🚚 Fast and safe delivery for all medicines to your doorstep",
       "📋 Send your prescription photo via WhatsApp for instant preparation",
       "✨ 100% Guaranteed Authentic Medicines & Cosmetics"
     ]
   },
   "footer": {
-    "desc": "Yahia Pharmacy .. Trusted healthcare and a specialized pharmacist team ready to serve you 24/7.",
+    "desc": "Trusted healthcare and a specialized pharmacist team ready to serve you 24/7.",
     "links": "Quick Links",
     "support": "Support & Help",
     "contact": "Contact Information",
     "followUs": "Follow Us",
-    "rights": "All rights reserved © 2026 Yahia Pharmacy",
+    "rights": "All rights reserved © {{year}} {{brand}}",
+    "team": "{{brand}} Team",
     "developedBy": "Developed by",
     "helpCenter": "Help Center",
-    "aboutApp": "About Pharmacy",
-    "doctorName": "Dr/ Youssif Yahia"
+    "faq": "FAQ",
+    "aboutApp": "About Pharmacy"
   },
   "toast": {
     "loginRequired": "Please log in first to continue"
@@ -65,7 +65,7 @@
   "whatsapp": {
     "notConfigured": "The WhatsApp number is not configured yet, please try again later",
     "order": {
-      "greeting": "Hello, I would like to order this item from Yahia Pharmacy 💊:",
+      "greeting": "Hello, I would like to order this item from {{brand}} 💊:",
       "product": "• Product: *{{name}}*",
       "category": "• Category: {{category}}",
       "offerPrice": "• Offer Price: *{{price}} {{currency}}* (was ~{{originalPrice}} {{currency}}~)",
@@ -78,7 +78,7 @@
     "consultation": "Hello, I would like to consult the pharmacist regarding a medical inquiry or medication 🩺",
     "floatingLabel": "Chat with Pharmacist",
     "contact": {
-      "greeting": "Hello, I have an inquiry from the Yahia Pharmacy website contact page 💊:",
+      "greeting": "Hello, I have an inquiry from the {{brand}} website contact page 💊:",
       "name": "• Name: {{name}}",
       "phone": "• Phone: {{phone}}",
       "subject": "• Subject: {{subject}}",
@@ -86,14 +86,12 @@
     }
   },
   "brand": {
-    "name": "Yahia Pharmacy",
-    "tagline": "Dr. Youssif Yahia",
-    "documentTitle": "{{name}} | {{tagline}}"
+    "name": "Pharmacy"
   },
   "languageAndTheme": "Language & Theme:",
   "copied": "Copied!",
   "loadingScreen": {
-    "subtitle": "Yahia Pharmacy .. Preparing healthcare services..."
+    "subtitle": "{{brand}} .. Preparing healthcare services..."
   },
   "pagination": {
     "previous": "Previous page",
@@ -145,6 +143,7 @@
     "heading3": "Heading 3",
     "codeBlock": "Code Block",
     "linkUrl": "Link URL",
+    "linkUrlInvalid": "Invalid link. Use https, mailto, tel or a site path starting with /",
     "linkText": "Link Text (Optional)",
     "linkTextPlaceholder": "Click here to visit...",
     "cancel": "Cancel",
@@ -166,8 +165,8 @@
     "breadcrumb": "Breadcrumb",
     "previousItems": "Previous items",
     "nextItems": "Next items",
-    "aboutImageAlt": "Yahia Pharmacy store and team",
-    "heroImageAlt": "Yahia Pharmacy pharmacist",
+    "aboutImageAlt": "{{brand}} store and team",
+    "heroImageAlt": "{{brand}} pharmacist",
     "expandSidebar": "Expand sidebar",
     "collapseSidebar": "Collapse sidebar",
     "close": "Close"

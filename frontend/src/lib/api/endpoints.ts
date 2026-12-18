@@ -25,6 +25,12 @@ export const API_ENDPOINTS = {
   STOREFRONT: {
     /** GET — Get storefront settings (branding, colors, etc.) */
     SETTINGS: '/v1/storefront/settings',
+    /** GET — Published CMS page links (slug, title, path), in display order */
+    PAGES: '/v1/storefront/pages',
+    /** GET — One published CMS page by slug (404 when unknown or unpublished) */
+    PAGE: (slug: string) => `/v1/storefront/pages/${encodeURIComponent(slug)}`,
+    /** GET — Active FAQ groups with their questions */
+    FAQS: '/v1/storefront/faqs',
   },
 
 } as const;

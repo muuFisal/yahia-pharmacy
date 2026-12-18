@@ -5,10 +5,15 @@ use App\Http\Controllers\Api\Admin\Auth\AuthController;
 use App\Http\Controllers\Api\Admin\Auth\InvitationController;
 use App\Http\Controllers\Api\Admin\Auth\PasswordResetController;
 use App\Http\Controllers\Api\Admin\Auth\ProfileController;
+use App\Http\Controllers\Api\Admin\Content\FaqCategoryController;
+use App\Http\Controllers\Api\Admin\Content\FaqController;
+use App\Http\Controllers\Api\Admin\Content\PageController as AdminPageController;
 use App\Http\Controllers\Api\Admin\Settings\SettingController;
 use App\Http\Controllers\Api\Admin\Staff\PermissionController;
 use App\Http\Controllers\Api\Admin\Staff\RoleController;
 use App\Http\Controllers\Api\Admin\Staff\StaffController;
+use App\Http\Controllers\Api\Storefront\FaqController as StorefrontFaqController;
+use App\Http\Controllers\Api\Storefront\PageController as StorefrontPageController;
 use App\Http\Controllers\Api\Storefront\StorefrontSettingsController;
 use App\Http\Controllers\Api\System\EnumController;
 use App\Http\Controllers\Api\System\HealthController;
@@ -24,6 +29,9 @@ Route::prefix('v1')->group(function (): void {
     });
 
     Route::get('storefront/settings', StorefrontSettingsController::class);
+    Route::get('storefront/faqs', [StorefrontFaqController::class, 'index']);
+    Route::get('storefront/pages', [StorefrontPageController::class, 'index']);
+    Route::get('storefront/pages/{slug}', [StorefrontPageController::class, 'show'])->where('slug', '[a-z0-9-]+');
 
     // Public admin auth endpoints. Anything else under admin/ MUST live in the group below
     // (enforced by tests/Feature/Admin/RouteSecurityTest).
@@ -68,6 +76,41 @@ Route::prefix('v1')->group(function (): void {
             Route::delete('{id}', [RoleController::class, 'destroy'])->middleware('permission:staff.roles.delete');
             Route::post('{id}/restore', [RoleController::class, 'restore'])->middleware('permission:staff.roles.restore');
             Route::delete('{id}/force', [RoleController::class, 'forceDestroy'])->middleware('permission:staff.roles.force_delete');
+        });
+
+        Route::prefix('content/pages')->whereNumber('id')->group(function (): void {
+            Route::get('/', [AdminPageController::class, 'index'])->middleware('permission:content.pages.list');
+            Route::post('/', [AdminPageController::class, 'store'])->middleware('permission:content.pages.create');
+            Route::get('{id}', [AdminPageController::class, 'show'])->middleware('permission:content.pages.view');
+            // POST (not PUT) so the update can carry the multipart og_image upload.
+            Route::post('{id}', [AdminPageController::class, 'update'])->middleware('permission:content.pages.update');
+            Route::delete('{id}', [AdminPageController::class, 'destroy'])->middleware('permission:content.pages.delete');
+            Route::post('{id}/restore', [AdminPageController::class, 'restore'])->middleware('permission:content.pages.restore');
+            Route::delete('{id}/force', [AdminPageController::class, 'forceDestroy'])->middleware('permission:content.pages.force_delete');
+        });
+
+        Route::prefix('content/faq-categories')->whereNumber('id')->group(function (): void {
+            // Static segment first, so it can never be captured by '{id}'.
+            Route::post('reorder', [FaqCategoryController::class, 'reorder'])->middleware('permission:content.faq_categories.update');
+            Route::get('/', [FaqCategoryController::class, 'index'])->middleware('permission:content.faq_categories.list');
+            Route::post('/', [FaqCategoryController::class, 'store'])->middleware('permission:content.faq_categories.create');
+            Route::get('{id}', [FaqCategoryController::class, 'show'])->middleware('permission:content.faq_categories.view');
+            Route::put('{id}', [FaqCategoryController::class, 'update'])->middleware('permission:content.faq_categories.update');
+            Route::delete('{id}', [FaqCategoryController::class, 'destroy'])->middleware('permission:content.faq_categories.delete');
+            Route::post('{id}/restore', [FaqCategoryController::class, 'restore'])->middleware('permission:content.faq_categories.restore');
+            Route::delete('{id}/force', [FaqCategoryController::class, 'forceDestroy'])->middleware('permission:content.faq_categories.force_delete');
+        });
+
+        Route::prefix('content/faqs')->whereNumber('id')->group(function (): void {
+            // Static segment first, so it can never be captured by '{id}'.
+            Route::post('reorder', [FaqController::class, 'reorder'])->middleware('permission:content.faqs.update');
+            Route::get('/', [FaqController::class, 'index'])->middleware('permission:content.faqs.list');
+            Route::post('/', [FaqController::class, 'store'])->middleware('permission:content.faqs.create');
+            Route::get('{id}', [FaqController::class, 'show'])->middleware('permission:content.faqs.view');
+            Route::put('{id}', [FaqController::class, 'update'])->middleware('permission:content.faqs.update');
+            Route::delete('{id}', [FaqController::class, 'destroy'])->middleware('permission:content.faqs.delete');
+            Route::post('{id}/restore', [FaqController::class, 'restore'])->middleware('permission:content.faqs.restore');
+            Route::delete('{id}/force', [FaqController::class, 'forceDestroy'])->middleware('permission:content.faqs.force_delete');
         });
 
         // One literal route per group (an unknown group is a plain 404) so each carries its own permission.

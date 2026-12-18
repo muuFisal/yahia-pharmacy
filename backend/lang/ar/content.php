@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'page_created' => 'تم إنشاء الصفحة.',
+    'page_updated' => 'تم تحديث الصفحة.',
+    'page_deleted' => 'تم نقل الصفحة إلى المحذوفات.',
+    'page_restored' => 'تم استعادة الصفحة.',
+    'page_force_deleted' => 'تم حذف الصفحة نهائيًا.',
+    'page_not_trashed' => 'لا يمكن الحذف النهائي إلا لصفحة موجودة في المحذوفات.',
+    'system_page_locked' => 'هذه صفحة نظام ولا يمكن حذفها.',
+    'system_page_slug_locked' => 'لا يمكن تغيير الرابط المختصر لصفحة النظام.',
+    'content_required_for_published' => 'الصفحة المنشورة تحتاج إلى محتوى باللغة الافتراضية.',
+
+    'faq_category_created' => 'تم إنشاء التصنيف.',
+    'faq_category_updated' => 'تم تحديث التصنيف.',
+    'faq_category_deleted' => 'تم نقل التصنيف إلى المحذوفات.',
+    'faq_category_restored' => 'تم استعادة التصنيف.',
+    'faq_category_force_deleted' => 'تم حذف التصنيف نهائيًا.',
+    'faq_category_not_trashed' => 'لا يمكن الحذف النهائي إلا لتصنيف موجود في المحذوفات.',
+    'faq_category_has_faqs' => 'هذا التصنيف ما زال يحتوي على أسئلة. انقلها أو احذفها أولًا.',
+    'faq_created' => 'تم إنشاء السؤال.',
+    'faq_updated' => 'تم تحديث السؤال.',
+    'faq_deleted' => 'تم نقل السؤال إلى المحذوفات.',
+    'faq_restored' => 'تم استعادة السؤال.',
+    'faq_force_deleted' => 'تم حذف السؤال نهائيًا.',
+    'faq_not_trashed' => 'لا يمكن الحذف النهائي إلا لسؤال موجود في المحذوفات.',
+    'reordered' => 'تم حفظ الترتيب.',
+    'reorder_ids_invalid' => 'بعض العناصر غير موجودة أو في المحذوفات.',
+    'reorder_incomplete' => 'يجب أن يشمل الترتيب كل عناصر المجموعة.',
+    'faq_reorder_mixed_categories' => 'لا يمكن ترتيب الأسئلة إلا داخل تصنيف واحد.',
+];

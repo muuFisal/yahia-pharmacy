@@ -13,4 +13,5 @@ enum SettingGroup: string
     case Seo = 'seo';
     case Platform = 'platform';
     case Announcement = 'announcement';
+    case Home = 'home';
 }

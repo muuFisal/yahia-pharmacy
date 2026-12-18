@@ -7,6 +7,7 @@ import { usePermissions } from '@/hooks/usePermissions';
 import { GROUP_PERMISSIONS, SETTING_GROUPS, isSettingGroup, type SettingGroup } from '../api/settings.types';
 import { AnnouncementTab } from '../components/AnnouncementTab';
 import { ContactTab } from '../components/ContactTab';
+import { HomeTab } from '../components/HomeTab';
 import { IdentityTab } from '../components/IdentityTab';
 import { PlatformTab } from '../components/PlatformTab';
 import { SETTINGS_BASE_PATH, SettingsTabs } from '../components/SettingsTabs';
@@ -16,6 +17,7 @@ import type { SettingsTabProps } from '../components/settingsTab.types';
 const TABS: Record<SettingGroup, React.FC<SettingsTabProps>> = {
   identity: IdentityTab,
   contact: ContactTab,
+  home: HomeTab,
   seo: SeoTab,
   platform: PlatformTab,
   announcement: AnnouncementTab,

@@ -7,6 +7,8 @@ import {
   importProductsPage,
   importAboutPage,
   importContactPage,
+  importContentPage,
+  importFaqPage,
   importNotFoundPage,
   importDashboardLayout,
   importAdminLoginPage,
@@ -20,6 +22,12 @@ import {
   importRolesPage,
   importRoleFormPage,
   importSettingsPage,
+  importContentPagesListPage,
+  importContentPageFormPage,
+  importFaqsPage,
+  importFaqFormPage,
+  importFaqCategoriesPage,
+  importFaqCategoryFormPage,
 } from './routeImporters';
 import type { RouteImporter } from './routeImporters';
 import { RequireGuest } from '../features/dashboard/guards/RequireGuest';
@@ -38,6 +46,7 @@ const guarded = (path: string, permission: PermissionKey | PermissionKey[], impo
 const SETTINGS_VIEW_PERMISSIONS: PermissionKey[] = [
   PERMISSIONS.SETTINGS.IDENTITY_VIEW,
   PERMISSIONS.SETTINGS.CONTACT_VIEW,
+  PERMISSIONS.SETTINGS.HOME_VIEW,
   PERMISSIONS.SETTINGS.SEO_VIEW,
   PERMISSIONS.SETTINGS.PLATFORM_VIEW,
   PERMISSIONS.SETTINGS.ANNOUNCEMENT_VIEW,
@@ -61,6 +70,15 @@ const dashboardRoutes = (
     {guarded('roles', PERMISSIONS.ROLES.LIST, importRolesPage)}
     {guarded('roles/new', PERMISSIONS.ROLES.CREATE, importRoleFormPage)}
     {guarded('roles/:id/edit', [PERMISSIONS.ROLES.UPDATE, PERMISSIONS.ROLES.VIEW], importRoleFormPage, true)}
+    {guarded('content/pages', PERMISSIONS.CONTENT.PAGES_LIST, importContentPagesListPage)}
+    {guarded('content/pages/new', PERMISSIONS.CONTENT.PAGES_CREATE, importContentPageFormPage)}
+    {guarded('content/pages/:id/edit', [PERMISSIONS.CONTENT.PAGES_UPDATE, PERMISSIONS.CONTENT.PAGES_VIEW], importContentPageFormPage, true)}
+    {guarded('content/faqs', PERMISSIONS.CONTENT.FAQS_LIST, importFaqsPage)}
+    {guarded('content/faqs/new', PERMISSIONS.CONTENT.FAQS_CREATE, importFaqFormPage)}
+    {guarded('content/faqs/:id/edit', [PERMISSIONS.CONTENT.FAQS_UPDATE, PERMISSIONS.CONTENT.FAQS_VIEW], importFaqFormPage, true)}
+    {guarded('content/faq-categories', PERMISSIONS.CONTENT.FAQ_CATEGORIES_LIST, importFaqCategoriesPage)}
+    {guarded('content/faq-categories/new', PERMISSIONS.CONTENT.FAQ_CATEGORIES_CREATE, importFaqCategoryFormPage)}
+    {guarded('content/faq-categories/:id/edit', [PERMISSIONS.CONTENT.FAQ_CATEGORIES_UPDATE, PERMISSIONS.CONTENT.FAQ_CATEGORIES_VIEW], importFaqCategoryFormPage, true)}
     {guarded('settings', SETTINGS_VIEW_PERMISSIONS, importSettingsPage)}
     {guarded('settings/:group', SETTINGS_VIEW_PERMISSIONS, importSettingsPage)}
     <Route path="profile" element={lazyRoute(importProfilePage)} />
@@ -79,6 +97,10 @@ export const AppRouter: React.FC = () => {
           <Route path="products" element={lazyRoute(importProductsPage)} />
           <Route path="about" element={lazyRoute(importAboutPage)} />
           <Route path="contact" element={lazyRoute(importContactPage)} />
+          <Route path="faq" element={lazyRoute(importFaqPage)} />
+          <Route path="privacy" element={lazyRoute(importContentPage)} />
+          <Route path="returns" element={lazyRoute(importContentPage)} />
+          <Route path="pages/:slug" element={lazyRoute(importContentPage)} />
           <Route path="*" element={lazyRoute(importNotFoundPage)} />
         </Route>
 

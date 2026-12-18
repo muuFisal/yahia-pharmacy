@@ -25,3 +25,9 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Published SPA build (php artisan spa:publish)
+/public/assets/
+/public/logo*.png
+/public/favicon.*
+/storage/app/spa/

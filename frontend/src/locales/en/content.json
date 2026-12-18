@@ -1,0 +1,21 @@
+{
+  "loading": "Loading",
+  "error": {
+    "title": "Could not load this content",
+    "description": "Something went wrong while loading this page. Check your connection and try again.",
+    "retry": "Try again"
+  },
+  "faq": {
+    "title": "Frequently asked questions",
+    "subtitle": "Quick answers to the questions our customers ask most.",
+    "searchLabel": "Search the questions",
+    "searchPlaceholder": "Type your question or a keyword",
+    "clearSearch": "Clear search",
+    "general": "General",
+    "noResultsTitle": "No matching questions",
+    "noResultsDescription": "Try different words or clear the search to see every question.",
+    "emptyTitle": "No questions yet",
+    "emptyDescription": "We will add the frequently asked questions soon. You can contact us directly in the meantime.",
+    "resultsCount": "{{count}} results"
+  }
+}

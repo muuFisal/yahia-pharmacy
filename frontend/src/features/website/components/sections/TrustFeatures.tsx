@@ -1,33 +1,14 @@
 import React from 'react';
-import { useTranslation } from 'react-i18next';
+import { useBranding } from '@/hooks/useBranding';
 import { Container } from '@/components/ui/Container/Container';
 import { Card } from '@/components/ui/Card/Card';
 
 export const TrustFeatures: React.FC = () => {
-  const { t } = useTranslation('home');
-
-  const features = [
-    {
-      icon: 'local_shipping',
-      title: t('trust.deliveryTitle'),
-      desc: t('trust.deliveryDesc')
-    },
-    {
-      icon: 'verified_user',
-      title: t('trust.authenticTitle'),
-      desc: t('trust.authenticDesc')
-    },
-    {
-      icon: 'support_agent',
-      title: t('trust.pharmacistsTitle'),
-      desc: t('trust.pharmacistsDesc')
-    },
-    {
-      icon: 'chat',
-      title: t('trust.whatsappTitle'),
-      desc: t('trust.whatsappDesc')
-    }
-  ];
+  const { settings } = useBranding();
+  // No neutral fallback copy exists for the pillars: without the `home` group the section stays out.
+  const trust = settings?.home?.trustFeatures;
+  if (!trust || !trust.visible || trust.items.length === 0) return null;
+  const features = trust.items;
 
   return (
     <section className="py-10 md:py-14 bg-tile-surface dark:bg-tile-surface">
@@ -43,7 +24,7 @@ export const TrustFeatures: React.FC = () => {
                 <span className="material-symbols-outlined text-2xl">{feat.icon}</span>
               </div>
               <h3 className="font-bold text-base text-on-surface">{feat.title}</h3>
-              <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed">{feat.desc}</p>
+              <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed">{feat.description}</p>
             </Card>
           ))}
         </div>

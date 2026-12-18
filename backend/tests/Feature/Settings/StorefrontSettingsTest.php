@@ -39,13 +39,98 @@ class StorefrontSettingsTest extends TestCase
         $ar->assertJsonPath('data.identity.brand_name_display', 'صيدلية يحيى');
 
         $data = $en->json('data');
-        foreach (['brand_name', 'short_description', 'address', 'working_hours', 'currency_label', 'items', 'pages'] as $mapKey) {
+        foreach (['brand_name', 'short_description', 'tagline', 'address', 'working_hours', 'currency_label', 'items', 'pages'] as $mapKey) {
             foreach ($data as $section) {
                 $this->assertArrayNotHasKey($mapKey, $section, "{$mapKey} map leaked to the public payload");
             }
         }
-        $this->assertSame(['identity', 'contact', 'seo', 'platform', 'announcement'], array_keys($data));
-        $this->assertSame(['home', 'products', 'about', 'contact'], array_keys($data['seo']['pages_display']));
+        $this->assertSame(['identity', 'contact', 'seo', 'platform', 'announcement', 'home'], array_keys($data));
+        $this->assertSame(['home', 'products', 'about', 'contact', 'faq'], array_keys($data['seo']['pages_display']));
+    }
+
+    public function test_home_is_resolved_per_locale_without_translation_maps(): void
+    {
+        $en = $this->withHeaders(['Accept-Language' => 'en'])->getJson(self::URL)->assertOk();
+        $en->assertJsonPath('data.home.hero.title_line1', 'Your Health & Family Well-being')
+            ->assertJsonPath('data.home.hero.visible', true)
+            ->assertJsonCount(3, 'data.home.hero.highlights')
+            ->assertJsonPath('data.home.hero_image_url', null)
+            ->assertJsonPath('data.home.about_image_url', null)
+            ->assertJsonPath('data.home.trust_features.items.3.icon', 'chat')
+            ->assertJsonPath('data.home.about.stats.0.label', 'Authentic Products');
+        $this->assertSame(['hero', 'hero_image_url', 'prescription_banner', 'trust_features', 'about', 'about_image_url'], array_keys($en->json('data.home')));
+
+        $this->withHeaders(['Accept-Language' => 'ar'])->getJson(self::URL)
+            ->assertJsonPath('data.home.hero.title_line1', 'صحتك وسلامة عائلتك');
+
+        $this->assertStringNotContainsString('"ar":', json_encode($en->json('data.home')));
+        $this->assertIsString($en->json('data.home.hero.badge'));
+    }
+
+    public function test_home_cache_is_cleared_after_update(): void
+    {
+        $this->withHeaders(['Accept-Language' => 'en'])->getJson(self::URL)->assertJsonPath('data.home.prescription_banner.pill', 'Instant Prescription Service');
+
+        $this->as($this->superAdmin())->postJson('/api/v1/admin/settings/home', ['prescription_banner' => ['pill' => ['ar' => 'جديد', 'en' => 'Fresh pill']]])->assertOk();
+
+        $this->flushHeaders()->withHeaders(['Accept-Language' => 'en'])->getJson(self::URL)
+            ->assertJsonPath('data.home.prescription_banner.pill', 'Fresh pill')
+            ->assertJsonPath('data.home.prescription_banner.checks', []);
+    }
+
+    public function test_tagline_is_public_per_locale_and_validated(): void
+    {
+        $this->withHeaders(['Accept-Language' => 'en'])->getJson(self::URL)->assertJsonPath('data.identity.tagline_display', 'Dr. Youssef Yahia');
+        $this->withHeaders(['Accept-Language' => 'ar'])->getJson(self::URL)->assertJsonPath('data.identity.tagline_display', 'د/ يوسف يحيى');
+
+        $admin = $this->superAdmin();
+        $this->as($admin)->postJson('/api/v1/admin/settings/identity', ['tagline' => ['ar' => str_repeat('ا', 81)]])
+            ->assertStatus(422)->assertJsonValidationErrors(['tagline.ar']);
+        $this->as($admin)->postJson('/api/v1/admin/settings/identity', ['tagline' => ['ar' => '', 'en' => '']])->assertOk();
+
+        $this->flushHeaders()->withHeaders(['Accept-Language' => 'en'])->getJson(self::URL)->assertJsonPath('data.identity.tagline_display', '');
+    }
+
+    public function test_seeder_fills_an_all_blank_tagline_but_keeps_admin_values(): void
+    {
+        Setting::query()->where(['group' => 'identity', 'key' => 'tagline'])->update(['value' => json_encode(['ar' => '', 'en' => ' '])]);
+        $this->seed(SettingSeeder::class);
+        $this->assertSame('Dr. Youssef Yahia', Setting::query()->where(['group' => 'identity', 'key' => 'tagline'])->first()->value['en']);
+
+        Setting::query()->where(['group' => 'identity', 'key' => 'tagline'])->update(['value' => json_encode(['ar' => 'مخصص'])]);
+        $this->seed(SettingSeeder::class);
+        $this->assertSame(['ar' => 'مخصص'], Setting::query()->where(['group' => 'identity', 'key' => 'tagline'])->first()->value);
+    }
+
+    public function test_public_cache_expires_after_a_day_even_without_an_explicit_clear(): void
+    {
+        $this->withHeaders(['Accept-Language' => 'ar'])->getJson(self::URL)->assertJsonPath('data.identity.brand_name_display', 'صيدلية يحيى');
+        Setting::query()->where(['group' => 'identity', 'key' => 'brand_name'])->update(['value' => json_encode(['ar' => 'اسم جديد'])]);
+
+        $this->withHeaders(['Accept-Language' => 'ar'])->getJson(self::URL)->assertJsonPath('data.identity.brand_name_display', 'صيدلية يحيى');
+
+        $this->travel(25)->hours();
+        $this->withHeaders(['Accept-Language' => 'ar'])->getJson(self::URL)->assertJsonPath('data.identity.brand_name_display', 'اسم جديد');
+    }
+
+    public function test_settings_endpoint_query_budget_cold_and_warm(): void
+    {
+        $count = function (): int {
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+            $this->getJson(self::URL)->assertOk();
+            $n = count(DB::getQueryLog());
+            DB::disableQueryLog();
+
+            return $n;
+        };
+
+        app(SettingService::class)->clearCache();
+        $cold = $count();
+        $warm = $count();
+
+        $this->assertLessThanOrEqual(4, $cold, "cold settings payload used {$cold} queries");
+        $this->assertSame(0, $warm, "warm settings payload used {$warm} queries");
     }
 
     public function test_unsupported_locale_falls_back_to_default(): void

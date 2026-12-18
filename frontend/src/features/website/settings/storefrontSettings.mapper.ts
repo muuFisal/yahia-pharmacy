@@ -70,6 +70,112 @@ function mapSeo(seo: StorefrontSettingsResponse['seo']): StorefrontSettings['seo
   };
 }
 
+/** Material Symbols names are lowercase snake_case; anything else gets a neutral default. */
+const icon = (value: unknown): string => {
+  const name = text(value);
+  return name && /^[a-z][a-z0-9_]*$/.test(name) ? name : 'check_circle';
+};
+
+/** `visible` defaults to true unless the backend explicitly says false. */
+const visibleFlag = (value: unknown): boolean => value !== false;
+
+/** Maps a list of records, dropping non-records and entries the picker rejects (returns null). */
+function mapList<T>(raw: unknown, pick: (item: Record<string, unknown>) => T | null): T[] {
+  if (!Array.isArray(raw)) return [];
+  const out: T[] = [];
+  for (const item of raw) {
+    if (!isRecord(item)) continue;
+    const mapped = pick(item);
+    if (mapped !== null) out.push(mapped);
+  }
+  return out;
+}
+
+type HomeSettings = NonNullable<StorefrontSettings['home']>;
+
+/** Maps the `home` group; a missing group stays undefined so sections use their neutral fallback. */
+function mapHome(raw: StorefrontSettingsResponse['home']): HomeSettings | undefined {
+  if (!isRecord(raw)) return undefined;
+  const home: HomeSettings = {
+    heroImageUrl: text(raw.hero_image_url),
+    aboutImageUrl: text(raw.about_image_url),
+  };
+
+  const hero = raw.hero;
+  if (isRecord(hero)) {
+    home.hero = {
+      visible: visibleFlag(hero.visible),
+      badge: text(hero.badge),
+      titleLine1: text(hero.title_line1),
+      titleLine2: text(hero.title_line2),
+      subtitle: text(hero.subtitle),
+      ctaPrimaryLabel: text(hero.cta_primary_label),
+      ctaSecondaryLabel: text(hero.cta_secondary_label),
+      highlights: mapList(hero.highlights, (item) => {
+        const title = text(item.title);
+        const subtitle = text(item.subtitle);
+        return title || subtitle ? { icon: icon(item.icon), title, subtitle } : null;
+      }),
+      cardTitle: text(hero.card_title),
+      cardDescription: text(hero.card_description),
+      trustedValue: text(hero.trusted_value),
+      trustedLabel: text(hero.trusted_label),
+    };
+  }
+
+  const banner = raw.prescription_banner;
+  if (isRecord(banner)) {
+    home.prescriptionBanner = {
+      visible: visibleFlag(banner.visible),
+      pill: text(banner.pill),
+      title: text(banner.title),
+      subtitle: text(banner.subtitle),
+      checks: mapList(banner.checks, (item) => text(item.text) ?? null),
+      ctaLabel: text(banner.cta_label),
+    };
+  }
+
+  const trust = raw.trust_features;
+  if (isRecord(trust)) {
+    home.trustFeatures = {
+      visible: visibleFlag(trust.visible),
+      items: mapList(trust.items, (item) => {
+        const title = text(item.title);
+        const description = text(item.description);
+        return title || description ? { icon: icon(item.icon), title, description } : null;
+      }),
+    };
+  }
+
+  const about = raw.about;
+  if (isRecord(about)) {
+    home.about = {
+      visible: visibleFlag(about.visible),
+      pill: text(about.pill),
+      title: text(about.title),
+      subtitle: text(about.subtitle),
+      description: text(about.description),
+      yearsValue: text(about.years_value),
+      yearsTitle: text(about.years_title),
+      yearsSubtitle: text(about.years_subtitle),
+      badge: text(about.badge),
+      ctaLabel: text(about.cta_label),
+      stats: mapList(about.stats, (item) => {
+        const value = text(item.value);
+        const label = text(item.label);
+        return value || label ? { value, label } : null;
+      }),
+      features: mapList(about.features, (item) => {
+        const title = text(item.title);
+        const description = text(item.description);
+        return title || description ? { icon: icon(item.icon), title, description } : null;
+      }),
+    };
+  }
+
+  return home;
+}
+
 /**
  * Pure mapper: public API payload -> the `StorefrontSettings` the storefront consumes.
  * Missing groups or fields come out as `undefined` so frontend defaults apply.
@@ -89,6 +195,7 @@ export function mapStorefrontSettings(api: StorefrontSettingsResponse | null | u
   return {
     brandName: text(identity?.brand_name_display),
     shortDescription: text(identity?.short_description_display),
+    tagline: text(identity?.tagline_display),
     logo: text(identity?.logo_light_url),
     logoDark: text(identity?.logo_dark_url),
     favicon: text(identity?.favicon_url),
@@ -112,5 +219,6 @@ export function mapStorefrontSettings(api: StorefrontSettingsResponse | null | u
     minOrderAmount: amount(platform?.min_order_amount),
     announcementEnabled: typeof announcement?.enabled === 'boolean' ? announcement.enabled : undefined,
     announcementItems: items,
+    home: mapHome(api?.home),
   };
 }

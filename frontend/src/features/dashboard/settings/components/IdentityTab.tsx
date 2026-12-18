@@ -18,6 +18,7 @@ import type { SettingsTabProps } from './settingsTab.types';
 interface Values {
   brand_name: TranslationMap;
   short_description: TranslationMap;
+  tagline: TranslationMap;
   logo_light: ImageState;
   logo_dark: ImageState;
   favicon: ImageState;
@@ -29,6 +30,7 @@ interface Values {
 const EMPTY: Values = {
   brand_name: {},
   short_description: {},
+  tagline: {},
   logo_light: toImageState(null),
   logo_dark: toImageState(null),
   favicon: toImageState(null),
@@ -37,7 +39,7 @@ const EMPTY: Values = {
   roundness: '',
 };
 
-const FIELDS = ['brand_name', 'short_description', 'logo_light', 'logo_dark', 'favicon', 'colors', 'font', 'roundness'];
+const FIELDS = ['brand_name', 'short_description', 'tagline', 'logo_light', 'logo_dark', 'favicon', 'colors', 'font', 'roundness'];
 const LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/x-icon', 'image/vnd.microsoft.icon'] as const;
 const FAVICON_TYPES = ['image/png', 'image/x-icon', 'image/vnd.microsoft.icon'] as const;
 
@@ -47,6 +49,7 @@ const pickColors = (set: IdentityResponse['colors']['light']): Record<string, st
 const fromServer = (r: IdentityResponse): Values => ({
   brand_name: r.brand_name,
   short_description: r.short_description,
+  tagline: r.tagline ?? {},
   logo_light: toImageState(r.logo_light_url),
   logo_dark: toImageState(r.logo_dark_url),
   favicon: toImageState(r.favicon_url),
@@ -70,6 +73,7 @@ export const IdentityTab: React.FC<SettingsTabProps> = ({ canUpdate, onSaved, on
       toFormData({
         brand_name: translationPayload(v.brand_name, codes),
         short_description: translationPayload(v.short_description, codes),
+        tagline: translationPayload(v.tagline, codes),
         colors: v.colors,
         font: v.font,
         roundness: v.roundness.trim(),
@@ -89,6 +93,8 @@ export const IdentityTab: React.FC<SettingsTabProps> = ({ canUpdate, onSaved, on
           onChange={(v) => setValue('brand_name', v)} locales={locales} fieldError={fieldError} />
         <TranslatableField label={t('settings.identity.shortDescription')} name="short_description" textarea
           value={values.short_description} onChange={(v) => setValue('short_description', v)} locales={locales} fieldError={fieldError} />
+        <TranslatableField label={t('settings.identity.tagline')} name="tagline"
+          value={values.tagline} onChange={(v) => setValue('tagline', v)} locales={locales} fieldError={fieldError} />
       </FormSection>
       <FormSection title={t('settings.identity.images')} description={t('settings.identity.imagesDescription')}>
         <ImageField label={t('settings.identity.logoLight')} value={values.logo_light} accept={LOGO_TYPES}

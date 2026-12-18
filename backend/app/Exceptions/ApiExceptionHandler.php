@@ -30,7 +30,7 @@ class ApiExceptionHandler
 {
     public function handle(Throwable $e, Request $request): ?Response
     {
-        if (! $request->is('api/*')) {
+        if (! $request->is('api', 'api/*')) {
             return null;
         }
 

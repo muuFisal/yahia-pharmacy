@@ -4,12 +4,14 @@ return [
     'groups' => [
         'dashboard' => ['overview' => 'Dashboard'],
         'staff' => ['staff' => 'Staff', 'roles' => 'Roles'],
+        'content' => ['pages' => 'Pages', 'faq_categories' => 'FAQ categories', 'faqs' => 'FAQs'],
         'settings' => [
             'identity' => 'Store identity',
             'contact' => 'Contact details',
             'seo' => 'SEO',
             'platform' => 'Platform settings',
             'announcement' => 'Announcement bar',
+            'home' => 'Home page sections',
         ],
         'system' => ['audit_logs' => 'Audit log'],
     ],

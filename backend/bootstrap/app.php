@@ -18,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(SetRequestLocale::class);
+
         $middleware->alias([
             'permission' => CheckPermission::class,
             'admin.active' => EnsureAdminIsActive::class,
@@ -27,6 +28,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->render(fn (Throwable $e, Request $request) => (new ApiExceptionHandler)->handle($e, $request));
 
         $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+            fn (Request $request) => $request->is('api', 'api/*') || $request->expectsJson(),
         );
     })->create();

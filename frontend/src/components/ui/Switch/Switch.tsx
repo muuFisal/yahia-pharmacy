@@ -9,6 +9,8 @@ export interface SwitchProps {
   disabled?: boolean;
   className?: string;
   standalone?: boolean;
+  /** Accessible name of the bare switch (needed when `standalone` renders no visible label). */
+  ariaLabel?: string;
 }
 
 export const Switch: React.FC<SwitchProps> = ({
@@ -19,6 +21,7 @@ export const Switch: React.FC<SwitchProps> = ({
   disabled = false,
   className,
   standalone = false,
+  ariaLabel,
 }) => {
   const handleToggle = () => {
     if (disabled) return;
@@ -28,6 +31,9 @@ export const Switch: React.FC<SwitchProps> = ({
   const switchButton = (
     <button
       type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={ariaLabel}
       disabled={disabled}
       onClick={handleToggle}
       className={cn(

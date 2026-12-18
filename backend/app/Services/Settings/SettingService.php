@@ -6,7 +6,9 @@ use App\Enums\SettingGroup;
 use App\Models\Admin;
 use App\Models\Language;
 use App\Repositories\Settings\SettingRepository;
+use App\Services\Seo\SitemapService;
 use App\Settings\SettingDefinitions as Defs;
+use App\Settings\StructuredSchema;
 use App\Utils\ImageManager;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
@@ -38,7 +40,9 @@ class SettingService
 
         foreach (Defs::group($group) as $key => $definition) {
             $value = $this->effective($definition, $stored->get($key)?->value);
-            $out[$key] = $this->asJsonObject($definition['type'], $value);
+            $out[$key] = $definition['type'] === 'structured'
+                ? StructuredSchema::forAdmin($definition['schema'], $value)
+                : $this->asJsonObject($definition['type'], $value);
 
             if ($definition['type'] === 'image') {
                 $out["{$key}_url"] = ImageManager::url($value);
@@ -80,7 +84,9 @@ class SettingService
                             $stale[] = $row->value;
                         }
                     } elseif (array_key_exists($key, $validated)) {
-                        $value = $this->normalize($definition['type'], $validated[$key]);
+                        $value = $definition['type'] === 'structured'
+                            ? StructuredSchema::normalize($definition['schema'], $validated[$key])
+                            : $this->normalize($definition['type'], $validated[$key]);
                     } else {
                         continue;
                     }
@@ -112,11 +118,15 @@ class SettingService
 
         $this->clearCache();
 
+        if (in_array($group, [SettingGroup::Seo, SettingGroup::Identity], true)) {
+            SitemapService::clearCache();
+        }
+
         return $this->group($group);
     }
 
     /**
-     * Locale-resolved payload of the public keys only. Cached forever per locale.
+     * Locale-resolved payload of the public keys only. Cached per locale for a day (a bumped version orphans it earlier).
      *
      * @return array<string, array<string, mixed>>
      */
@@ -130,7 +140,7 @@ class SettingService
         // A reader that started before an update can only write under the version it read, which is never served again.
         $version = (int) Cache::get(self::CACHE_VERSION, 1);
 
-        return Cache::rememberForever(self::CACHE_PREFIX.".{$version}.{$locale}", fn (): array => $this->buildPublic($locale));
+        return Cache::remember(self::CACHE_PREFIX.".{$version}.{$locale}", now()->addDay(), fn (): array => $this->buildPublic($locale));
     }
 
     public function clearCache(): void
@@ -146,6 +156,23 @@ class SettingService
         $name = is_array($map) ? $this->localize($map, $locale) : '';
 
         return $name !== '' ? $name : null;
+    }
+
+    /** Stored light-mode brand primary colour (e-mails render on a light surface); null when unset or malformed. */
+    public function primaryColor(): ?string
+    {
+        $colors = $this->settings->value(SettingGroup::Identity->value, 'colors');
+        $color = is_array($colors) ? ($colors['light']['primary'] ?? null) : null;
+
+        return is_string($color) && preg_match(Defs::COLOR_REGEX, $color) === 1 ? $color : null;
+    }
+
+    /** Public URL of the light-mode brand logo; null when none is stored. */
+    public function logoUrl(): ?string
+    {
+        $path = $this->settings->value(SettingGroup::Identity->value, 'logo_light');
+
+        return is_string($path) ? ImageManager::url($path) : null;
     }
 
     /** @return array<string, array<string, mixed>> */
@@ -178,6 +205,9 @@ class SettingService
                     case 'seo_pages':
                         $section["{$key}_display"] = $this->resolvePages($value, $locale);
                         break;
+                    case 'structured':
+                        $section[$key] = StructuredSchema::resolve($definition['schema'], $value, $locale);
+                        break;
                     case 'image':
                         $section["{$key}_url"] = ImageManager::url($value);
                         break;
@@ -205,7 +235,7 @@ class SettingService
     {
         $default = $definition['default'];
 
-        if (in_array($definition['type'], ['translatable', 'translatable_list', 'string_list', 'social_map', 'seo_pages'], true)) {
+        if (in_array($definition['type'], ['translatable', 'translatable_list', 'string_list', 'social_map', 'seo_pages', 'structured'], true)) {
             return is_array($stored) ? $stored : ($default ?? []);
         }
 

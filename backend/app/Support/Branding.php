@@ -11,6 +11,8 @@ use Throwable;
  */
 class Branding
 {
+    public const DEFAULT_PRIMARY = '#C8262E';
+
     public static function name(string $locale): string
     {
         try {
@@ -20,5 +22,35 @@ class Branding
         }
 
         return $name ?? __('auth.brand', [], $locale);
+    }
+
+    /** Admin-editable brand primary colour, safe to print into inline CSS (strict #RRGGBB), else the default. */
+    public static function primaryColor(): string
+    {
+        try {
+            $color = app(SettingService::class)->primaryColor();
+        } catch (Throwable) {
+            $color = null;
+        }
+
+        return $color !== null && preg_match('/^#[0-9A-Fa-f]{6}$/', $color) === 1 ? $color : self::DEFAULT_PRIMARY;
+    }
+
+    /** Absolute logo URL for e-mails, or null when no logo is set. */
+    public static function logoUrl(): ?string
+    {
+        try {
+            $url = app(SettingService::class)->logoUrl();
+        } catch (Throwable) {
+            return null;
+        }
+
+        if ($url === null || $url === '') {
+            return null;
+        }
+
+        return preg_match('#^https?://#i', $url) === 1
+            ? $url
+            : rtrim((string) config('app.url'), '/').'/'.ltrim($url, '/');
     }
 }

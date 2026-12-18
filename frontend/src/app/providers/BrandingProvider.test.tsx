@@ -8,6 +8,7 @@ import { useLanguage } from '@/hooks/useLanguage'
 import { LanguageProvider } from './LanguageProvider'
 import { ThemeProvider } from './ThemeProvider'
 import { BrandingProvider } from './BrandingProvider'
+import { settingsKey, timestampKey } from './settingsCache'
 
 const { getMock } = vi.hoisted(() => ({ getMock: vi.fn() }))
 
@@ -50,8 +51,8 @@ function apiReturns(data: StorefrontSettingsResponse) {
 }
 
 function seedCache(settings: StorefrontSettings, ageMs: number, language = 'ar') {
-  localStorage.setItem(`storefront_settings:${language}`, JSON.stringify(settings))
-  localStorage.setItem(`storefront_settings_timestamp:${language}`, String(Date.now() - ageMs))
+  localStorage.setItem(settingsKey(language), JSON.stringify(settings))
+  localStorage.setItem(timestampKey(language), String(Date.now() - ageMs))
 }
 
 describe('BrandingProvider', () => {
@@ -74,7 +75,7 @@ describe('BrandingProvider', () => {
   it('uses_cache_within_ttl_without_fetch', async () => {
     seedCache({ brandName: 'Cached Pharma' }, HOUR)
     renderBranding()
-    await waitFor(() => expect(document.title).toBe('Cached Pharma'))
+    await waitFor(() => expect(screen.getByTestId('brand')).toHaveTextContent('Cached Pharma'))
     expect(getMock).not.toHaveBeenCalled()
     expect(screen.getByTestId('brand')).toHaveTextContent('Cached Pharma')
   })
@@ -138,8 +139,8 @@ describe('BrandingProvider', () => {
     await waitFor(() => expect(screen.getByTestId('brand')).toHaveTextContent('Yahia Pharmacy'))
     expect(getMock).toHaveBeenCalledTimes(2)
     expect(getMock.mock.calls[1][1].headers['Accept-Language']).toBe('en')
-    expect(JSON.parse(localStorage.getItem('storefront_settings:ar') ?? '{}').brandName).toBe('صيدلية يحيى')
-    expect(JSON.parse(localStorage.getItem('storefront_settings:en') ?? '{}').brandName).toBe('Yahia Pharmacy')
+    expect(JSON.parse(localStorage.getItem(settingsKey('ar')) ?? '{}').brandName).toBe('صيدلية يحيى')
+    expect(JSON.parse(localStorage.getItem(settingsKey('en')) ?? '{}').brandName).toBe('Yahia Pharmacy')
   })
 
   it('uses_the_cached_copy_of_the_new_language_without_fetching', async () => {

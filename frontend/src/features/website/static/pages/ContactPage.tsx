@@ -5,19 +5,23 @@ import { Input } from '@/components/ui/Input/Input';
 import { Button } from '@/components/ui/Button/Button';
 import { WhatsAppIcon } from '@/components/shared/WhatsAppIcon';
 import { useWhatsApp } from '@/hooks/useWhatsApp';
+import { useBranding } from '@/hooks/useBranding';
+import { useSeo } from '@/lib/seo/useSeo';
 import { ContactInfoCard } from '../components/ContactInfoCard';
 import { buildConsultationMessage, buildContactMessage } from '../../utils/whatsappMessages';
 
 export const ContactPage: React.FC = () => {
   const { t } = useTranslation('static');
   const { open, isAvailable } = useWhatsApp();
+  const { brandName } = useBranding();
+  useSeo({ path: '/contact' });
   const [formData, setFormData] = useState({ name: '', phone: '', message: '' });
 
   // Phase 3 will POST to a contact endpoint; until then the form hands the inquiry to WhatsApp.
   // The form is only cleared once WhatsApp actually opened (a configured number exists).
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    open(buildContactMessage(t, formData));
+    open(buildContactMessage(t, { ...formData, brand: brandName }));
     if (isAvailable) setFormData({ name: '', phone: '', message: '' });
   };
 
@@ -29,7 +33,7 @@ export const ContactPage: React.FC = () => {
     <div className="max-w-3xl mx-auto px-4 py-12 md:py-16">
       <div className="text-center mb-8">
         <h1 className="text-3xl sm:text-4xl font-black text-on-surface mb-3 font-primary">
-          {t('contact.title')}
+          {t('contact.title', { brand: brandName })}
         </h1>
         <p className="text-sm sm:text-base text-on-surface-variant max-w-xl mx-auto">
           {t('contact.subtitle')}

@@ -5,6 +5,7 @@ namespace App\Http\Requests\Admin\Settings;
 use App\Enums\SettingGroup;
 use App\Rules\DynamicTranslationRule;
 use App\Settings\SettingDefinitions as Defs;
+use App\Settings\StructuredSchema;
 use App\Traits\HasDynamicTranslations;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
@@ -39,7 +40,9 @@ class UpdateSettingGroupRequest extends FormRequest
 
         $rules = [];
         foreach (Defs::group($group) as $key => $definition) {
-            $rules += $this->rulesFor($key, $definition['type'], $definition['rules']);
+            $rules += $definition['type'] === 'structured'
+                ? StructuredSchema::rules($key, $definition['schema'])
+                : $this->rulesFor($key, $definition['type'], $definition['rules']);
         }
 
         return $rules;

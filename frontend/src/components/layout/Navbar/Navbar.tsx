@@ -13,6 +13,7 @@ export const Navbar: React.FC = () => {
   const { brandName, settings } = useBranding();
 
   const logoSrc = settings?.logo || '/logo-icon.png';
+  const tagline = settings?.tagline;
 
   // The menu is open only for the path it was opened on, so navigating closes it
   // without an effect.
@@ -66,9 +67,11 @@ export const Navbar: React.FC = () => {
               <span className="text-base font-black text-primary dark:text-primary-container font-primary truncate leading-tight">
                 {brandName}
               </span>
-              <span className="text-3xs text-on-surface-variant font-medium leading-tight">
-                {t('common:doctorTitle')}
-              </span>
+              {tagline && (
+                <span className="text-3xs text-on-surface-variant font-medium leading-tight">
+                  {tagline}
+                </span>
+              )}
             </div>
           </Link>
           <button
@@ -137,9 +140,11 @@ export const Navbar: React.FC = () => {
                 <span className="text-base sm:text-lg md:text-xl font-black text-primary dark:text-primary-container whitespace-nowrap font-primary leading-tight">
                   {brandName}
                 </span>
-                <span className="text-3xs sm:text-xs text-on-surface-variant font-medium leading-tight">
-                  {t('common:doctorTitle')}
-                </span>
+                {tagline && (
+                  <span className="text-3xs sm:text-xs text-on-surface-variant font-medium leading-tight">
+                    {tagline}
+                  </span>
+                )}
               </div>
             </Link>
           </div>

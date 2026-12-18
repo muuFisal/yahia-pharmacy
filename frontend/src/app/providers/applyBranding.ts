@@ -4,7 +4,7 @@ import type { StorefrontSettings } from '../context';
 
 type ThemeColorOverrides = NonNullable<NonNullable<StorefrontSettings['colors']>['light']>;
 
-function upsertMeta(name: 'description' | 'keywords', content: string): void {
+function upsertMeta(name: 'keywords', content: string): void {
   let el = document.querySelector(`meta[name="${name}"]`) as HTMLMetaElement | null;
   if (!el) {
     el = document.createElement('meta');
@@ -51,10 +51,9 @@ function applyFavicon(href: string): void {
   el.href = href;
 }
 
-/** Applies storefront settings to the document: title, meta tags, color vars, radius, favicon. */
+/** Applies storefront settings to the document: keywords, color vars, radius, favicon. */
 export function applyDocumentBranding(s: StorefrontSettings, theme: 'light' | 'dark'): void {
-  if (s.brandName) document.title = s.brandName;
-  if (s.metaDescription) upsertMeta('description', s.metaDescription);
+  // Title and description belong to `useSeo` (per page); only keywords stay global.
   if (s.metaKeywords) upsertMeta('keywords', s.metaKeywords);
   applyColors(s, theme);
   if (s.roundness) applyRadius(s.roundness);

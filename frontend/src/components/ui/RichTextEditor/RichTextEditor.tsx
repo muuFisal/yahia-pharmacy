@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Modal } from '../Modal/Modal';
 import { Input } from '../Input/Input';
 import { Button } from '../Button/Button';
-import { EDITOR_TEXT_COLORS } from '../../../theme/tokens';
+import { isSafeHref, sanitizeHtml } from '../../../lib/sanitizeHtml';
 
 export interface RichTextEditorProps {
   value: string;
@@ -34,6 +34,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const [isLinkModalOpen, setIsLinkModalOpen] = useState(false);
   const [linkUrl, setLinkUrl] = useState('');
   const [linkText, setLinkText] = useState('');
+  const [linkError, setLinkError] = useState<string | null>(null);
   const [savedRange, setSavedRange] = useState<Range | null>(null);
 
   // Toolbar Labels Dictionary (Translated)
@@ -43,13 +44,6 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     bold: t('common:editor.bold'),
     italic: t('common:editor.italic'),
     underline: t('common:editor.underline'),
-    strikeThrough: t('common:editor.strikeThrough'),
-    justifyLeft: t('common:editor.justifyLeft'),
-    justifyCenter: t('common:editor.justifyCenter'),
-    justifyRight: t('common:editor.justifyRight'),
-    justifyFull: t('common:editor.justifyFull'),
-    foreColor: t('common:editor.foreColor'),
-    bgColor: t('common:editor.bgColor'),
     bulletList: t('common:editor.bulletList'),
     numberList: t('common:editor.numberList'),
     insertLink: t('common:editor.insertLink'),
@@ -64,11 +58,6 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     bold: false,
     italic: false,
     underline: false,
-    strikeThrough: false,
-    justifyLeft: false,
-    justifyCenter: false,
-    justifyRight: false,
-    justifyFull: false,
     insertUnorderedList: false,
     insertOrderedList: false,
   });
@@ -76,8 +65,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   // Sync value from prop only if it is different from editor's current innerHTML
   useEffect(() => {
     if (editorRef.current && editorRef.current.innerHTML !== value) {
-      // TODO(phase-3): sanitize with DOMPurify before rendering CMS HTML
-      editorRef.current.innerHTML = value;
+      editorRef.current.innerHTML = sanitizeHtml(value);
     }
   }, [value]);
 
@@ -108,11 +96,6 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
       bold: document.queryCommandState('bold'),
       italic: document.queryCommandState('italic'),
       underline: document.queryCommandState('underline'),
-      strikeThrough: document.queryCommandState('strikeThrough'),
-      justifyLeft: document.queryCommandState('justifyLeft'),
-      justifyCenter: document.queryCommandState('justifyCenter'),
-      justifyRight: document.queryCommandState('justifyRight'),
-      justifyFull: document.queryCommandState('justifyFull'),
       insertUnorderedList: document.queryCommandState('insertUnorderedList'),
       insertOrderedList: document.queryCommandState('insertOrderedList'),
     });
@@ -126,11 +109,22 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     if (isHtmlMode) {
       // Sync back raw HTML to contenteditable div
       if (editorRef.current) {
-        // TODO(phase-3): sanitize with DOMPurify before rendering CMS HTML
-        editorRef.current.innerHTML = value;
+        editorRef.current.innerHTML = sanitizeHtml(value);
       }
     }
     setIsHtmlMode(!isHtmlMode);
+  };
+
+  /** Pasted rich text is sanitized to the CMS allowlist before it reaches the editor. */
+  const handlePaste = (e: React.ClipboardEvent<HTMLDivElement>) => {
+    const html = e.clipboardData.getData('text/html');
+    e.preventDefault();
+    if (html) {
+      document.execCommand('insertHTML', false, sanitizeHtml(html));
+    } else {
+      document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
+    }
+    handleInput();
   };
 
   const openLinkModal = () => {
@@ -146,12 +140,20 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
       setLinkText('');
     }
     setLinkUrl('');
+    setLinkError(null);
     setIsLinkModalOpen(true);
   };
 
   const handleInsertLink = () => {
+    const url = linkUrl.trim();
+    if (!url) return;
+    // Same rule the backend sanitizer applies: anything else would be stripped on save.
+    if (!isSafeHref(url)) {
+      setLinkError(t('common:editor.linkUrlInvalid'));
+      return;
+    }
+    setLinkError(null);
     setIsLinkModalOpen(false);
-    if (!linkUrl) return;
 
     // Focus and Restore Range
     editorRef.current?.focus();
@@ -161,13 +163,11 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
       selection.addRange(savedRange);
     }
 
-    // Insert Link using HTML template or createLink command
-    if (linkText) {
-      const linkHtml = `<a href="${linkUrl}" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline font-semibold">${linkText}</a>`;
-      document.execCommand('insertHTML', false, linkHtml);
-    } else {
-      document.execCommand('createLink', false, linkUrl);
-    }
+    // The anchor is built with DOM APIs, so the URL and text can never inject markup.
+    const anchor = document.createElement('a');
+    anchor.setAttribute('href', url);
+    anchor.textContent = linkText || url;
+    document.execCommand('insertHTML', false, sanitizeHtml(anchor.outerHTML));
 
     // Trigger input sync
     handleInput();
@@ -179,9 +179,6 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
       handleInsertLink();
     }
   };
-
-  // Preset Colors for Palette
-  const colors = EDITOR_TEXT_COLORS;
 
   return (
     <div className={`flex flex-col gap-1.5 w-full ${className}`}>
@@ -229,14 +226,12 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
             onChange={(e) => executeCommand('formatBlock', e.target.value)}
             disabled={isHtmlMode}
             className="h-8 px-2 text-xs font-bold rounded-lg border border-outline-variant/20 bg-surface text-on-surface-variant outline-none focus:border-primary disabled:opacity-40 cursor-pointer"
-            defaultValue="<div>"
+            defaultValue="<p>"
             title={labels.formatting}
           >
             <option value="<p>">{t('common:editor.paragraph')}</option>
-            <option value="<h1>">{t('common:editor.heading1')}</option>
             <option value="<h2>">{t('common:editor.heading2')}</option>
             <option value="<h3>">{t('common:editor.heading3')}</option>
-            <option value="<pre>">{t('common:editor.codeBlock')}</option>
           </select>
 
           <div className="w-[1px] h-5 bg-outline-variant/30 mx-1"></div>
@@ -281,125 +276,6 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           >
             <span className="material-symbols-outlined text-icon-md">format_underlined</span>
           </button>
-          <button
-            type="button"
-            onClick={() => executeCommand('strikeThrough')}
-            disabled={isHtmlMode}
-            className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
-              activeStyles.strikeThrough 
-                ? 'bg-primary/10 text-primary' 
-                : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
-            } disabled:opacity-40`}
-            title={labels.strikeThrough}
-          >
-            <span className="material-symbols-outlined text-icon-md">strikethrough_s</span>
-          </button>
-
-          <div className="w-[1px] h-5 bg-outline-variant/30 mx-1"></div>
-
-          {/* Alignments */}
-          <button
-            type="button"
-            onClick={() => executeCommand('justifyLeft')}
-            disabled={isHtmlMode}
-            className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
-              activeStyles.justifyLeft 
-                ? 'bg-primary/10 text-primary' 
-                : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
-            } disabled:opacity-40`}
-            title={labels.justifyLeft}
-          >
-            <span className="material-symbols-outlined text-icon-md">format_align_left</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => executeCommand('justifyCenter')}
-            disabled={isHtmlMode}
-            className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
-              activeStyles.justifyCenter 
-                ? 'bg-primary/10 text-primary' 
-                : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
-            } disabled:opacity-40`}
-            title={labels.justifyCenter}
-          >
-            <span className="material-symbols-outlined text-icon-md">format_align_center</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => executeCommand('justifyRight')}
-            disabled={isHtmlMode}
-            className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
-              activeStyles.justifyRight 
-                ? 'bg-primary/10 text-primary' 
-                : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
-            } disabled:opacity-40`}
-            title={labels.justifyRight}
-          >
-            <span className="material-symbols-outlined text-icon-md">format_align_right</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => executeCommand('justifyFull')}
-            disabled={isHtmlMode}
-            className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
-              activeStyles.justifyFull 
-                ? 'bg-primary/10 text-primary' 
-                : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
-            } disabled:opacity-40`}
-            title={labels.justifyFull}
-          >
-            <span className="material-symbols-outlined text-icon-md">format_align_justify</span>
-          </button>
-
-          <div className="w-[1px] h-5 bg-outline-variant/30 mx-1"></div>
-
-          {/* Color pickers */}
-          <div className="relative group/color flex items-center">
-            <button
-              type="button"
-              disabled={isHtmlMode}
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface disabled:opacity-40 transition-all cursor-pointer"
-              title={labels.foreColor}
-            >
-              <span className="material-symbols-outlined text-icon-md">format_color_text</span>
-            </button>
-            {/* physical on purpose: same side in ar/en: palette anchored to the left edge of its button */}
-            <div className="hidden group-focus-within/color:flex group-hover/color:flex absolute top-full left-0 z-35 bg-surface border border-outline-variant/20 p-2 rounded-xl shadow-lg grid grid-cols-4 gap-1 mt-1 transition-all">
-              {colors.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => executeCommand('foreColor', c)}
-                  className="w-5 h-5 rounded-full border border-outline-variant/10 cursor-pointer hover:scale-110 active:scale-95 transition-all"
-                  style={{ backgroundColor: c }}
-                />
-              ))}
-            </div>
-          </div>
-
-          <div className="relative group/bg flex items-center">
-            <button
-              type="button"
-              disabled={isHtmlMode}
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface disabled:opacity-40 transition-all cursor-pointer"
-              title={labels.bgColor}
-            >
-              <span className="material-symbols-outlined text-icon-md">format_color_fill</span>
-            </button>
-            {/* physical on purpose: same side in ar/en: palette anchored to the left edge of its button */}
-            <div className="hidden group-focus-within/bg:flex group-hover/bg:flex absolute top-full left-0 z-35 bg-surface border border-outline-variant/20 p-2 rounded-xl shadow-lg grid grid-cols-4 gap-1 mt-1 transition-all">
-              {colors.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => executeCommand('hiliteColor', c)}
-                  className="w-5 h-5 rounded-full border border-outline-variant/10 cursor-pointer hover:scale-110 active:scale-95 transition-all"
-                  style={{ backgroundColor: c }}
-                />
-              ))}
-            </div>
-          </div>
-
           <div className="w-[1px] h-5 bg-outline-variant/30 mx-1"></div>
 
           {/* List items */}
@@ -496,6 +372,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
               ref={editorRef}
               contentEditable={!disabled}
               onInput={handleInput}
+              onPaste={handlePaste}
               onKeyUp={updateToolbarStates}
               onMouseUp={updateToolbarStates}
               dir={dir}
@@ -537,9 +414,13 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         <div onKeyDown={handleKeyDown} className="flex flex-col gap-5 text-start">
           <Input
             label={t('common:editor.linkUrl')}
-            type="url"
+            type="text"
             value={linkUrl}
-            onChange={(e) => setLinkUrl(e.target.value)}
+            onChange={(e) => {
+              setLinkUrl(e.target.value);
+              setLinkError(null);
+            }}
+            error={linkError ?? undefined}
             placeholder="https://example.com"
             required
             className="py-2.5 text-sm"

@@ -9,6 +9,7 @@ import { useTheme } from '../../hooks/useTheme';
 import { mapStorefrontSettings } from '../../features/website/settings/storefrontSettings.mapper';
 import type { StorefrontSettingsResponse } from '../../features/website/settings/storefrontSettings.types';
 import { BrandingContext, type StorefrontSettings } from '../context';
+import { loadAnalytics } from '../../lib/analytics';
 import { applyDocumentBranding } from './applyBranding';
 import { clearCachedSettings, isCacheFresh, readCachedSettings, writeCachedSettings } from './settingsCache';
 
@@ -23,7 +24,7 @@ interface BrandingProviderProps {
 
 /** Owns storefront settings: fetch, 24h cache, brand name and document branding. */
 export const BrandingProvider: React.FC<BrandingProviderProps> = ({ children, onPendingChange }) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { theme } = useTheme();
   const { language } = useLanguage();
 
@@ -102,23 +103,19 @@ export const BrandingProvider: React.FC<BrandingProviderProps> = ({ children, on
     if (settings) applyDocumentBranding(settings, theme);
   }, [settings, theme]);
 
+  const googleAnalyticsId = settings?.seo?.googleAnalyticsId;
+  // Visitors are measured; a session that starts in the admin area never loads analytics.
+  useEffect(() => {
+    const inAdminArea = /^\/admin(\/|$)/.test(window.location.pathname);
+    if (googleAnalyticsId && !inAdminArea) loadAnalytics(googleAnalyticsId);
+  }, [googleAnalyticsId]);
+
   // Without a backend brand name, the localized default follows the language.
   const apiBrandName = settings?.brandName;
   const brandName = useMemo(
     () => apiBrandName || t('common:brand.name', { lng: language }),
     [apiBrandName, t, language],
   );
-  const lastLanguage = useRef(language);
-  useEffect(() => {
-    if (lastLanguage.current === language) return;
-    lastLanguage.current = language;
-    if (apiBrandName) return;
-    document.title = i18n.t('common:brand.documentTitle', {
-      lng: language,
-      name: i18n.t('common:brand.name', { lng: language }),
-      tagline: i18n.t('common:brand.tagline', { lng: language }),
-    });
-  }, [language, apiBrandName, i18n]);
 
   const value = useMemo(() => ({ brandName, settings, refreshSettings }), [brandName, settings, refreshSettings]);
   return <BrandingContext.Provider value={value}>{children}</BrandingContext.Provider>;

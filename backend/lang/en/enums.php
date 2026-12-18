@@ -15,6 +15,7 @@ return [
         'seo' => 'SEO',
         'platform' => 'Platform',
         'announcement' => 'Announcement bar',
+        'home' => 'Home page',
     ],
     'staff_status' => [
         'active' => 'Active',

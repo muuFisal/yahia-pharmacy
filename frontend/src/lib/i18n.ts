@@ -10,6 +10,8 @@ import productsAr from '../locales/ar/products.json';
 import productsEn from '../locales/en/products.json';
 import staticAr from '../locales/ar/static.json';
 import staticEn from '../locales/en/static.json';
+import contentAr from '../locales/ar/content.json';
+import contentEn from '../locales/en/content.json';
 import authAr from '../locales/ar/auth.json';
 import authEn from '../locales/en/auth.json';
 import dashboardAr from '../locales/ar/dashboard.json';
@@ -21,6 +23,7 @@ const resources = {
     home: homeAr,
     products: productsAr,
     static: staticAr,
+    content: contentAr,
     auth: authAr,
     dashboard: dashboardAr,
   },
@@ -29,6 +32,7 @@ const resources = {
     home: homeEn,
     products: productsEn,
     static: staticEn,
+    content: contentEn,
     auth: authEn,
     dashboard: dashboardEn,
   },
@@ -71,7 +75,7 @@ i18n
     lng: savedLang,
     fallbackLng: 'ar',
     defaultNS: 'common',
-    ns: ['common', 'home', 'products', 'auth', 'static', 'dashboard'],
+    ns: ['common', 'home', 'products', 'auth', 'static', 'content', 'dashboard'],
     interpolation: {
       escapeValue: false,
     },
@@ -135,10 +139,12 @@ export function getRouteNamespaces(pathname: string, basename = ''): string[] {
     p.startsWith('/faq') ||
     p.startsWith('/terms') ||
     p.startsWith('/privacy') ||
+    p.startsWith('/returns') ||
+    p.startsWith('/pages') ||
     p.startsWith('/about') ||
     p.startsWith('/contact')
   ) {
-    return ['common', 'static'];
+    return ['common', 'static', 'content'];
   }
   if (p === '/') {
     return ['common', 'home'];

@@ -72,8 +72,9 @@ export const LoadingScreen: React.FC = () => {
         <h2 className="text-headline-md font-display font-bold text-on-surface tracking-wide font-primary">
           {brandName}
         </h2>
+        {settings?.tagline && <p className="text-xs font-medium text-on-surface-variant">{settings.tagline}</p>}
         <p className="text-sm font-medium text-primary dark:text-primary-container animate-pulse-text">
-          {t('common:loadingScreen.subtitle')}
+          {t('common:loadingScreen.subtitle', { brand: brandName })}
         </p>
       </div>
 

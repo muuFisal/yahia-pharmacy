@@ -12,6 +12,8 @@ export const importHomePage = () => import('../features/website/home/pages/HomeP
 export const importProductsPage = () => import('../features/website/products/pages/ProductsPage');
 export const importAboutPage = () => import('../features/website/static/pages/AboutPage');
 export const importContactPage = () => import('../features/website/static/pages/ContactPage');
+export const importContentPage = () => import('../features/website/content/pages/ContentPage');
+export const importFaqPage = () => import('../features/website/content/pages/FaqPage');
 export const importNotFoundPage = () => import('../pages/errors/NotFoundPage');
 
 // ── Dashboard Pages ────────────────────────────────────────────
@@ -27,3 +29,9 @@ export const importStaffFormPage = () => import('../features/dashboard/staff/pag
 export const importRolesPage = () => import('../features/dashboard/roles/pages/RolesPage');
 export const importRoleFormPage = () => import('../features/dashboard/roles/pages/RoleFormPage');
 export const importSettingsPage = () => import('../features/dashboard/settings/pages/SettingsPage');
+export const importContentPagesListPage = () => import('../features/dashboard/content/pages/pages/PagesListPage');
+export const importContentPageFormPage = () => import('../features/dashboard/content/pages/pages/PageFormPage');
+export const importFaqsPage = () => import('../features/dashboard/content/faqs/pages/FaqsPage');
+export const importFaqFormPage = () => import('../features/dashboard/content/faqs/pages/FaqFormPage');
+export const importFaqCategoriesPage = () => import('../features/dashboard/content/faqs/pages/FaqCategoriesPage');
+export const importFaqCategoryFormPage = () => import('../features/dashboard/content/faqs/pages/FaqCategoryFormPage');

@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'page_created' => 'Page created.',
+    'page_updated' => 'Page updated.',
+    'page_deleted' => 'Page moved to the trash.',
+    'page_restored' => 'Page restored.',
+    'page_force_deleted' => 'Page deleted permanently.',
+    'page_not_trashed' => 'Only a trashed page can be deleted permanently.',
+    'system_page_locked' => 'This is a system page and cannot be deleted.',
+    'system_page_slug_locked' => 'The slug of a system page cannot be changed.',
+    'content_required_for_published' => 'A published page needs content in the default language.',
+
+    'faq_category_created' => 'FAQ category created.',
+    'faq_category_updated' => 'FAQ category updated.',
+    'faq_category_deleted' => 'FAQ category moved to the trash.',
+    'faq_category_restored' => 'FAQ category restored.',
+    'faq_category_force_deleted' => 'FAQ category deleted permanently.',
+    'faq_category_not_trashed' => 'Only a trashed category can be deleted permanently.',
+    'faq_category_has_faqs' => 'This category still has questions. Move or delete them first.',
+    'faq_created' => 'Question created.',
+    'faq_updated' => 'Question updated.',
+    'faq_deleted' => 'Question moved to the trash.',
+    'faq_restored' => 'Question restored.',
+    'faq_force_deleted' => 'Question deleted permanently.',
+    'faq_not_trashed' => 'Only a trashed question can be deleted permanently.',
+    'reordered' => 'Order saved.',
+    'reorder_ids_invalid' => 'Some of the items do not exist or are in the trash.',
+    'reorder_incomplete' => 'The order must include every item of the group.',
+    'faq_reorder_mixed_categories' => 'Questions can only be reordered within one category.',
+];

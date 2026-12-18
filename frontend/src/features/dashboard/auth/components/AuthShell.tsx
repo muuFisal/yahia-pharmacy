@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useAdminHead } from '@/lib/seo/useAdminHead';
 import { Card } from '@/components/ui/Card/Card';
 import { useBranding } from '@/hooks/useBranding';
 import ThemeSwitcher from '@/components/layout/Navbar/ThemeSwitcher';
@@ -16,6 +17,7 @@ interface AuthShellProps {
 export const AuthShell: React.FC<AuthShellProps> = ({ title, subtitle, children }) => {
   const { t } = useTranslation('dashboard');
   const { brandName, settings } = useBranding();
+  useAdminHead();
 
   return (
     <div className="min-h-screen relative flex items-center justify-center bg-canvas dark:bg-canvas p-4 transition-colors duration-300 overflow-hidden">
@@ -50,6 +52,7 @@ export const AuthShell: React.FC<AuthShellProps> = ({ title, subtitle, children 
               }}
             />
           </div>
+          {settings?.tagline && <p className="text-3xs font-medium text-on-surface-variant mb-1">{settings.tagline}</p>}
           <h1 className="text-2xl font-bold font-primary text-on-surface mb-2">{title}</h1>
           <p className="text-xs text-on-surface-variant">{subtitle}</p>
         </div>

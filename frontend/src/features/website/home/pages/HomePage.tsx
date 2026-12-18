@@ -1,4 +1,5 @@
 import React from 'react';
+import { useSeo } from '@/lib/seo/useSeo';
 import {
   HeroSection,
   CategoriesSection,
@@ -10,6 +11,7 @@ import {
 } from '../../components';
 
 export const HomePage: React.FC = () => {
+  useSeo({ path: '/' });
   return (
     <div className="flex flex-col min-h-screen">
       {/* 1. Hero Welcome Section */}

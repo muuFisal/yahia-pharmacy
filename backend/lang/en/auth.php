@@ -34,7 +34,10 @@ return [
     'otp_staff_invitation_subject' => 'You are invited to :brand',
     'otp_password_reset_intro' => 'Use this code to reset your password:',
     'otp_staff_invitation_intro' => 'You have been invited to join the team. Use this code to activate your account:',
-    'otp_expires' => 'This code expires in :minutes minutes.',
-    'otp_ignore' => 'If you did not request this, you can safely ignore this e-mail.',
+    'otp_expires' => 'This code expires in :duration.',
+    'otp_password_reset_ignore' => 'If you did not request a password reset, you can safely ignore this e-mail.',
+    'otp_staff_invitation_ignore' => "If you weren't expecting this invitation, you can ignore this e-mail.",
+    'otp_staff_invitation_cta' => 'Accept invitation',
+    'otp_staff_invitation_link_hint' => 'Or open this link, then enter the code:',
 
 ];
