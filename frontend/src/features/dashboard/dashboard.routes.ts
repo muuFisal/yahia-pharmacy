@@ -53,6 +53,20 @@ export const DASHBOARD_NAV_ITEMS: DashboardRouteConfig[] = [
     groupKey: 'dashboard:nav.groups.content',
   },
   {
+    path: '/admin/dashboard/catalog/categories',
+    labelKey: 'dashboard:nav.categories',
+    icon: 'category',
+    permission: PERMISSIONS.CATALOG.CATEGORIES_LIST,
+    groupKey: 'dashboard:nav.groups.catalog',
+  },
+  {
+    path: '/admin/dashboard/catalog/products',
+    labelKey: 'dashboard:nav.products',
+    icon: 'medication',
+    permission: PERMISSIONS.CATALOG.PRODUCTS_LIST,
+    groupKey: 'dashboard:nav.groups.catalog',
+  },
+  {
     path: '/admin/dashboard/settings',
     labelKey: 'dashboard:nav.settings',
     icon: 'settings',

@@ -4,6 +4,7 @@ return [
     'groups' => [
         'dashboard' => ['overview' => 'لوحة التحكم'],
         'staff' => ['staff' => 'الموظفون', 'roles' => 'الأدوار'],
+        'catalog' => ['categories' => 'التصنيفات', 'products' => 'المنتجات'],
         'content' => ['pages' => 'الصفحات', 'faq_categories' => 'تصنيفات الأسئلة الشائعة', 'faqs' => 'الأسئلة الشائعة'],
         'settings' => [
             'identity' => 'هوية المتجر',
@@ -23,6 +24,7 @@ return [
         'delete' => 'حذف',
         'restore' => 'استعادة',
         'force_delete' => 'حذف نهائي',
+        'view_stats' => 'عرض الإحصائيات',
     ],
     'roles' => [
         'super-admin' => [

@@ -1,36 +1,46 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
-import { Container } from '@/components/ui/Container/Container';
-import { SectionHeader } from '@/components/ui/SectionHeader/SectionHeader';
-import { Button } from '@/components/ui/Button/Button';
-import { HorizontalScrollContainer } from '../common/HorizontalScrollContainer';
-import { ProductCard } from '../cards/ProductCard';
-import { PHARMACY_REGULAR_PRODUCTS, type PharmacyProduct } from '../../data/pharmacyData';
+import React, { useCallback } from 'react'
+import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { useBranding } from '@/hooks/useBranding'
+import { Container } from '@/components/ui/Container/Container'
+import { SectionHeader } from '@/components/ui/SectionHeader/SectionHeader'
+import { Button } from '@/components/ui/Button/Button'
+import type { HomeCatalogSectionContent } from '@/app/context'
+import { HorizontalScrollContainer } from '../common/HorizontalScrollContainer'
+import { catalogApi } from '../../catalog/api/catalog.api'
+import type { ProductListQuery } from '../../catalog/api/catalog.types'
+import { ProductCard } from '../../catalog/components/ProductCard'
+import { CatalogSectionSkeleton } from '../../catalog/components/CatalogSectionSkeleton'
+import { useContentResource } from '../../content/hooks/useContentResource'
 
-interface ProductsSectionProps {
-  products?: PharmacyProduct[];
-  onOrder?: (product: PharmacyProduct) => void;
-  className?: string;
-  limit?: number;
+const BEST_SELLERS_QUERY: ProductListQuery = {
+  dosageForms: [],
+  targetGroups: [],
+  offers: false,
+  sort: 'best_sellers',
+  page: 1,
+  perPage: 8,
 }
 
-export const ProductsSection: React.FC<ProductsSectionProps> = ({
-  products = PHARMACY_REGULAR_PRODUCTS,
-  onOrder,
-  className,
-  limit = 10
-}) => {
-  const { t } = useTranslation('home');
-  const displayedProducts = products.slice(0, limit);
+const ProductsContent: React.FC<{ section: HomeCatalogSectionContent }> = ({ section }) => {
+  const { t, i18n } = useTranslation('home')
+  const language = i18n.language
+  const load = useCallback(
+    async (signal: AbortSignal) => (await catalogApi.listProducts(BEST_SELLERS_QUERY, signal, language)).items,
+    [language],
+  )
+  const resource = useContentResource(load)
+
+  if (resource.status === 'loading') return <CatalogSectionSkeleton />
+  if (resource.status === 'error' || resource.data.length === 0) return null
 
   return (
-    <section className={`py-12 md:py-18 ${className || ''}`}>
+    <section className="py-12 md:py-18">
       <Container>
-        {/* Section Header with direct link to the full Products page */}
         <SectionHeader
-          title={t('products.title')}
-          subtitle={t('products.subtitle')}
+          eyebrow={section.pill}
+          title={section.title ?? t('fallback.products.title')}
+          subtitle={section.subtitle}
           action={
             <Link to="/products">
               <Button
@@ -38,29 +48,27 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
                 size="sm"
                 className="gap-2 font-bold text-xs sm:text-sm hover:border-primary hover:text-primary dark:hover:border-primary"
               >
-                <span>{t('products.viewAll')}</span>
-                <span className="material-symbols-outlined text-icon-md rtl:rotate-180">
-                  arrow_forward
-                </span>
+                <span>{section.ctaLabel ?? t('fallback.products.cta')}</span>
+                <span className="material-symbols-outlined text-icon-md rtl:rotate-180">arrow_forward</span>
               </Button>
             </Link>
           }
         />
-
-        {/* Horizontal Scrollable Products Container */}
         <HorizontalScrollContainer itemGap="md" scrollAmount={320}>
-          {displayedProducts.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              className="shrink-0 w-[265px] sm:w-[285px] md:w-[305px]"
-              onOrder={onOrder}
-            />
+          {resource.data.map((product) => (
+            <ProductCard key={product.id} product={product} className="shrink-0 w-[265px] sm:w-[285px] md:w-[305px]" />
           ))}
         </HorizontalScrollContainer>
       </Container>
     </section>
-  );
-};
+  )
+}
 
-export default ProductsSection;
+export const ProductsSection: React.FC = () => {
+  const { settings } = useBranding()
+  const section = settings?.home?.productsSection ?? { visible: true }
+  if (!section.visible) return null
+  return <ProductsContent section={section} />
+}
+
+export default ProductsSection

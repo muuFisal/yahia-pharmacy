@@ -19,6 +19,8 @@ export const API_ENDPOINTS = {
   SYSTEM: {
     /** GET — Active languages (code, native_name, direction, is_default) */
     LANGUAGES: '/v1/system/languages',
+    /** GET — Options `{ value, label }` of one backend enum (e.g. `dosage_forms`) */
+    ENUM: (name: string) => `/v1/system/enums/${encodeURIComponent(name)}`,
   },
 
   // ── Storefront Settings ──────────────────────────────────────
@@ -31,6 +33,16 @@ export const API_ENDPOINTS = {
     PAGE: (slug: string) => `/v1/storefront/pages/${encodeURIComponent(slug)}`,
     /** GET — Active FAQ groups with their questions */
     FAQS: '/v1/storefront/faqs',
+    /** GET — Storefront-visible products (filters, sort, pagination via query) */
+    PRODUCTS: '/v1/storefront/products',
+    /** GET — One visible product with gallery and related (404 when hidden or unknown) */
+    PRODUCT: (slug: string) => `/v1/storefront/products/${encodeURIComponent(slug)}`,
+    /** GET — Active categories with their visible-product counts */
+    CATEGORIES: '/v1/storefront/categories',
+    /** GET — One active category by slug */
+    CATEGORY: (slug: string) => `/v1/storefront/categories/${encodeURIComponent(slug)}`,
+    /** GET — Catalog facets (price range) */
+    CATALOG_FACETS: '/v1/storefront/catalog/facets',
   },
 
 } as const;

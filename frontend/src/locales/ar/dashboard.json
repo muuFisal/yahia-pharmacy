@@ -10,10 +10,13 @@
     "settings": "الإعدادات",
     "pages": "الصفحات",
     "groups": {
-      "content": "المحتوى"
+      "content": "المحتوى",
+      "catalog": "الكتالوج"
     },
     "faqs": "الأسئلة الشائعة",
-    "faqCategories": "تصنيفات الأسئلة"
+    "faqCategories": "تصنيفات الأسئلة",
+    "categories": "الأقسام",
+    "products": "المنتجات"
   },
   "login": {
     "title": "تسجيل دخول الإدارة",
@@ -398,6 +401,18 @@
         "about": {
           "title": "قسم من نحن",
           "description": "القصة والأرقام والمميزات"
+        },
+        "categories_section": {
+          "title": "قسم التصنيفات",
+          "description": "العنوان أعلى بطاقات التصنيفات"
+        },
+        "offers_section": {
+          "title": "قسم العروض",
+          "description": "العنوان أعلى المنتجات المخفّضة"
+        },
+        "products_section": {
+          "title": "قسم المنتجات",
+          "description": "العنوان أعلى المنتجات المميزة"
         }
       },
       "fields": {
@@ -438,6 +453,23 @@
           "cta_label": "نص الزر",
           "stats": "الإحصائيات",
           "features": "المميزات"
+        },
+        "categories_section": {
+          "pill": "نص الشارة",
+          "title": "العنوان",
+          "subtitle": "العنوان الفرعي"
+        },
+        "offers_section": {
+          "pill": "نص الشارة",
+          "title": "العنوان",
+          "subtitle": "العنوان الفرعي",
+          "badge": "شارة الخصم"
+        },
+        "products_section": {
+          "pill": "نص الشارة",
+          "title": "العنوان",
+          "subtitle": "العنوان الفرعي",
+          "cta_label": "نص الزر"
         }
       },
       "item": {
@@ -617,6 +649,184 @@
         "name": "الاسم",
         "active": "نشط",
         "activeDescription": "التصنيفات غير النشطة وأسئلتها لا تظهر في المتجر"
+      }
+    }
+  },
+  "catalog": {
+    "categories": {
+      "title": "الأقسام",
+      "subtitle": "نظّم منتجات المتجر داخل أقسام",
+      "new": "قسم جديد",
+      "search": "ابحث بالاسم أو الرابط",
+      "searchLabel": "بحث في الأقسام",
+      "empty": "لا توجد أقسام بعد",
+      "emptyTrash": "سلة المحذوفات فارغة",
+      "emptyFiltered": "لا توجد أقسام مطابقة لبحثك",
+      "forbidden": "ليس لديك صلاحية عرض الأقسام",
+      "loadFailed": "تعذّر تحميل الأقسام",
+      "reorderHint": "استخدم الأسهم لتغيير ترتيب الأقسام. يُحفظ الترتيب فورًا.",
+      "reorderTruncated": "عدد الأقسام كبير لتحميله دفعة واحدة، لذلك أُوقف إعادة الترتيب هنا. قلّل القائمة لإعادة الترتيب.",
+      "localeTabs": "اللغة",
+      "active": "نشط",
+      "inactive": "غير نشط",
+      "columns": {
+        "order": "الترتيب",
+        "image": "الصورة",
+        "name": "الاسم",
+        "slug": "الرابط",
+        "products": "المنتجات",
+        "active": "الحالة",
+        "actions": "الإجراءات"
+      },
+      "confirm": {
+        "deleteTitle": "حذف القسم",
+        "deleteMessage": "سيتم نقل \"{{name}}\" إلى سلة المحذوفات. لا يمكن حذف قسم ما زال يحتوي على منتجات.",
+        "forceTitle": "حذف نهائي",
+        "forceMessage": "سيتم حذف \"{{name}}\" نهائيًا. لا يمكن التراجع عن ذلك."
+      },
+      "toast": {
+        "deleted": "تم نقل القسم إلى سلة المحذوفات",
+        "restored": "تمت استعادة القسم",
+        "forceDeleted": "تم حذف القسم نهائيًا",
+        "created": "تم إنشاء القسم",
+        "updated": "تم تحديث القسم"
+      },
+      "form": {
+        "createTitle": "قسم جديد",
+        "editTitle": "تعديل القسم",
+        "section": "القسم",
+        "description": "الاسم والوصف بكل لغة",
+        "name": "الاسم",
+        "descriptionField": "الوصف",
+        "settingsSection": "الإعدادات",
+        "settingsDescription": "الرابط والصورة والظهور",
+        "slug": "الرابط (Slug)",
+        "slugHint": "أحرف إنجليزية صغيرة وأرقام وشرطات. يُقترح من الاسم الإنجليزي.",
+        "image": "الصورة",
+        "sortOrder": "ترتيب العرض",
+        "active": "نشط",
+        "activeDescription": "الأقسام غير النشطة ومنتجاتها مخفية عن المتجر"
+      }
+    },
+    "products": {
+      "title": "المنتجات",
+      "subtitle": "إدارة منتجات متجر الصيدلية وأسعارها ومخزونها",
+      "new": "منتج جديد",
+      "search": "ابحث بالاسم أو الكود أو الرابط",
+      "searchLabel": "بحث في المنتجات",
+      "empty": "لا توجد منتجات بعد",
+      "emptyTrash": "سلة المحذوفات فارغة",
+      "emptyFiltered": "لا توجد منتجات مطابقة للفلاتر",
+      "forbidden": "ليس لديك صلاحية عرض المنتجات",
+      "loadFailed": "تعذّر تحميل المنتجات",
+      "localeTabs": "اللغة",
+      "active": "نشط",
+      "inactive": "غير نشط",
+      "inStock": "متوفر",
+      "outOfStock": "غير متوفر",
+      "columns": {
+        "image": "الصورة",
+        "name": "الاسم",
+        "sku": "الكود (SKU)",
+        "category": "القسم",
+        "price": "السعر",
+        "stock": "المخزون",
+        "active": "الحالة",
+        "actions": "الإجراءات"
+      },
+      "filters": {
+        "any": "الكل",
+        "category": "القسم",
+        "allCategories": "كل الأقسام",
+        "active": "الحالة",
+        "activeShort": "الحالة",
+        "stock": "المخزون",
+        "stockShort": "المخزون",
+        "offers": "العروض",
+        "offersShort": "العروض",
+        "categoriesError": "تعذّر تحميل الأقسام. تحقق من صلاحياتك ثم أعد المحاولة.",
+        "categoriesTruncated": "تُعرض أول 500 قسم فقط. استخدم البحث لتضييق نتائج المنتجات.",
+        "onlyOffers": "العروض فقط"
+      },
+      "metrics": {
+        "title": "إحصائيات المنتجات",
+        "failed": "تعذّر تحميل الإحصائيات",
+        "total": "كل المنتجات",
+        "active": "نشطة",
+        "out_of_stock": "غير متوفرة",
+        "on_offer": "عليها عرض",
+        "requires_prescription": "تتطلب روشتة"
+      },
+      "confirm": {
+        "deleteTitle": "حذف المنتج",
+        "deleteMessage": "سيتم نقل \"{{name}}\" إلى سلة المحذوفات وإخفاؤه من المتجر.",
+        "forceTitle": "حذف نهائي",
+        "forceMessage": "سيتم حذف \"{{name}}\" وصوره نهائيًا. لا يمكن التراجع عن ذلك."
+      },
+      "toast": {
+        "deleted": "تم نقل المنتج إلى سلة المحذوفات",
+        "restored": "تمت استعادة المنتج",
+        "forceDeleted": "تم حذف المنتج نهائيًا",
+        "created": "تم إنشاء المنتج. يمكنك الآن إضافة صور المعرض.",
+        "updated": "تم تحديث المنتج"
+      },
+      "form": {
+        "createTitle": "منتج جديد",
+        "editTitle": "تعديل المنتج",
+        "basicSection": "البيانات الأساسية",
+        "basicDescription": "الاسم والوصف والمادة الفعالة والماركة بكل لغة، مع رابط صفحة المنتج",
+        "name": "الاسم",
+        "descriptionField": "الوصف",
+        "activeIngredient": "المادة الفعالة",
+        "brand": "الماركة",
+        "slug": "الرابط (Slug)",
+        "slugHint": "أحرف إنجليزية صغيرة وأرقام وشرطات. يُقترح من الاسم الإنجليزي.",
+        "sku": "الكود (SKU)",
+        "pricingSection": "التسعير",
+        "pricingDescription": "تظهر الأسعار للعملاء كما تُدخل هنا تمامًا",
+        "price": "السعر",
+        "compareAt": "السعر الأصلي (قبل الخصم)",
+        "compareAtHint": "اختياري. املأه ليظهر المنتج كعرض.",
+        "compareAtError": "يجب أن يكون السعر الأصلي أعلى من السعر الحالي",
+        "discount": "الخصم: {{percent}}%",
+        "classificationSection": "التصنيف",
+        "classificationDescription": "القسم والشكل الدوائي والفئة المستهدفة",
+        "category": "القسم",
+        "dosageForm": "الشكل الدوائي",
+        "targetGroup": "الفئة المستهدفة",
+        "categoryUnavailable": "القسم المحفوظ لم يعد متاحًا. اختر قسمًا نشطًا قبل الحفظ.",
+        "choose": "اختر...",
+        "flagsSection": "الظهور والعلامات",
+        "flagsDescription": "ما يراه العملاء وكيف يُوسم المنتج",
+        "imageSection": "الصورة الرئيسية",
+        "imageDescription": "تظهر في كروت المنتجات وعند مشاركة المنتج",
+        "image": "الصورة الرئيسية"
+      },
+      "flags": {
+        "is_active": "نشط",
+        "is_activeDescription": "المنتجات غير النشطة مخفية عن المتجر",
+        "in_stock": "متوفر",
+        "in_stockDescription": "أوقفه عند نفاد المنتج",
+        "requires_prescription": "يتطلب روشتة",
+        "requires_prescriptionDescription": "يظهر كمنتج لا يُصرف إلا بروشتة",
+        "is_best_seller": "الأكثر مبيعًا",
+        "is_best_sellerDescription": "يتصدر عند الترتيب حسب الأكثر مبيعًا",
+        "is_new": "جديد",
+        "is_newDescription": "تظهر علامة جديد عند عدم وجود خصم"
+      },
+      "gallery": {
+        "title": "المعرض",
+        "description": "صور إضافية في صفحة المنتج (حتى 8). تُحفظ التغييرات هنا فورًا.",
+        "add": "إضافة صور",
+        "delete": "حذف الصورة",
+        "deleted": "تم حذف الصورة",
+        "empty": "لا توجد صور في المعرض بعد",
+        "full": "المعرض ممتلئ ({{max}} صور). احذف صورة لإضافة أخرى.",
+        "limit": "يمكن أن يحتوي المنتج على {{max}} صور كحد أقصى في المعرض",
+        "invalidType": "الصور المقبولة PNG أو JPEG أو WebP فقط",
+        "tooLarge": "يجب ألا يزيد حجم الصورة عن 4 ميجابايت",
+        "confirmTitle": "حذف الصورة",
+        "confirmMessage": "ستُحذف هذه الصورة من المعرض نهائيًا."
       }
     }
   }

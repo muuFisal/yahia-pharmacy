@@ -14,6 +14,8 @@ return [
         'dashboard.overview' => ['actions' => ['view']],
         'staff.staff' => ['actions' => $crud],
         'staff.roles' => ['actions' => $crud],
+        'catalog.categories' => ['actions' => $crud],
+        'catalog.products' => ['actions' => [...$crud, 'view_stats']],
         'content.pages' => ['actions' => $crud],
         'content.faq_categories' => ['actions' => $crud],
         'content.faqs' => ['actions' => $crud],

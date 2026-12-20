@@ -12,7 +12,7 @@ export interface UseSeoOptions {
   image?: string | null
   /** Site path of the page (`/faq`); builds the canonical URL and picks the `seo.pages_display` entry. */
   path: string
-  type?: 'website' | 'article'
+  type?: 'website' | 'article' | 'product'
   noindex?: boolean
   /** Unknown content page: bare default title/description, the requested path as canonical, and noindex. */
   notFound?: boolean

@@ -5,6 +5,8 @@ import MainLayout from '../components/layout/MainLayout';
 import {
   importHomePage,
   importProductsPage,
+  importProductDetailsPage,
+  importCategoryPage,
   importAboutPage,
   importContactPage,
   importContentPage,
@@ -28,6 +30,10 @@ import {
   importFaqFormPage,
   importFaqCategoriesPage,
   importFaqCategoryFormPage,
+  importCategoriesPage,
+  importCategoryFormPage,
+  importAdminProductsPage,
+  importAdminProductFormPage,
 } from './routeImporters';
 import type { RouteImporter } from './routeImporters';
 import { RequireGuest } from '../features/dashboard/guards/RequireGuest';
@@ -78,6 +84,12 @@ const dashboardRoutes = (
     {guarded('content/faqs/:id/edit', [PERMISSIONS.CONTENT.FAQS_UPDATE, PERMISSIONS.CONTENT.FAQS_VIEW], importFaqFormPage, true)}
     {guarded('content/faq-categories', PERMISSIONS.CONTENT.FAQ_CATEGORIES_LIST, importFaqCategoriesPage)}
     {guarded('content/faq-categories/new', PERMISSIONS.CONTENT.FAQ_CATEGORIES_CREATE, importFaqCategoryFormPage)}
+    {guarded('catalog/categories', PERMISSIONS.CATALOG.CATEGORIES_LIST, importCategoriesPage)}
+    {guarded('catalog/categories/new', PERMISSIONS.CATALOG.CATEGORIES_CREATE, importCategoryFormPage)}
+    {guarded('catalog/categories/:id/edit', [PERMISSIONS.CATALOG.CATEGORIES_UPDATE, PERMISSIONS.CATALOG.CATEGORIES_VIEW], importCategoryFormPage, true)}
+    {guarded('catalog/products', PERMISSIONS.CATALOG.PRODUCTS_LIST, importAdminProductsPage)}
+    {guarded('catalog/products/new', PERMISSIONS.CATALOG.PRODUCTS_CREATE, importAdminProductFormPage)}
+    {guarded('catalog/products/:id/edit', [PERMISSIONS.CATALOG.PRODUCTS_UPDATE, PERMISSIONS.CATALOG.PRODUCTS_VIEW], importAdminProductFormPage, true)}
     {guarded('content/faq-categories/:id/edit', [PERMISSIONS.CONTENT.FAQ_CATEGORIES_UPDATE, PERMISSIONS.CONTENT.FAQ_CATEGORIES_VIEW], importFaqCategoryFormPage, true)}
     {guarded('settings', SETTINGS_VIEW_PERMISSIONS, importSettingsPage)}
     {guarded('settings/:group', SETTINGS_VIEW_PERMISSIONS, importSettingsPage)}
@@ -95,6 +107,8 @@ export const AppRouter: React.FC = () => {
         <Route element={<MainLayout />}>
           <Route index element={lazyRoute(importHomePage)} />
           <Route path="products" element={lazyRoute(importProductsPage)} />
+          <Route path="products/:slug" element={lazyRoute(importProductDetailsPage)} />
+          <Route path="categories/:slug" element={lazyRoute(importCategoryPage)} />
           <Route path="about" element={lazyRoute(importAboutPage)} />
           <Route path="contact" element={lazyRoute(importContactPage)} />
           <Route path="faq" element={lazyRoute(importFaqPage)} />

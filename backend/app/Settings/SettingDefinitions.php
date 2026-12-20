@@ -82,6 +82,9 @@ final class SettingDefinitions
                 'trust_features' => self::structured(self::trustSchema()),
                 'about' => self::structured(self::aboutSchema()),
                 'about_image' => self::def('image'),
+                'categories_section' => self::structured(self::catalogSectionSchema()),
+                'offers_section' => self::structured(self::catalogSectionSchema(['badge' => ['t', 40]])),
+                'products_section' => self::structured(self::catalogSectionSchema(['cta_label' => ['t', 40]])),
             ],
         ];
     }
@@ -133,6 +136,17 @@ final class SettingDefinitions
             'checks' => ['list', 5, ['text' => ['t', 80]]],
             'cta_label' => ['t', 40],
         ];
+    }
+
+    /**
+     * Copy of one home catalog section (categories / offers / products); `$extra` adds the per-section label.
+     *
+     * @param  array<string, array<int, mixed>>  $extra
+     * @return array<string, array<int, mixed>>
+     */
+    public static function catalogSectionSchema(array $extra = []): array
+    {
+        return ['pill' => ['t', 40], 'title' => ['t', 120], 'subtitle' => ['t', 300]] + $extra;
     }
 
     /** @return array<string, array<int, mixed>> */

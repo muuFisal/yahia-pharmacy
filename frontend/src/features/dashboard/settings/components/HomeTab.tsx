@@ -1,8 +1,10 @@
 import React from 'react';
 import { useActiveLocales } from '@/hooks/useActiveLocales';
+import { CATEGORIES_SECTION_SCHEMA, OFFERS_SECTION_SCHEMA, PRODUCTS_SECTION_SCHEMA } from '../api/home.schema';
 import { HOME_FIELDS, emptyHome, homeFromServer, homePayloads } from '../api/home.payload';
 import type { HomeResponse, HomeValues } from '../api/home.schema';
 import { useSettingsForm } from '../hooks/useSettingsForm';
+import { CatalogSectionCard } from './home/CatalogSectionCard';
 import { AboutSection } from './home/AboutSection';
 import { HeroSection } from './home/HeroSection';
 import { PrescriptionSection } from './home/PrescriptionSection';
@@ -12,7 +14,7 @@ import type { SettingsTabProps } from './settingsTab.types';
 
 const EMPTY = emptyHome();
 
-/** Storefront home page content: hero, prescription banner, trust features and the about block. */
+/** Storefront home page content: hero, prescription banner, trust features, about block and the catalog section copy. */
 export const HomeTab: React.FC<SettingsTabProps> = ({ canUpdate, onSaved, onDirtyChange }) => {
   const { locales } = useActiveLocales();
   const codes = locales.map((locale) => locale.code);
@@ -41,6 +43,12 @@ export const HomeTab: React.FC<SettingsTabProps> = ({ canUpdate, onSaved, onDirt
       <TrustSection {...common('trust_features')} value={values.trust_features} onChange={(v) => setValue('trust_features', v)} />
       <AboutSection {...common('about')} value={values.about} onChange={(v) => setValue('about', v)}
         image={values.about_image} onImageChange={(v) => setValue('about_image', v)} />
+      <CatalogSectionCard {...common('categories_section')} sectionKey="categories_section" schema={CATEGORIES_SECTION_SCHEMA}
+        value={values.categories_section} onChange={(v) => setValue('categories_section', v)} />
+      <CatalogSectionCard {...common('offers_section')} sectionKey="offers_section" schema={OFFERS_SECTION_SCHEMA}
+        value={values.offers_section} onChange={(v) => setValue('offers_section', v)} />
+      <CatalogSectionCard {...common('products_section')} sectionKey="products_section" schema={PRODUCTS_SECTION_SCHEMA}
+        value={values.products_section} onChange={(v) => setValue('products_section', v)} />
     </SettingsFormShell>
   );
 };

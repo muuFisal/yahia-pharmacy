@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { screen } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { screen, waitFor } from '@testing-library/react'
 import { renderWithProviders } from '../../../../test/renderWithProviders'
 import type { StorefrontSettings } from '../../../../app/context'
 import i18n from '../../../../lib/i18n'
@@ -8,6 +8,15 @@ import { HeroSection } from './HeroSection'
 import { PrescriptionBanner } from './PrescriptionBanner'
 import { TrustFeatures } from './TrustFeatures'
 import { AboutUsSection } from './AboutUsSection'
+import { CategoriesSection } from './CategoriesSection'
+import { OffersSection } from './OffersSection'
+import { ProductsSection } from './ProductsSection'
+import { catalogApi } from '../../catalog/api/catalog.api'
+import type { ProductListQuery, StorefrontCategory, StorefrontProductCard } from '../../catalog/api/catalog.types'
+
+vi.mock('../../catalog/api/catalog.api', () => ({
+  catalogApi: { listProducts: vi.fn(), listCategories: vi.fn() },
+}))
 
 const seeded = (over: Record<string, unknown> = {}): StorefrontSettings =>
   mapStorefrontSettings({
@@ -125,6 +134,116 @@ describe('home sections read from settings', () => {
     expect(container.querySelectorAll('section')).toHaveLength(3)
     expect(screen.getByRole('heading', { level: 1 }).textContent).toContain(i18n.t('home:fallback.hero.titleLine1', { lng: 'en' }))
     expect(document.querySelector('img')).toBeNull()
+    expect(container.textContent).not.toMatch(/yahia/i)
+  })
+})
+
+const card = (id: number, name: string, over: Partial<StorefrontProductCard> = {}): StorefrontProductCard => ({
+  id, slug: `p-${id}`, sku: `P-${id}`, name_display: name, brand_display: null, image_url: null,
+  price: '10.00', compare_at_price: null, discount_percent: null, is_offer: false, badge: null,
+  in_stock: true, requires_prescription: false, category: { slug: 'c', name_display: 'Cat' }, path: `/products/p-${id}`,
+  ...over,
+})
+const page = (items: StorefrontProductCard[]) => ({
+  items,
+  pagination: { total: items.length, per_page: 8, current_page: 1, last_page: 1 },
+})
+const category = (id: number, name: string): StorefrontCategory => ({
+  id, slug: `c-${id}`, name_display: name, description_display: null, image_url: null, products_count: 3, path: `/categories/c-${id}`,
+})
+
+const catalogSettings = (over: Record<string, unknown> = {}): StorefrontSettings =>
+  mapStorefrontSettings({
+    home: {
+      categories_section: { visible: true, pill: 'Cat Pill', title: 'Cats From Settings', subtitle: 'Cat Sub' },
+      offers_section: { visible: true, title: 'Offers From Settings', subtitle: 'Off Sub', badge: 'Up to 35%' },
+      products_section: { visible: true, title: 'Products From Settings', subtitle: 'Prod Sub', cta_label: 'See everything' },
+      ...over,
+    },
+  })
+
+describe('catalog home sections', () => {
+  beforeEach(() => {
+    vi.mocked(catalogApi.listProducts).mockReset()
+    vi.mocked(catalogApi.listCategories).mockReset()
+  })
+
+  it('categories: copy comes from settings and the data from the API', async () => {
+    vi.mocked(catalogApi.listCategories).mockResolvedValue([category(1, 'Vitamins')])
+    renderWithProviders(<CategoriesSection />, { settings: catalogSettings(), language: 'en' })
+    expect(screen.getByTestId('catalog-section-skeleton')).toBeInTheDocument()
+    expect(await screen.findByText('Vitamins')).toBeInTheDocument()
+    expect(screen.getByText('Cats From Settings')).toBeInTheDocument()
+    expect(screen.getByText('Cat Sub')).toBeInTheDocument()
+  })
+
+  it('offers: requests offers sorted by discount (8) and uses the settings badge', async () => {
+    vi.mocked(catalogApi.listProducts).mockResolvedValue(page([card(1, 'Deal A', { is_offer: true, compare_at_price: '20.00', discount_percent: 50, badge: 'discount' })]))
+    renderWithProviders(<OffersSection />, { settings: catalogSettings(), language: 'en' })
+    expect(await screen.findByText('Deal A')).toBeInTheDocument()
+    expect(screen.getByText('Offers From Settings')).toBeInTheDocument()
+    expect(screen.getByText(/Up to 35%/)).toBeInTheDocument()
+    const query = vi.mocked(catalogApi.listProducts).mock.calls[0][0] as ProductListQuery
+    expect(query).toMatchObject({ offers: true, sort: 'discount', perPage: 8, page: 1 })
+  })
+
+  it('products: requests best sellers (8) and uses the settings CTA', async () => {
+    vi.mocked(catalogApi.listProducts).mockResolvedValue(page([card(2, 'Item B')]))
+    renderWithProviders(<ProductsSection />, { settings: catalogSettings(), language: 'en' })
+    expect(await screen.findByText('Item B')).toBeInTheDocument()
+    expect(screen.getByText('Products From Settings')).toBeInTheDocument()
+    expect(screen.getByText('See everything')).toBeInTheDocument()
+    const query = vi.mocked(catalogApi.listProducts).mock.calls[0][0] as ProductListQuery
+    expect(query).toMatchObject({ offers: false, sort: 'best_sellers', perPage: 8 })
+  })
+
+  it('a hidden section renders nothing and does not call the API', () => {
+    const hidden = catalogSettings({
+      categories_section: { visible: false, title: 'No' },
+      offers_section: { visible: false, title: 'No' },
+      products_section: { visible: false, title: 'No' },
+    })
+    const { container } = renderWithProviders(
+      <>
+        <CategoriesSection />
+        <OffersSection />
+        <ProductsSection />
+      </>,
+      { settings: hidden },
+    )
+    expect(container.querySelector('section')).toBeNull()
+    expect(catalogApi.listCategories).not.toHaveBeenCalled()
+    expect(catalogApi.listProducts).not.toHaveBeenCalled()
+  })
+
+  it('an empty API result hides the section', async () => {
+    vi.mocked(catalogApi.listCategories).mockResolvedValue([])
+    vi.mocked(catalogApi.listProducts).mockResolvedValue(page([]))
+    const { container } = renderWithProviders(
+      <>
+        <CategoriesSection />
+        <OffersSection />
+        <ProductsSection />
+      </>,
+      { settings: catalogSettings(), language: 'en' },
+    )
+    await waitFor(() => expect(container.querySelector('section')).toBeNull())
+  })
+
+  it('an API error hides the section silently', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    vi.mocked(catalogApi.listProducts).mockRejectedValue(new Error('boom'))
+    const { container } = renderWithProviders(<ProductsSection />, { settings: catalogSettings(), language: 'en' })
+    await waitFor(() => expect(container.querySelector('section')).toBeNull())
+    expect(spy).not.toHaveBeenCalled()
+    spy.mockRestore()
+  })
+
+  it('missing settings fall back to neutral, brand-free copy', async () => {
+    vi.mocked(catalogApi.listProducts).mockResolvedValue(page([card(3, 'Item C')]))
+    const { container } = renderWithProviders(<ProductsSection />, { settings: null, language: 'en' })
+    expect(await screen.findByText('Item C')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(i18n.t('home:fallback.products.title', { lng: 'en' }))
     expect(container.textContent).not.toMatch(/yahia/i)
   })
 })

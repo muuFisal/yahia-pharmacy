@@ -35,6 +35,9 @@ const home = {
     features: [{ icon: 'spa', title: tr('عناية', 'Care'), description: {} }],
   },
   about_image: null, about_image_url: null,
+  categories_section: { visible: true, pill: {}, title: tr('الأقسام', 'Shop by category'), subtitle: {} },
+  offers_section: { visible: true, pill: {}, title: {}, subtitle: {}, badge: tr('خصم', 'Discount') },
+  products_section: { visible: true, pill: {}, title: {}, subtitle: {}, cta_label: tr('الكل', 'View all') },
 };
 const validationError = (errors: Record<string, string[]>) => ({
   isAxiosError: true, message: 'Request failed',
@@ -85,6 +88,29 @@ describe('HomeTab', () => {
     expect(body.hero.visible).toBe(true);
     expect(body.hero.highlights).toEqual([{ icon: 'electric_moped', title: tr('توصيل', 'Delivery'), subtitle: tr('', '') }]);
     expect(body.about.stats).toEqual([{ value: '10', label: tr('عميل', 'Clients') }]);
+  });
+
+  it('sends_the_three_catalog_sections_whole_and_toggles_their_visibility', async () => {
+    open();
+    await screen.findByDisplayValue('+25,000');
+    fireEvent.click(screen.getByRole('switch', { name: 'Show on the storefront: Offers section' }));
+    expand('Categories section');
+    fireEvent.change(within(screen.getByRole('region', { name: 'Categories section' })).getByLabelText('Title (English)'),
+      { target: { value: ' Browse ' } });
+    expand('Products section');
+    expect(within(screen.getByRole('region', { name: 'Products section' })).getByLabelText('Button label (English)')).toHaveValue('View all');
+    save();
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+    const body = post.mock.calls[0][1] as Record<string, Record<string, unknown>>;
+    expect(body.categories_section).toEqual({
+      visible: true, pill: tr('', ''), title: tr('الأقسام', 'Browse'), subtitle: tr('', ''),
+    });
+    expect(body.offers_section).toEqual({
+      visible: false, pill: tr('', ''), title: tr('', ''), subtitle: tr('', ''), badge: tr('خصم', 'Discount'),
+    });
+    expect(body.products_section).toEqual({
+      visible: true, pill: tr('', ''), title: tr('', ''), subtitle: tr('', ''), cta_label: tr('الكل', 'View all'),
+    });
   });
 
   it('adds_a_trust_feature_with_an_icon_picked_from_the_curated_list', async () => {

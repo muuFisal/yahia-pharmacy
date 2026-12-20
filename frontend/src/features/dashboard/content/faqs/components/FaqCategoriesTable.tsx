@@ -5,8 +5,8 @@ import { Table, TableCell, TableEmpty, TableHead, TableRow } from '@/components/
 import { TableSkeletonRow } from '@/components/shared/ListFeedback';
 import type { RowAction } from '@/hooks/useRowMutations';
 import type { FaqCategory } from '../api/faqs.types';
-import { ReorderButtons } from './ReorderButtons';
-import { RowActions, type RowAbilities } from './FaqRowActions';
+import { ReorderButtons } from '@/features/dashboard/components/ReorderButtons';
+import { RowActions, type RowAbilities } from '@/features/dashboard/components/RowActions';
 
 interface Props {
   rows: FaqCategory[];

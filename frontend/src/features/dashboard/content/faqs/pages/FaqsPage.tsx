@@ -17,7 +17,7 @@ import { Pagination } from '@/components/ui/Pagination/Pagination';
 import { faqCategoriesApi, faqsApi, isTruncated, UNCATEGORIZED } from '../api/faqs.api';
 import type { Faq, FaqCategory, FaqListParams } from '../api/faqs.types';
 import { FaqsTable } from '../components/FaqsTable';
-import { useReorder } from '../hooks/useReorder';
+import { useReorder } from '@/features/dashboard/components/useReorder';
 import { faqWithActive } from '../lib/faqForm';
 import { useToast } from '@/hooks/useToast';
 import { toApiError } from '@/lib/api/errors';

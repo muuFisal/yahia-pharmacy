@@ -190,7 +190,30 @@ class SettingSeeder extends Seeder
             ],
         ];
 
+        $categories = [
+            'pill' => ['ar' => 'تصفح الأقسام', 'en' => 'Browse categories'],
+            'title' => ['ar' => 'أقسام وتصنيفات الصيدلية', 'en' => 'Pharmacy Categories & Departments'],
+            'subtitle' => ['ar' => 'تصفح كافة الأقسام الطبية ومستحضرات العناية المصنفة لتسهيل وصولك لما تحتاجه', 'en' => 'Browse all categorized medical and personal care departments to easily find what you need'],
+        ];
+
+        $offers = [
+            'pill' => ['ar' => 'عروض الأسبوع', 'en' => 'Weekly offers'],
+            'title' => ['ar' => 'عروض حصرية', 'en' => 'Exclusive offers'],
+            'subtitle' => ['ar' => 'عروض حصرية وتخفيضات أسبوعية لا تفوت على منتجات العناية بالبشرة، المكملات، والأجهزة الطبية', 'en' => 'Weekly exclusive discounts on skincare, vitamins, supplements, and medical devices'],
+            'badge' => ['ar' => 'خصومات تصل إلى 35%', 'en' => 'Up to 35% OFF'],
+        ];
+
+        $products = [
+            'pill' => ['ar' => 'منتجاتنا', 'en' => 'Our products'],
+            'title' => ['ar' => 'المنتجات الطبية والعناية اليومية', 'en' => 'Healthcare & Daily Essentials'],
+            'subtitle' => ['ar' => 'تشكيلة مختارة بعناية من أفضل المنتجات الطبية ومستحضرات العناية الشخصية الموثوقة', 'en' => 'Handpicked selection of the most trusted medical treatments and personal care essentials'],
+            'cta_label' => ['ar' => 'عرض كل المنتجات', 'en' => 'View All Products'],
+        ];
+
         return [
+            'categories_section' => StructuredSchema::normalize(SettingDefinitions::catalogSectionSchema(), $categories),
+            'offers_section' => StructuredSchema::normalize(SettingDefinitions::catalogSectionSchema(['badge' => ['t', 40]]), $offers),
+            'products_section' => StructuredSchema::normalize(SettingDefinitions::catalogSectionSchema(['cta_label' => ['t', 40]]), $products),
             'hero' => StructuredSchema::normalize(SettingDefinitions::heroSchema(), $hero),
             'prescription_banner' => StructuredSchema::normalize(SettingDefinitions::prescriptionSchema(), $prescription),
             'trust_features' => StructuredSchema::normalize(SettingDefinitions::trustSchema(), $trust),

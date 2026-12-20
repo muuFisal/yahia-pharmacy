@@ -2,9 +2,7 @@
   "title": "Medicines & Products Catalog",
   "subtitle": "Browse and search all medicines, personal care products, and medical supplies",
   "searchPlaceholder": "Name, active ingredient, brand...",
-  "currency": "EGP",
   "inStock": "In Stock for Delivery",
-  "discountOff": "OFF",
   "orderOfferWhatsApp": "Order Offer via WhatsApp",
   "orderWhatsApp": "Order via WhatsApp",
   "filters": {
@@ -21,38 +19,77 @@
     "maxPrice": "Max Price",
     "reset": "Reset Filters",
     "apply": "Apply Filters",
-    "activeFilters": "Active Filters"
+    "activeFilters": "Active Filters",
+    "minPrice": "Min Price",
+    "openFilters": "Filters",
+    "price": "Price"
   },
   "dosageForms": {
-    "أقراص وكبسولات": "Tablets & Capsules",
-    "شراب وسوائل": "Syrup & Liquids",
-    "كريم ومرهم": "Cream & Ointment",
-    "قطرات وبخاخ": "Drops & Sprays",
-    "أجهزة ومستلزمات": "Devices & Supplies",
-    "مكملات غذائية": "Food Supplements"
+    "tablets_capsules": "Tablets & Capsules",
+    "syrup_liquid": "Syrup & Liquids",
+    "cream_ointment": "Cream & Ointment",
+    "drops_spray": "Drops & Sprays",
+    "devices_supplies": "Devices & Supplies",
+    "supplements": "Food Supplements"
   },
   "targetGroups": {
-    "الجميع": "All",
-    "كبار": "Adults",
-    "أطفال": "Kids",
-    "رضع": "Infants",
-    "نساء": "Women"
+    "everyone": "Everyone",
+    "adults": "Adults",
+    "children": "Children",
+    "infants": "Infants",
+    "women": "Women"
   },
   "sort": {
     "label": "Sort by",
-    "popular": "Most Popular",
-    "priceAsc": "Price: Low to High",
-    "priceDesc": "Price: High to Low",
-    "rating": "Top Rated"
+    "best_sellers": "Best Sellers",
+    "newest": "Newest",
+    "price_asc": "Price: Low to High",
+    "price_desc": "Price: High to Low",
+    "discount": "Biggest Discount"
   },
-  "results": "Results",
-  "itemsFound": "products available",
   "empty": {
     "title": "No products found",
     "desc": "Try searching with different keywords or reset your filters.",
     "action": "Reset Filters"
   },
   "prescriptionCta": "Have a prescription? Send it directly",
-  "inCategory": "In:",
-  "discountLabel": "{{percent}}% OFF"
+  "rxChip": "Rx",
+  "outOfStock": "Out of stock",
+  "orderUnavailable": "Unavailable",
+  "badge": {
+    "discount": "{{percent}}% OFF",
+    "bestSeller": "Best seller",
+    "new": "New"
+  },
+  "loadMore": "Load more",
+  "loadingMore": "Loading...",
+  "error": {
+    "title": "Could not load products",
+    "description": "Something went wrong while loading the catalog. Please try again.",
+    "retry": "Try again"
+  },
+  "removeFilter": "Remove filter: {{label}}",
+  "gallery": {
+    "show": "Show image {{index}}",
+    "label": "Product images"
+  },
+  "details": {
+    "rxTitle": "Prescription required",
+    "rxDesc": "This medicine is dispensed with a valid prescription. Send it to us on WhatsApp with your order.",
+    "brand": "Brand",
+    "category": "Category",
+    "activeIngredient": "Active ingredient",
+    "dosageForm": "Dosage form",
+    "targetGroup": "Target group",
+    "description": "Description",
+    "related": "Related products",
+    "specs": "Product details",
+    "sku": "Code"
+  },
+  "category": {
+    "productsCount_one": "{{count}} product",
+    "productsCount_other": "{{count}} products"
+  },
+  "itemsCount_one": "{{count}} product available",
+  "itemsCount_other": "{{count}} products available"
 }

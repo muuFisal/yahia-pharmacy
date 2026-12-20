@@ -15,7 +15,7 @@ import { useRowMutations, type RowAction } from '@/hooks/useRowMutations';
 import { faqCategoriesApi, isTruncated } from '../api/faqs.api';
 import type { FaqCategory } from '../api/faqs.types';
 import { FaqCategoriesTable } from '../components/FaqCategoriesTable';
-import { useReorder } from '../hooks/useReorder';
+import { useReorder } from '@/features/dashboard/components/useReorder';
 
 export const FaqCategoriesPage: React.FC = () => {
   const { t } = useTranslation('dashboard');

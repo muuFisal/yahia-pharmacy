@@ -1,26 +1,32 @@
 import type { TFunction } from 'i18next'
+import type { StorefrontProductCard } from '../catalog/api/catalog.types'
+import { formatAmount } from '../catalog/lib/money'
 
 export interface OrderMessageParams {
   /** Pharmacy name from the settings (the message greeting names it). */
   brand: string
-  productName: string
-  price: number
-  originalPrice?: number
-  category?: string
-  productId?: string | number
+  product: StorefrontProductCard
+  /** Currency label from the platform settings. */
+  currency: string
+  locale: string
   note?: string
 }
 
+/** Prices in the message are the API's, formatted for display; the server re-reads them when the order is placed. */
 export function buildOrderMessage(t: TFunction, p: OrderMessageParams): string {
-  const currency = t('common:currency')
+  const { product } = p
   const lines = [
     t('common:whatsapp.order.greeting', { brand: p.brand }),
-    t('common:whatsapp.order.product', { name: p.productName }),
-    p.category ? t('common:whatsapp.order.category', { category: p.category }) : '',
-    p.originalPrice
-      ? t('common:whatsapp.order.offerPrice', { price: p.price, originalPrice: p.originalPrice, currency })
-      : t('common:whatsapp.order.price', { price: p.price, currency }),
-    p.productId ? t('common:whatsapp.order.code', { id: p.productId }) : '',
+    t('common:whatsapp.order.product', { name: product.name_display }),
+    t('common:whatsapp.order.category', { category: product.category.name_display }),
+    product.compare_at_price
+      ? t('common:whatsapp.order.offerPrice', {
+          price: formatAmount(product.price, p.locale),
+          originalPrice: formatAmount(product.compare_at_price, p.locale),
+          currency: p.currency,
+        })
+      : t('common:whatsapp.order.price', { price: formatAmount(product.price, p.locale), currency: p.currency }),
+    t('common:whatsapp.order.code', { id: product.sku }),
     p.note ? t('common:whatsapp.order.note', { note: p.note }) : '',
   ].filter(Boolean)
   return `${lines.join('\n')}\n\n${t('common:whatsapp.order.confirm')}`

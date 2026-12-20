@@ -3,19 +3,7 @@
     "availableNow": "Available Now"
   },
   "categories": {
-    "title": "Pharmacy Categories & Departments",
-    "subtitle": "Browse all categorized medical and personal care departments to easily find what you need",
     "allCategories": "All Categories"
-  },
-  "offers": {
-    "title": "Exclusive offers",
-    "subtitle": "Weekly exclusive discounts on skincare, vitamins, supplements, and medical devices",
-    "discountBadge": "Up to 35% OFF"
-  },
-  "products": {
-    "title": "Healthcare & Daily Essentials",
-    "subtitle": "Handpicked selection of the most trusted medical treatments and personal care essentials",
-    "viewAll": "View All Products"
   },
   "fallback": {
     "hero": {
@@ -40,6 +28,16 @@
       "subtitle": "Premier pharmaceutical care for you and your family.",
       "description": "We provide authentic medicines and medical supplies, with a pharmacist team ready to answer your questions.",
       "cta": "Request a pharmacist consultation"
+    },
+    "categories": {
+      "title": "Categories"
+    },
+    "offers": {
+      "title": "Offers"
+    },
+    "products": {
+      "title": "Products",
+      "cta": "View all products"
     }
   }
 }

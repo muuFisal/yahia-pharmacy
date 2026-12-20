@@ -4,7 +4,10 @@ namespace Tests\Feature\Seo;
 
 use App\Enums\SettingGroup;
 use App\Models\Admin;
+use App\Models\Category;
 use App\Models\Page;
+use App\Models\Product;
+use App\Services\Catalog\ProductService;
 use App\Services\Content\PageService;
 use App\Services\Seo\SitemapService;
 use App\Services\Settings\SettingService;
@@ -46,6 +49,54 @@ class SitemapTest extends TestCase
         $this->assertStringNotContainsString('privacy-policy', $xml);
         $this->assertMatchesRegularExpression('#/privacy</loc><lastmod>\d{4}-\d{2}-\d{2}T#', $xml);
         $this->assertNotNull(simplexml_load_string($xml));
+    }
+
+    public function test_lists_visible_categories_and_products_only(): void
+    {
+        $category = Category::factory()->create(['slug' => 'vitamins']);
+        $inactiveCategory = Category::factory()->inactive()->create(['slug' => 'off-cat']);
+        $trashedCategory = Category::factory()->create(['slug' => 'trashed-cat']);
+        Product::factory()->for($category)->create(['slug' => 'visible-p']);
+        Product::factory()->for($category)->inactive()->create(['slug' => 'inactive-p']);
+        Product::factory()->for($category)->create(['slug' => 'trashed-p'])->delete();
+        Product::factory()->for($inactiveCategory)->create(['slug' => 'in-off-cat']);
+        Product::factory()->for($trashedCategory)->create(['slug' => 'in-trashed-cat']);
+        $trashedCategory->delete();
+
+        $xml = $this->get('/sitemap.xml')->assertOk()->getContent();
+
+        $this->assertStringContainsString('<loc>http://yahia-pharmacy.test/categories/vitamins</loc>', $xml);
+        $this->assertStringContainsString('<loc>http://yahia-pharmacy.test/products/visible-p</loc>', $xml);
+        $this->assertMatchesRegularExpression('#/products/visible-p</loc><lastmod>\d{4}-\d{2}-\d{2}T#', $xml);
+
+        foreach (['off-cat', 'trashed-cat', 'inactive-p', 'trashed-p', 'in-off-cat', 'in-trashed-cat'] as $hidden) {
+            $this->assertStringNotContainsString($hidden, $xml);
+        }
+        $this->assertNotNull(simplexml_load_string($xml));
+    }
+
+    public function test_cache_is_cleared_after_a_product_update(): void
+    {
+        $admin = Admin::factory()->create();
+        $product = Product::factory()->create(['slug' => 'first-slug']);
+        $this->get('/sitemap.xml')->assertSee('/products/first-slug', false);
+
+        app(ProductService::class)->update($product->id, ['is_active' => false], $admin);
+
+        $this->get('/sitemap.xml')->assertDontSee('/products/first-slug', false);
+    }
+
+    public function test_sitemap_streams_products_in_chunks(): void
+    {
+        Product::factory()->count(3)->create();
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $this->get('/sitemap.xml')->assertOk();
+        $queries = array_column(DB::getQueryLog(), 'query');
+        DB::disableQueryLog();
+
+        $this->assertNotEmpty(array_filter($queries, fn (string $q): bool => str_contains($q, 'limit 500')));
     }
 
     public function test_cache_is_cleared_after_a_page_update(): void
@@ -147,6 +198,6 @@ class SitemapTest extends TestCase
         $count = count(DB::getQueryLog());
         DB::disableQueryLog();
 
-        $this->assertLessThanOrEqual(4, $count, "cold sitemap used {$count} queries");
+        $this->assertLessThanOrEqual(5, $count, "cold sitemap used {$count} queries");
     }
 }

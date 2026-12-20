@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/Input/Input';
 import type { LocaleInfo } from '@/hooks/useActiveLocales';
 import type { FaqFormValues } from '../lib/faqForm';
-import { LocaleTabs } from './LocaleTabs';
-import { useLocaleTabs } from '../hooks/useLocaleTabs';
+import { LocaleTabs } from '@/features/dashboard/components/LocaleTabs';
+import { useLocaleTabs } from '@/features/dashboard/components/useLocaleTabs';
 
 export const ANSWER_MAX = 5000;
 export const QUESTION_MAX = 300;

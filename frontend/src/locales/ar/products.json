@@ -2,9 +2,7 @@
   "title": "دليل الأدوية والمنتجات",
   "subtitle": "تصفح وابحث في كافة الأدوية ومستحضرات العناية والمستلزمات الطبية",
   "searchPlaceholder": "الاسم، المادة الفعالة، الماركة...",
-  "currency": "ج.م",
   "inStock": "متوفر للتوصيل",
-  "discountOff": "خصم",
   "orderOfferWhatsApp": "طلب العرض واتساب",
   "orderWhatsApp": "طلب عبر واتساب",
   "filters": {
@@ -21,38 +19,85 @@
     "maxPrice": "الحد الأقصى للسعر",
     "reset": "إعادة ضبط الفلاتر",
     "apply": "تطبيق الفلاتر",
-    "activeFilters": "الفلاتر النشطة"
+    "activeFilters": "الفلاتر النشطة",
+    "minPrice": "الحد الأدنى للسعر",
+    "openFilters": "الفلاتر",
+    "price": "السعر"
   },
   "dosageForms": {
-    "أقراص وكبسولات": "أقراص وكبسولات",
-    "شراب وسوائل": "شراب وسوائل",
-    "كريم ومرهم": "كريم ومرهم",
-    "قطرات وبخاخ": "قطرات وبخاخ",
-    "أجهزة ومستلزمات": "أجهزة ومستلزمات",
-    "مكملات غذائية": "مكملات غذائية"
+    "tablets_capsules": "أقراص وكبسولات",
+    "syrup_liquid": "شراب وسوائل",
+    "cream_ointment": "كريم ومرهم",
+    "drops_spray": "قطرات وبخاخ",
+    "devices_supplies": "أجهزة ومستلزمات",
+    "supplements": "مكملات غذائية"
   },
   "targetGroups": {
-    "الجميع": "الجميع",
-    "كبار": "كبار",
-    "أطفال": "أطفال",
-    "رضع": "رضع",
-    "نساء": "نساء"
+    "everyone": "الجميع",
+    "adults": "كبار",
+    "children": "أطفال",
+    "infants": "رضع",
+    "women": "نساء"
   },
   "sort": {
     "label": "الترتيب",
-    "popular": "الأكثر طلباً ومبيعاً",
-    "priceAsc": "السعر: من الأقل للأعلى",
-    "priceDesc": "السعر: من الأعلى للأقل",
-    "rating": "الأعلى تقييماً"
+    "best_sellers": "الأكثر مبيعاً",
+    "newest": "الأحدث",
+    "price_asc": "السعر: من الأقل للأعلى",
+    "price_desc": "السعر: من الأعلى للأقل",
+    "discount": "الأعلى خصماً"
   },
-  "results": "النتائج",
-  "itemsFound": "منتج متوفر",
   "empty": {
     "title": "لم نتمكن من العثور على أي منتج",
     "desc": "جرب البحث بكلمات أخرى أو إعادة ضبط فلاتر البحث للعثور على ما تريده.",
     "action": "إعادة ضبط الفلاتر"
   },
   "prescriptionCta": "عندك روشتة؟ اطلبها مباشرة",
-  "inCategory": "في قسم:",
-  "discountLabel": "خصم {{percent}}%"
+  "rxChip": "وصفة طبية",
+  "outOfStock": "غير متوفر",
+  "orderUnavailable": "غير متاح",
+  "badge": {
+    "discount": "خصم {{percent}}%",
+    "bestSeller": "الأكثر مبيعاً",
+    "new": "جديد"
+  },
+  "loadMore": "عرض المزيد",
+  "loadingMore": "جارٍ التحميل...",
+  "error": {
+    "title": "تعذر تحميل المنتجات",
+    "description": "حدث خطأ أثناء تحميل الكتالوج. حاول مرة أخرى.",
+    "retry": "إعادة المحاولة"
+  },
+  "removeFilter": "إزالة الفلتر: {{label}}",
+  "gallery": {
+    "show": "عرض الصورة {{index}}",
+    "label": "صور المنتج"
+  },
+  "details": {
+    "rxTitle": "يلزم وصفة طبية",
+    "rxDesc": "هذا الدواء يُصرف بوصفة طبية سارية. أرسلها لنا على واتساب مع طلبك.",
+    "brand": "الماركة",
+    "category": "القسم",
+    "activeIngredient": "المادة الفعالة",
+    "dosageForm": "الشكل الدوائي",
+    "targetGroup": "الفئة المستهدفة",
+    "description": "الوصف",
+    "related": "منتجات مشابهة",
+    "specs": "تفاصيل المنتج",
+    "sku": "الكود"
+  },
+  "category": {
+    "productsCount_zero": "لا توجد منتجات",
+    "productsCount_one": "منتج واحد",
+    "productsCount_two": "منتجان",
+    "productsCount_few": "{{count}} منتجات",
+    "productsCount_many": "{{count}} منتجاً",
+    "productsCount_other": "{{count}} منتج"
+  },
+  "itemsCount_zero": "لا توجد منتجات",
+  "itemsCount_one": "منتج واحد متوفر",
+  "itemsCount_two": "منتجان متوفران",
+  "itemsCount_few": "{{count}} منتجات متوفرة",
+  "itemsCount_many": "{{count}} منتجاً متوفراً",
+  "itemsCount_other": "{{count}} منتج متوفر"
 }

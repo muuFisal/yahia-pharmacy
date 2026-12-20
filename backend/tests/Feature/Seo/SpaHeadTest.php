@@ -2,8 +2,11 @@
 
 namespace Tests\Feature\Seo;
 
+use App\Models\Category;
 use App\Models\Faq;
 use App\Models\Page;
+use App\Models\Product;
+use App\Models\ProductImage;
 use App\Models\Setting;
 use App\Providers\AppServiceProvider;
 use App\Services\Seo\SeoMetaResolver;
@@ -176,6 +179,137 @@ class SpaHeadTest extends TestCase
         Faq::create(['question' => ['ar' => $question], 'answer' => ['ar' => $answer], 'is_active' => true]);
 
         return $this->get('/faq')->assertOk()->getContent();
+    }
+
+    /** @return array<string, mixed> */
+    private function jsonLdOf(string $html): array
+    {
+        $this->assertSame(1, preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $html, $m), 'no JSON-LD block');
+        $data = json_decode($m[1], true);
+        $this->assertIsArray($data);
+
+        return $data;
+    }
+
+    public function test_product_page_has_product_meta_and_json_ld(): void
+    {
+        $this->setting('seo', 'title_template', ['ar' => '%s | صيدلية']);
+        $category = Category::factory()->create(['slug' => 'vitamins', 'name' => ['ar' => 'فيتامينات', 'en' => 'Vitamins']]);
+        $product = Product::factory()->for($category)->create([
+            'slug' => 'vit-c',
+            'sku' => 'P-000042',
+            'name' => ['ar' => 'فيتامين سي', 'en' => 'Vitamin C'],
+            'description' => ['ar' => 'وصف طويل للمنتج', 'en' => 'Long description'],
+            'brand' => ['ar' => 'ماركة', 'en' => 'BrandX'],
+            'price' => '125.50',
+            'in_stock' => true,
+            'image' => 'https://images.unsplash.com/photo-1.jpg',
+        ]);
+        ProductImage::create(['product_id' => $product->id, 'path' => 'products/g1.jpg', 'sort_order' => 1]);
+
+        $html = $this->get('/products/vit-c')->assertOk()->getContent();
+
+        $this->assertStringContainsString('<title>فيتامين سي | صيدلية</title>', $html);
+        $this->assertStringContainsString('<meta name="description" content="وصف طويل للمنتج" />', $html);
+        $this->assertStringContainsString('<link rel="canonical" href="http://yahia-pharmacy.test/products/vit-c" />', $html);
+        $this->assertStringContainsString('<meta property="og:type" content="product" />', $html);
+        $this->assertStringContainsString('<meta property="og:image" content="https://images.unsplash.com/photo-1.jpg" />', $html);
+
+        $ld = $this->jsonLdOf($html);
+        $this->assertSame('Product', $ld['@type']);
+        $this->assertSame('فيتامين سي', $ld['name']);
+        $this->assertSame('P-000042', $ld['sku']);
+        $this->assertSame(['@type' => 'Brand', 'name' => 'ماركة'], $ld['brand']);
+        $this->assertSame('فيتامينات', $ld['category']);
+        $this->assertCount(2, $ld['image']);
+        $this->assertSame('https://images.unsplash.com/photo-1.jpg', $ld['image'][0]);
+        $this->assertStringStartsWith('http://yahia-pharmacy.test', $ld['image'][1]);
+        $this->assertSame('Offer', $ld['offers']['@type']);
+        $this->assertSame('125.50', $ld['offers']['price']);
+        $this->assertSame('EGP', $ld['offers']['priceCurrency']);
+        $this->assertSame('https://schema.org/InStock', $ld['offers']['availability']);
+        $this->assertSame('http://yahia-pharmacy.test/products/vit-c', $ld['offers']['url']);
+
+        $product->update(['in_stock' => false]);
+        $ld = $this->jsonLdOf($this->get('/products/vit-c')->assertOk()->getContent());
+        $this->assertSame('https://schema.org/OutOfStock', $ld['offers']['availability']);
+    }
+
+    public function test_product_without_description_falls_back_to_name_and_category(): void
+    {
+        $category = Category::factory()->create(['name' => ['ar' => 'عناية', 'en' => 'Care']]);
+        Product::factory()->for($category)->create(['slug' => 'plain', 'name' => ['ar' => 'كريم'], 'description' => [], 'brand' => []]);
+
+        $html = $this->get('/products/plain')->assertOk()->getContent();
+
+        $this->assertStringContainsString('<meta name="description" content="كريم – عناية" />', $html);
+        $this->assertArrayNotHasKey('brand', $this->jsonLdOf($html));
+    }
+
+    public function test_category_page_has_breadcrumb_json_ld(): void
+    {
+        Category::factory()->create(['slug' => 'skin', 'name' => ['ar' => 'بشرة', 'en' => 'Skin'], 'description' => ['ar' => 'وصف القسم']]);
+
+        $html = $this->get('/categories/skin')->assertOk()->getContent();
+
+        $this->assertStringContainsString('<link rel="canonical" href="http://yahia-pharmacy.test/categories/skin" />', $html);
+        $this->assertStringContainsString('<meta name="description" content="وصف القسم" />', $html);
+        $ld = $this->jsonLdOf($html);
+        $this->assertSame('BreadcrumbList', $ld['@type']);
+        $this->assertSame(
+            ['http://yahia-pharmacy.test/', 'http://yahia-pharmacy.test/products', 'http://yahia-pharmacy.test/categories/skin'],
+            array_column($ld['itemListElement'], 'item'),
+        );
+        $this->assertSame([1, 2, 3], array_column($ld['itemListElement'], 'position'));
+        $this->assertSame('بشرة', $ld['itemListElement'][2]['name']);
+    }
+
+    public function test_hidden_product_and_category_urls_are_404_noindex(): void
+    {
+        $inactiveCategory = Category::factory()->inactive()->create(['slug' => 'off-cat']);
+        $trashedCategory = Category::factory()->create(['slug' => 'gone-cat']);
+        $okCategory = Category::factory()->create();
+        Product::factory()->for($inactiveCategory)->create(['slug' => 'in-off-cat']);
+        Product::factory()->for($okCategory)->inactive()->create(['slug' => 'inactive-p']);
+        Product::factory()->for($okCategory)->create(['slug' => 'trashed-p'])->delete();
+        $trashedCategory->delete();
+
+        foreach (['/products/in-off-cat', '/products/inactive-p', '/products/trashed-p', '/products/missing', '/categories/off-cat', '/categories/gone-cat', '/categories/missing'] as $path) {
+            $html = $this->get($path)->assertNotFound()->assertSee('<meta name="robots" content="noindex" />', false)->getContent();
+            $this->assertStringNotContainsString('application/ld+json', $html, $path);
+        }
+    }
+
+    public function test_product_name_with_script_is_escaped_in_head_and_json_ld(): void
+    {
+        $evil = '</script><script>alert(1)</script>"&';
+        Product::factory()->create(['slug' => 'evil', 'name' => ['ar' => $evil], 'description' => ['ar' => $evil], 'brand' => ['ar' => $evil]]);
+
+        $html = $this->get('/products/evil')->assertOk()->getContent();
+
+        $this->assertStringNotContainsString('<script>alert(1)', $html);
+        $this->assertSame(1, substr_count($html, '<script'));
+        $this->assertStringContainsString('&lt;/script&gt;&lt;script&gt;', $html);
+        $this->assertSame($evil, $this->jsonLdOf($html)['name']);
+        preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $html, $m);
+        $this->assertStringNotContainsString('<', $m[1]);
+    }
+
+    public function test_catalog_head_query_budget(): void
+    {
+        $category = Category::factory()->create(['slug' => 'budget']);
+        $product = Product::factory()->for($category)->create(['slug' => 'budget-p']);
+        ProductImage::create(['product_id' => $product->id, 'path' => 'products/a.jpg', 'sort_order' => 1]);
+        ProductImage::create(['product_id' => $product->id, 'path' => 'products/b.jpg', 'sort_order' => 2]);
+        $this->get('/products/budget-p');
+
+        foreach (['/products/budget-p', '/categories/budget'] as $path) {
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+            $this->get($path)->assertOk();
+            $this->assertLessThanOrEqual(12, count(DB::getQueryLog()), $path);
+            DB::disableQueryLog();
+        }
     }
 
     public function test_meta_values_are_escaped(): void

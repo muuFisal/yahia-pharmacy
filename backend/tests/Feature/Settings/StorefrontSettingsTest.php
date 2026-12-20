@@ -57,8 +57,11 @@ class StorefrontSettingsTest extends TestCase
             ->assertJsonPath('data.home.hero_image_url', null)
             ->assertJsonPath('data.home.about_image_url', null)
             ->assertJsonPath('data.home.trust_features.items.3.icon', 'chat')
-            ->assertJsonPath('data.home.about.stats.0.label', 'Authentic Products');
-        $this->assertSame(['hero', 'hero_image_url', 'prescription_banner', 'trust_features', 'about', 'about_image_url'], array_keys($en->json('data.home')));
+            ->assertJsonPath('data.home.about.stats.0.label', 'Authentic Products')
+            ->assertJsonPath('data.home.categories_section.title', 'Pharmacy Categories & Departments')
+            ->assertJsonPath('data.home.offers_section.badge', 'Up to 35% OFF')
+            ->assertJsonPath('data.home.products_section.cta_label', 'View All Products');
+        $this->assertSame(['hero', 'hero_image_url', 'prescription_banner', 'trust_features', 'about', 'about_image_url', 'categories_section', 'offers_section', 'products_section'], array_keys($en->json('data.home')));
 
         $this->withHeaders(['Accept-Language' => 'ar'])->getJson(self::URL)
             ->assertJsonPath('data.home.hero.title_line1', 'صحتك وسلامة عائلتك');

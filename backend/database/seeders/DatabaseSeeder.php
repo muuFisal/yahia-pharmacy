@@ -15,6 +15,15 @@ class DatabaseSeeder extends Seeder
             SettingSeeder::class,
             PageSeeder::class,
             FaqSeeder::class,
+            NumberSequenceSeeder::class,
         ]);
+
+        // Demo catalog: never seeded in production.
+        if (! app()->isProduction()) {
+            $this->call([
+                CategorySeeder::class,
+                ProductSeeder::class,
+            ]);
+        }
     }
 }

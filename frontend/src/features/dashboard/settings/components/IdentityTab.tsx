@@ -10,7 +10,7 @@ import { imageFields, toFormData, toImageState, translationPayload } from '../ap
 import type { IdentityResponse, ImageState, TranslationMap } from '../api/settings.types';
 import { useSettingsForm } from '../hooks/useSettingsForm';
 import { ColorPairField } from './ColorPairField';
-import { ImageField } from './ImageField';
+import { ImageField } from '@/features/dashboard/components/ImageField';
 import { SettingsFormShell } from './SettingsFormShell';
 import { TranslatableField } from './TranslatableField';
 import type { SettingsTabProps } from './settingsTab.types';

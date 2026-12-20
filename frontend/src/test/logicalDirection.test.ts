@@ -11,7 +11,7 @@ const walk = (dir: string): string[] =>
     return name.endsWith('.tsx') ? [full] : []
   })
 
-const EXCLUDED = ['ProductsPage.tsx']
+const EXCLUDED: string[] = []
 const sources = walk(join(root, 'src')).filter(
   (f) => !f.endsWith('.test.tsx') && !EXCLUDED.some((e) => f.endsWith(e)),
 )

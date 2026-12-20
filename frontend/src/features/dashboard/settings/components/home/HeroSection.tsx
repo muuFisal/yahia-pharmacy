@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { HERO_SCHEMA } from '../../api/home.schema';
-import { ImageField } from '../ImageField';
+import { ImageField } from '@/features/dashboard/components/ImageField';
 import { SchemaFields } from './SchemaFields';
 import { SectionCard } from './SectionCard';
 import { HOME_IMAGE_TYPES, type HomeImageSectionProps } from './sectionProps';

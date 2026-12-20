@@ -5,6 +5,12 @@
  * so a partial or older backend degrades to the frontend defaults.
  */
 type Nullable<T> = T | null;
+type CatalogSection = {
+  visible?: boolean;
+  pill?: Nullable<string>;
+  title?: Nullable<string>;
+  subtitle?: Nullable<string>;
+};
 type ColorSet = Partial<Record<string, string | null>>;
 
 export interface StorefrontSettingsResponse {
@@ -91,5 +97,8 @@ export interface StorefrontSettingsResponse {
       features?: Array<{ icon?: Nullable<string>; title?: Nullable<string>; description?: Nullable<string> }>;
     };
     about_image_url?: Nullable<string>;
+    categories_section?: CatalogSection;
+    offers_section?: CatalogSection & { badge?: Nullable<string> };
+    products_section?: CatalogSection & { cta_label?: Nullable<string> };
   };
 }

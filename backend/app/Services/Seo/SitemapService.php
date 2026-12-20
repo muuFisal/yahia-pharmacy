@@ -2,7 +2,11 @@
 
 namespace App\Services\Seo;
 
+use App\Models\Category;
 use App\Models\Page;
+use App\Models\Product;
+use App\Services\Catalog\CategoryService;
+use App\Services\Catalog\ProductService;
 use App\Services\Content\PageService;
 use Illuminate\Support\Facades\Cache;
 
@@ -17,7 +21,11 @@ class SitemapService
 
     private const STATIC_PATHS = ['/', '/products', '/contact', '/faq'];
 
-    public function __construct(private readonly PageService $pages) {}
+    public function __construct(
+        private readonly PageService $pages,
+        private readonly CategoryService $categories,
+        private readonly ProductService $products,
+    ) {}
 
     public static function cacheKey(): string
     {
@@ -42,6 +50,14 @@ class SitemapService
 
         foreach ($this->pages->publishedForSitemap() as $page) {
             $entries[Page::pathFor($page->slug)] = $page->updated_at?->toAtomString();
+        }
+
+        foreach ($this->categories->activeForSitemap() as $category) {
+            $entries[Category::pathFor($category->slug)] = $category->updated_at?->toAtomString();
+        }
+
+        foreach ($this->products->visibleForSitemap() as $product) {
+            $entries[Product::pathFor($product->slug)] = $product->updated_at?->toAtomString();
         }
 
         $base = rtrim((string) config('app.url'), '/');

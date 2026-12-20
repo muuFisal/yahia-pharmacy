@@ -19,4 +19,23 @@ describe('DashboardSidebar groups', () => {
     const between = nodes.slice(at(pages) + 1, at(settings));
     expect(between.some((n) => n.getAttribute('role') === 'separator')).toBe(true);
   });
+
+  it('shows the Catalog group only for admins who may list categories', () => {
+    const { unmount } = renderDashboardPage(<DashboardSidebar />, { permissions: [PERMISSIONS.STAFF.LIST] });
+    expect(screen.queryByText('Catalog')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Categories/ })).not.toBeInTheDocument();
+    unmount();
+    renderDashboardPage(<DashboardSidebar />, { permissions: [PERMISSIONS.CATALOG.CATEGORIES_LIST] });
+    expect(screen.getByText('Catalog')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Categories/ })).toBeInTheDocument();
+  });
+
+  it('shows the Products link only for admins who may list products', () => {
+    const { unmount } = renderDashboardPage(<DashboardSidebar />, { permissions: [PERMISSIONS.CATALOG.CATEGORIES_LIST] });
+    expect(screen.queryByRole('link', { name: /Products/ })).not.toBeInTheDocument();
+    unmount();
+    renderDashboardPage(<DashboardSidebar />, { permissions: [PERMISSIONS.CATALOG.PRODUCTS_LIST] });
+    expect(screen.getByText('Catalog')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Products/ })).toBeInTheDocument();
+  });
 });

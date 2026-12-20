@@ -32,4 +32,25 @@ class EnumEndpointTest extends TestCase
             ->assertJsonPath('data.0.value', 'active')
             ->assertJsonStructure(['data' => [['value', 'label']]]);
     }
+
+    public function test_catalog_enums_return_localized_labels(): void
+    {
+        $expected = [
+            'dosage_forms' => [6, 'tablets_capsules', 'أقراص وكبسولات', 'Tablets & capsules'],
+            'target_groups' => [5, 'infants', 'الرضّع', 'Infants'],
+            'product_sorts' => [5, 'price_asc', 'السعر: من الأقل للأعلى', 'Price: low to high'],
+        ];
+
+        foreach ($expected as $name => [$count, $value, $ar, $en]) {
+            foreach (['ar' => $ar, 'en' => $en] as $locale => $label) {
+                $response = $this->withHeader('Accept-Language', $locale)
+                    ->getJson("/api/v1/system/enums/{$name}")
+                    ->assertOk()
+                    ->assertJsonCount($count, 'data');
+
+                $option = collect($response->json('data'))->firstWhere('value', $value);
+                $this->assertSame($label, $option['label'], "{$name} {$locale}");
+            }
+        }
+    }
 }

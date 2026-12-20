@@ -6,7 +6,7 @@ import { useActiveLocales } from '@/hooks/useActiveLocales';
 import { imageFields, toFormData, toImageState, translationPayload } from '../api/settings.payload';
 import { SEO_PAGES, type ImageState, type SeoResponse, type TranslationMap } from '../api/settings.types';
 import { useSettingsForm } from '../hooks/useSettingsForm';
-import { ImageField } from './ImageField';
+import { ImageField } from '@/features/dashboard/components/ImageField';
 import { SeoPagesSection } from './SeoPagesSection';
 import { emptyPages, pagesFromServer, type SeoPageValues } from './seoPages';
 import { SettingsFormShell } from './SettingsFormShell';

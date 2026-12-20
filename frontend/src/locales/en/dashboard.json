@@ -10,10 +10,13 @@
     "settings": "Settings",
     "pages": "Pages",
     "groups": {
-      "content": "Content"
+      "content": "Content",
+      "catalog": "Catalog"
     },
     "faqs": "FAQs",
-    "faqCategories": "FAQ categories"
+    "faqCategories": "FAQ categories",
+    "categories": "Categories",
+    "products": "Products"
   },
   "login": {
     "title": "Administrator Login",
@@ -398,6 +401,18 @@
         "about": {
           "title": "About block",
           "description": "Story, numbers and highlights"
+        },
+        "categories_section": {
+          "title": "Categories section",
+          "description": "Heading above the category cards"
+        },
+        "offers_section": {
+          "title": "Offers section",
+          "description": "Heading above the discounted products"
+        },
+        "products_section": {
+          "title": "Products section",
+          "description": "Heading above the featured products"
         }
       },
       "fields": {
@@ -438,6 +453,23 @@
           "cta_label": "Button label",
           "stats": "Statistics",
           "features": "Features"
+        },
+        "categories_section": {
+          "pill": "Pill text",
+          "title": "Title",
+          "subtitle": "Subtitle"
+        },
+        "offers_section": {
+          "pill": "Pill text",
+          "title": "Title",
+          "subtitle": "Subtitle",
+          "badge": "Discount badge"
+        },
+        "products_section": {
+          "pill": "Pill text",
+          "title": "Title",
+          "subtitle": "Subtitle",
+          "cta_label": "Button label"
         }
       },
       "item": {
@@ -617,6 +649,184 @@
         "name": "Name",
         "active": "Active",
         "activeDescription": "Inactive categories and their FAQs are hidden from the storefront"
+      }
+    }
+  },
+  "catalog": {
+    "categories": {
+      "title": "Categories",
+      "subtitle": "Organize the products of the storefront into categories",
+      "new": "New category",
+      "search": "Search by name or slug",
+      "searchLabel": "Search categories",
+      "empty": "No categories yet",
+      "emptyTrash": "The trash is empty",
+      "emptyFiltered": "No categories match your search",
+      "forbidden": "You do not have permission to view categories",
+      "loadFailed": "Could not load the categories",
+      "reorderHint": "Use the arrows to change the order of the categories. The order is saved immediately.",
+      "reorderTruncated": "Too many categories to load at once, so reordering is turned off here. Narrow the list to reorder.",
+      "localeTabs": "Language",
+      "active": "Active",
+      "inactive": "Inactive",
+      "columns": {
+        "order": "Order",
+        "image": "Image",
+        "name": "Name",
+        "slug": "Slug",
+        "products": "Products",
+        "active": "State",
+        "actions": "Actions"
+      },
+      "confirm": {
+        "deleteTitle": "Delete category",
+        "deleteMessage": "\"{{name}}\" will be moved to the trash. A category that still has products cannot be deleted.",
+        "forceTitle": "Delete permanently",
+        "forceMessage": "\"{{name}}\" will be deleted for good. This cannot be undone."
+      },
+      "toast": {
+        "deleted": "Category moved to the trash",
+        "restored": "Category restored",
+        "forceDeleted": "Category deleted permanently",
+        "created": "Category created",
+        "updated": "Category updated"
+      },
+      "form": {
+        "createTitle": "New category",
+        "editTitle": "Edit category",
+        "section": "Category",
+        "description": "The name and description in each language",
+        "name": "Name",
+        "descriptionField": "Description",
+        "settingsSection": "Settings",
+        "settingsDescription": "Address, image and visibility",
+        "slug": "Slug",
+        "slugHint": "Lowercase letters, numbers and hyphens. Suggested from the English name.",
+        "image": "Image",
+        "sortOrder": "Sort order",
+        "active": "Active",
+        "activeDescription": "Inactive categories and their products are hidden from the storefront"
+      }
+    },
+    "products": {
+      "title": "Products",
+      "subtitle": "Manage the products of the pharmacy storefront, their prices and stock",
+      "new": "New product",
+      "search": "Search by name, SKU or slug",
+      "searchLabel": "Search products",
+      "empty": "No products yet",
+      "emptyTrash": "The trash is empty",
+      "emptyFiltered": "No products match your filters",
+      "forbidden": "You do not have permission to view products",
+      "loadFailed": "Could not load the products",
+      "localeTabs": "Language",
+      "active": "Active",
+      "inactive": "Inactive",
+      "inStock": "In stock",
+      "outOfStock": "Out of stock",
+      "columns": {
+        "image": "Image",
+        "name": "Name",
+        "sku": "SKU",
+        "category": "Category",
+        "price": "Price",
+        "stock": "Stock",
+        "active": "State",
+        "actions": "Actions"
+      },
+      "filters": {
+        "any": "All",
+        "category": "Category",
+        "allCategories": "All categories",
+        "active": "State",
+        "activeShort": "state",
+        "stock": "Stock",
+        "stockShort": "stock",
+        "offers": "Offers",
+        "offersShort": "offers",
+        "categoriesError": "Could not load categories. Check your permissions and try again.",
+        "categoriesTruncated": "Only the first 500 categories are listed. Use search to narrow the products.",
+        "onlyOffers": "Only offers"
+      },
+      "metrics": {
+        "title": "Product statistics",
+        "failed": "Could not load the statistics",
+        "total": "All products",
+        "active": "Active",
+        "out_of_stock": "Out of stock",
+        "on_offer": "On offer",
+        "requires_prescription": "Requires prescription"
+      },
+      "confirm": {
+        "deleteTitle": "Delete product",
+        "deleteMessage": "\"{{name}}\" will be moved to the trash and hidden from the storefront.",
+        "forceTitle": "Delete permanently",
+        "forceMessage": "\"{{name}}\" and its images will be deleted for good. This cannot be undone."
+      },
+      "toast": {
+        "deleted": "Product moved to the trash",
+        "restored": "Product restored",
+        "forceDeleted": "Product deleted permanently",
+        "created": "Product created. You can now add gallery images.",
+        "updated": "Product updated"
+      },
+      "form": {
+        "createTitle": "New product",
+        "editTitle": "Edit product",
+        "basicSection": "Basic information",
+        "basicDescription": "Name, description, active ingredient and brand in each language, plus the address of the product page",
+        "name": "Name",
+        "descriptionField": "Description",
+        "activeIngredient": "Active ingredient",
+        "brand": "Brand",
+        "slug": "Slug",
+        "slugHint": "Lowercase letters, numbers and hyphens. Suggested from the English name.",
+        "sku": "SKU",
+        "pricingSection": "Pricing",
+        "pricingDescription": "Amounts are shown to customers exactly as entered here",
+        "price": "Price",
+        "compareAt": "Original price (before discount)",
+        "compareAtHint": "Optional. Fill it to show the product as an offer.",
+        "compareAtError": "The original price must be higher than the current price",
+        "discount": "Discount: {{percent}}%",
+        "classificationSection": "Classification",
+        "classificationDescription": "Category, dosage form and target group",
+        "category": "Category",
+        "dosageForm": "Dosage form",
+        "targetGroup": "Target group",
+        "categoryUnavailable": "The saved category is no longer available. Choose an active category before saving.",
+        "choose": "Choose...",
+        "flagsSection": "Visibility and flags",
+        "flagsDescription": "What customers see and how the product is labelled",
+        "imageSection": "Main image",
+        "imageDescription": "Shown on product cards and when the product is shared",
+        "image": "Main image"
+      },
+      "flags": {
+        "is_active": "Active",
+        "is_activeDescription": "Inactive products are hidden from the storefront",
+        "in_stock": "In stock",
+        "in_stockDescription": "Turn off when the product is unavailable",
+        "requires_prescription": "Requires prescription",
+        "requires_prescriptionDescription": "Shown as a prescription-only product",
+        "is_best_seller": "Best seller",
+        "is_best_sellerDescription": "Ranks first when sorting by best sellers",
+        "is_new": "New",
+        "is_newDescription": "Shows the New badge when there is no discount"
+      },
+      "gallery": {
+        "title": "Gallery",
+        "description": "Extra images on the product page (up to 8). Changes here are saved immediately.",
+        "add": "Add images",
+        "delete": "Delete image",
+        "deleted": "Image deleted",
+        "empty": "No gallery images yet",
+        "full": "The gallery is full ({{max}} images). Delete one to add another.",
+        "limit": "A product can have at most {{max}} gallery images",
+        "invalidType": "Only PNG, JPEG or WebP images are accepted",
+        "tooLarge": "Each image must be 4 MB or smaller",
+        "confirmTitle": "Delete image",
+        "confirmMessage": "This image will be removed from the gallery for good."
       }
     }
   }

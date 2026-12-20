@@ -22,4 +22,26 @@ return [
         'invited' => 'مدعو',
         'inactive' => 'غير نشط',
     ],
+    'dosage_form' => [
+        'tablets_capsules' => 'أقراص وكبسولات',
+        'syrup_liquid' => 'شراب وسوائل',
+        'cream_ointment' => 'كريم ومرهم',
+        'drops_spray' => 'قطرات وبخاخ',
+        'devices_supplies' => 'أجهزة ومستلزمات',
+        'supplements' => 'مكملات غذائية',
+    ],
+    'target_group' => [
+        'everyone' => 'الجميع',
+        'adults' => 'الكبار',
+        'children' => 'الأطفال',
+        'infants' => 'الرضّع',
+        'women' => 'النساء',
+    ],
+    'product_sort' => [
+        'best_sellers' => 'الأكثر مبيعاً',
+        'newest' => 'الأحدث',
+        'price_asc' => 'السعر: من الأقل للأعلى',
+        'price_desc' => 'السعر: من الأعلى للأقل',
+        'discount' => 'أعلى خصم',
+    ],
 ];

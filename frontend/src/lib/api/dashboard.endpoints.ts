@@ -79,3 +79,30 @@ const faqEndpoints = (base: string) => ({
 
 export const ADMIN_CONTENT_FAQS_ENDPOINTS = faqEndpoints('/v1/admin/content/faqs');
 export const ADMIN_CONTENT_FAQ_CATEGORIES_ENDPOINTS = faqEndpoints('/v1/admin/content/faq-categories');
+
+export const ADMIN_CATALOG_CATEGORIES_ENDPOINTS = {
+  /** GET (list) / POST (create, multipart) */
+  LIST: '/v1/admin/catalog/categories',
+  /** GET / POST (update, multipart) / DELETE */
+  ITEM: (id: number) => `/v1/admin/catalog/categories/${id}`,
+  RESTORE: (id: number) => `/v1/admin/catalog/categories/${id}/restore`,
+  FORCE: (id: number) => `/v1/admin/catalog/categories/${id}/force`,
+  /** POST `{ ids }`: the full ordered id list */
+  REORDER: '/v1/admin/catalog/categories/reorder',
+} as const;
+
+export const ADMIN_CATALOG_PRODUCTS_ENDPOINTS = {
+  /** GET (list) / POST (create, multipart) */
+  LIST: '/v1/admin/catalog/products',
+  /** GET `{ total, active, out_of_stock, on_offer, requires_prescription }` (needs `view_stats`) */
+  METRICS: '/v1/admin/catalog/products/metrics',
+  /** GET / POST (update, multipart) / DELETE */
+  ITEM: (id: number) => `/v1/admin/catalog/products/${id}`,
+  RESTORE: (id: number) => `/v1/admin/catalog/products/${id}/restore`,
+  FORCE: (id: number) => `/v1/admin/catalog/products/${id}/force`,
+  /** POST multipart `images[]` (max 8 in total) */
+  IMAGES: (id: number) => `/v1/admin/catalog/products/${id}/images`,
+  /** POST `{ ids }`: the full ordered gallery id list */
+  IMAGES_REORDER: (id: number) => `/v1/admin/catalog/products/${id}/images/reorder`,
+  IMAGE: (id: number, imageId: number) => `/v1/admin/catalog/products/${id}/images/${imageId}`,
+} as const;

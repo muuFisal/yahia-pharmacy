@@ -22,4 +22,26 @@ return [
         'invited' => 'Invited',
         'inactive' => 'Inactive',
     ],
+    'dosage_form' => [
+        'tablets_capsules' => 'Tablets & capsules',
+        'syrup_liquid' => 'Syrups & liquids',
+        'cream_ointment' => 'Creams & ointments',
+        'drops_spray' => 'Drops & sprays',
+        'devices_supplies' => 'Devices & supplies',
+        'supplements' => 'Supplements',
+    ],
+    'target_group' => [
+        'everyone' => 'Everyone',
+        'adults' => 'Adults',
+        'children' => 'Children',
+        'infants' => 'Infants',
+        'women' => 'Women',
+    ],
+    'product_sort' => [
+        'best_sellers' => 'Best sellers',
+        'newest' => 'Newest',
+        'price_asc' => 'Price: low to high',
+        'price_desc' => 'Price: high to low',
+        'discount' => 'Biggest discount',
+    ],
 ];

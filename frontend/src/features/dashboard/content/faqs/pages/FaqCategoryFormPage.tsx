@@ -8,8 +8,8 @@ import { Switch } from '@/components/ui/Switch/Switch';
 import { useActiveLocales, type LocaleInfo } from '@/hooks/useActiveLocales';
 import { useFormPage } from '@/hooks/useFormPage';
 import { faqCategoriesApi } from '../api/faqs.api';
-import { LocaleTabs } from '../components/LocaleTabs';
-import { useLocaleTabs } from '../hooks/useLocaleTabs';
+import { LocaleTabs } from '@/features/dashboard/components/LocaleTabs';
+import { useLocaleTabs } from '@/features/dashboard/components/useLocaleTabs';
 import { EMPTY_FAQ_CATEGORY, toCategoryPayload, toCategoryValues, type FaqCategoryFormValues } from '../lib/faqForm';
 
 const LIST_PATH = '/admin/dashboard/content/faq-categories';

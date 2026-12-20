@@ -1,54 +1,68 @@
-import React from 'react';
-import { useTranslation } from 'react-i18next';
-import { Container } from '@/components/ui/Container/Container';
-import { SectionHeader } from '@/components/ui/SectionHeader/SectionHeader';
-import { Badge } from '@/components/ui/Badge/Badge';
-import { HorizontalScrollContainer } from '../common/HorizontalScrollContainer';
-import { OfferCard } from '../cards/OfferCard';
-import { PHARMACY_OFFERS, type PharmacyProduct } from '../../data/pharmacyData';
+import React, { useCallback } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useBranding } from '@/hooks/useBranding'
+import { Container } from '@/components/ui/Container/Container'
+import { SectionHeader } from '@/components/ui/SectionHeader/SectionHeader'
+import { Badge } from '@/components/ui/Badge/Badge'
+import type { HomeCatalogSectionContent } from '@/app/context'
+import { HorizontalScrollContainer } from '../common/HorizontalScrollContainer'
+import { catalogApi } from '../../catalog/api/catalog.api'
+import type { ProductListQuery } from '../../catalog/api/catalog.types'
+import { OfferCard } from '../../catalog/components/OfferCard'
+import { CatalogSectionSkeleton } from '../../catalog/components/CatalogSectionSkeleton'
+import { useContentResource } from '../../content/hooks/useContentResource'
 
-interface OffersSectionProps {
-  offers?: PharmacyProduct[];
-  onOrder?: (offer: PharmacyProduct) => void;
-  className?: string;
+const OFFERS_QUERY: ProductListQuery = {
+  dosageForms: [],
+  targetGroups: [],
+  offers: true,
+  sort: 'discount',
+  page: 1,
+  perPage: 8,
 }
 
-export const OffersSection: React.FC<OffersSectionProps> = ({
-  offers = PHARMACY_OFFERS,
-  onOrder,
-  className
-}) => {
-  const { t } = useTranslation('home');
+const OffersContent: React.FC<{ section: HomeCatalogSectionContent }> = ({ section }) => {
+  const { t, i18n } = useTranslation('home')
+  const language = i18n.language
+  const load = useCallback(
+    async (signal: AbortSignal) => (await catalogApi.listProducts(OFFERS_QUERY, signal, language)).items,
+    [language],
+  )
+  const resource = useContentResource(load)
+
+  if (resource.status === 'loading') return <CatalogSectionSkeleton />
+  if (resource.status === 'error' || resource.data.length === 0) return null
 
   return (
-    <section className={`py-12 md:py-18 bg-gradient-to-b from-secondary/5 via-surface to-transparent border-y border-outline-variant/15 ${className || ''}`}>
+    <section className="py-12 md:py-18 bg-gradient-to-b from-secondary/5 via-surface to-transparent border-y border-outline-variant/15">
       <Container>
-        {/* Section Header */}
         <SectionHeader
-          title={t('offers.title')}
-          subtitle={t('offers.subtitle')}
+          eyebrow={section.pill}
+          title={section.title ?? t('fallback.offers.title')}
+          subtitle={section.subtitle}
           action={
-            <div className="flex items-center gap-2">
+            section.badge ? (
               <Badge variant="secondary" className="px-3 py-1 text-xs font-black shadow-sm animate-pulse">
-                🔥 {t('offers.discountBadge')}
+                {section.badge}
               </Badge>
-            </div>
+            ) : undefined
           }
         />
-
-        {/* Horizontal Scrollable Offers Container */}
         <HorizontalScrollContainer itemGap="md" scrollAmount={360}>
-          {offers.map((offer) => (
-            <OfferCard
-              key={offer.id}
-              offer={offer}
-              onOrder={onOrder}
-            />
+          {resource.data.map((offer) => (
+            <OfferCard key={offer.id} product={offer} />
           ))}
         </HorizontalScrollContainer>
       </Container>
     </section>
-  );
-};
+  )
+}
 
-export default OffersSection;
+export const OffersSection: React.FC = () => {
+  const { settings } = useBranding()
+  const section = settings?.home?.offersSection ?? { visible: true }
+  if (!section.visible) return null
+  return <OffersContent section={section} />
+}
+
+export default OffersSection

@@ -64,16 +64,16 @@ export function useFormPage<T extends object>({ initial, load, warnOnLeave = tru
   }, []);
 
   const submit = useCallback(
-    async (action: (v: T) => Promise<unknown>, successMessage: string, redirectTo?: string) => {
+    async <R,>(action: (v: T) => Promise<R>, successMessage: string, redirectTo?: string | ((result: R) => string)) => {
       if (submittingRef.current) return;
       submittingRef.current = true;
       setIsSubmitting(true);
       setSubmitError(null);
       try {
-        await action(values);
+        const result = await action(values);
         setBaseline(values);
         showToast(successMessage, 'success');
-        if (redirectTo) navigate(redirectTo);
+        if (redirectTo) navigate(typeof redirectTo === 'function' ? redirectTo(result) : redirectTo);
       } catch (e) {
         setSubmitError(toApiError(e));
       } finally {

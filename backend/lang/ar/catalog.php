@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'category_created' => 'تم إنشاء التصنيف.',
+    'category_updated' => 'تم تحديث التصنيف.',
+    'category_deleted' => 'تم نقل التصنيف إلى المحذوفات.',
+    'category_restored' => 'تم استعادة التصنيف.',
+    'category_force_deleted' => 'تم حذف التصنيف نهائيًا.',
+    'category_not_trashed' => 'يمكن حذف التصنيف نهائيًا من المحذوفات فقط.',
+    'category_has_products' => 'هذا التصنيف ما زال يحتوي على منتجات. انقلها أو احذفها أولًا.',
+    'product_created' => 'تم إنشاء المنتج.',
+    'product_updated' => 'تم تحديث المنتج.',
+    'product_deleted' => 'تم نقل المنتج إلى المحذوفات.',
+    'product_restored' => 'تم استعادة المنتج.',
+    'product_force_deleted' => 'تم حذف المنتج نهائيًا.',
+    'product_not_trashed' => 'يمكن حذف المنتج نهائيًا من المحذوفات فقط.',
+    'compare_at_must_exceed_price' => 'يجب أن يكون السعر قبل الخصم أعلى من السعر الحالي.',
+    'gallery_limit' => 'يمكن إضافة 8 صور كحد أقصى لمعرض المنتج.',
+    'gallery_images_deleted' => 'تم حذف الصورة.',
+    'gallery_reorder_invalid' => 'يجب أن يشمل الترتيب كل صور معرض هذا المنتج مرة واحدة فقط.',
+    'category_trashed' => 'تصنيف هذا المنتج في المحذوفات. استعد التصنيف أولًا.',
+    'reordered' => 'تم حفظ الترتيب.',
+    'reorder_ids_invalid' => 'بعض العناصر غير موجودة أو في المحذوفات.',
+    'reorder_incomplete' => 'يجب أن يشمل الترتيب كل عناصر المجموعة.',
+];

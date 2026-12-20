@@ -1,72 +1,64 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
-import { Container } from '@/components/ui/Container/Container';
-import { SectionHeader } from '@/components/ui/SectionHeader/SectionHeader';
-import { Button } from '@/components/ui/Button/Button';
-import { HorizontalScrollContainer } from '../common/HorizontalScrollContainer';
-import { CategoryCard } from '../cards/CategoryCard';
-import { PHARMACY_CATEGORIES, type PharmacyCategory } from '../../data/pharmacyData';
+import React, { useCallback } from 'react'
+import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { useBranding } from '@/hooks/useBranding'
+import { Container } from '@/components/ui/Container/Container'
+import { SectionHeader } from '@/components/ui/SectionHeader/SectionHeader'
+import { Button } from '@/components/ui/Button/Button'
+import type { HomeCatalogSectionContent } from '@/app/context'
+import { HorizontalScrollContainer } from '../common/HorizontalScrollContainer'
+import { catalogApi } from '../../catalog/api/catalog.api'
+import { CategoryCard } from '../../catalog/components/CategoryCard'
+import { CatalogSectionSkeleton } from '../../catalog/components/CatalogSectionSkeleton'
+import { useContentResource } from '../../content/hooks/useContentResource'
 
-interface CategoriesSectionProps {
-  categories?: PharmacyCategory[];
-  onCategorySelect?: (category: PharmacyCategory) => void;
-  className?: string;
-}
+const CategoriesContent: React.FC<{ section: HomeCatalogSectionContent }> = ({ section }) => {
+  const { t, i18n } = useTranslation('home')
+  const language = i18n.language
+  const load = useCallback((signal: AbortSignal) => catalogApi.listCategories(signal, language), [language])
+  const resource = useContentResource(load)
 
-export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
-  categories = PHARMACY_CATEGORIES,
-  onCategorySelect,
-  className
-}) => {
-  const navigate = useNavigate();
-  const { t } = useTranslation('home');
-
-  const handleSelect = (category: PharmacyCategory) => {
-    if (onCategorySelect) {
-      onCategorySelect(category);
-    } else {
-      navigate('/products');
-    }
-  };
+  if (resource.status === 'loading') return <CatalogSectionSkeleton />
+  // Error and empty both hide the section: the home page never shows a broken block.
+  if (resource.status === 'error' || resource.data.length === 0) return null
 
   return (
-    <section className={`py-10 md:py-16 ${className || ''}`}>
+    <section className="py-10 md:py-16">
       <Container>
-        {/* Section Header */}
         <SectionHeader
-          title={t('categories.title')}
-          subtitle={t('categories.subtitle')}
+          eyebrow={section.pill}
+          title={section.title ?? t('fallback.categories.title')}
+          subtitle={section.subtitle}
           action={
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => navigate('/products')}
-              className="gap-2 text-xs sm:text-sm font-bold hover:border-primary hover:text-primary dark:hover:border-primary"
-            >
-              <span>{t('categories.allCategories')}</span>
-              <span className="material-symbols-outlined text-icon-md rtl:rotate-180">
-                arrow_forward
-              </span>
-            </Button>
+            <Link to="/products">
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-2 text-xs sm:text-sm font-bold hover:border-primary hover:text-primary dark:hover:border-primary"
+              >
+                <span>{t('categories.allCategories')}</span>
+                <span className="material-symbols-outlined text-icon-md rtl:rotate-180">arrow_forward</span>
+              </Button>
+            </Link>
           }
         />
-
-        {/* Horizontal Scrollable Circular Categories */}
         <div className="py-2">
           <HorizontalScrollContainer itemGap="lg" scrollAmount={300}>
-            {categories.map((category) => (
-              <CategoryCard
-                key={category.id}
-                category={category}
-                onClick={handleSelect}
-              />
+            {resource.data.map((category) => (
+              <CategoryCard key={category.id} category={category} />
             ))}
           </HorizontalScrollContainer>
         </div>
       </Container>
     </section>
-  );
-};
+  )
+}
 
-export default CategoriesSection;
+export const CategoriesSection: React.FC = () => {
+  const { settings } = useBranding()
+  const section = settings?.home?.categoriesSection ?? { visible: true }
+  if (!section.visible) return null
+  return <CategoriesContent section={section} />
+}
+
+export default CategoriesSection

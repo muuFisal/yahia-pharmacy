@@ -5,6 +5,9 @@ use App\Http\Controllers\Api\Admin\Auth\AuthController;
 use App\Http\Controllers\Api\Admin\Auth\InvitationController;
 use App\Http\Controllers\Api\Admin\Auth\PasswordResetController;
 use App\Http\Controllers\Api\Admin\Auth\ProfileController;
+use App\Http\Controllers\Api\Admin\Catalog\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Api\Admin\Catalog\ProductController as AdminProductController;
+use App\Http\Controllers\Api\Admin\Catalog\ProductImageController as AdminProductImageController;
 use App\Http\Controllers\Api\Admin\Content\FaqCategoryController;
 use App\Http\Controllers\Api\Admin\Content\FaqController;
 use App\Http\Controllers\Api\Admin\Content\PageController as AdminPageController;
@@ -12,8 +15,11 @@ use App\Http\Controllers\Api\Admin\Settings\SettingController;
 use App\Http\Controllers\Api\Admin\Staff\PermissionController;
 use App\Http\Controllers\Api\Admin\Staff\RoleController;
 use App\Http\Controllers\Api\Admin\Staff\StaffController;
+use App\Http\Controllers\Api\Storefront\CatalogFacetsController;
+use App\Http\Controllers\Api\Storefront\CategoryController as StorefrontCategoryController;
 use App\Http\Controllers\Api\Storefront\FaqController as StorefrontFaqController;
 use App\Http\Controllers\Api\Storefront\PageController as StorefrontPageController;
+use App\Http\Controllers\Api\Storefront\ProductController as StorefrontProductController;
 use App\Http\Controllers\Api\Storefront\StorefrontSettingsController;
 use App\Http\Controllers\Api\System\EnumController;
 use App\Http\Controllers\Api\System\HealthController;
@@ -30,6 +36,11 @@ Route::prefix('v1')->group(function (): void {
 
     Route::get('storefront/settings', StorefrontSettingsController::class);
     Route::get('storefront/faqs', [StorefrontFaqController::class, 'index']);
+    Route::get('storefront/categories', [StorefrontCategoryController::class, 'index']);
+    Route::get('storefront/categories/{slug}', [StorefrontCategoryController::class, 'show'])->where('slug', '[a-z0-9-]+');
+    Route::get('storefront/products', [StorefrontProductController::class, 'index']);
+    Route::get('storefront/products/{slug}', [StorefrontProductController::class, 'show'])->where('slug', '[a-z0-9-]+');
+    Route::get('storefront/catalog/facets', CatalogFacetsController::class);
     Route::get('storefront/pages', [StorefrontPageController::class, 'index']);
     Route::get('storefront/pages/{slug}', [StorefrontPageController::class, 'show'])->where('slug', '[a-z0-9-]+');
 
@@ -111,6 +122,36 @@ Route::prefix('v1')->group(function (): void {
             Route::delete('{id}', [FaqController::class, 'destroy'])->middleware('permission:content.faqs.delete');
             Route::post('{id}/restore', [FaqController::class, 'restore'])->middleware('permission:content.faqs.restore');
             Route::delete('{id}/force', [FaqController::class, 'forceDestroy'])->middleware('permission:content.faqs.force_delete');
+        });
+
+        Route::prefix('catalog/categories')->whereNumber('id')->group(function (): void {
+            // Static segment first, so it can never be captured by '{id}'.
+            Route::post('reorder', [AdminCategoryController::class, 'reorder'])->middleware('permission:catalog.categories.update');
+            Route::get('/', [AdminCategoryController::class, 'index'])->middleware('permission:catalog.categories.list|catalog.products.create|catalog.products.update');
+            Route::post('/', [AdminCategoryController::class, 'store'])->middleware('permission:catalog.categories.create');
+            Route::get('{id}', [AdminCategoryController::class, 'show'])->middleware('permission:catalog.categories.view');
+            // POST (not PUT) so the update can carry the multipart image upload.
+            Route::post('{id}', [AdminCategoryController::class, 'update'])->middleware('permission:catalog.categories.update');
+            Route::delete('{id}', [AdminCategoryController::class, 'destroy'])->middleware('permission:catalog.categories.delete');
+            Route::post('{id}/restore', [AdminCategoryController::class, 'restore'])->middleware('permission:catalog.categories.restore');
+            Route::delete('{id}/force', [AdminCategoryController::class, 'forceDestroy'])->middleware('permission:catalog.categories.force_delete');
+        });
+
+        Route::prefix('catalog/products')->whereNumber(['id', 'imageId'])->group(function (): void {
+            // Static segment first, so it can never be captured by '{id}'.
+            Route::get('metrics', [AdminProductController::class, 'metrics'])->middleware('permission:catalog.products.view_stats');
+            Route::get('/', [AdminProductController::class, 'index'])->middleware('permission:catalog.products.list');
+            Route::post('/', [AdminProductController::class, 'store'])->middleware('permission:catalog.products.create');
+            Route::get('{id}', [AdminProductController::class, 'show'])->middleware('permission:catalog.products.view');
+            // POST (not PUT) so the update can carry the multipart image upload.
+            Route::post('{id}', [AdminProductController::class, 'update'])->middleware('permission:catalog.products.update');
+            Route::delete('{id}', [AdminProductController::class, 'destroy'])->middleware('permission:catalog.products.delete');
+            Route::post('{id}/restore', [AdminProductController::class, 'restore'])->middleware('permission:catalog.products.restore');
+            Route::delete('{id}/force', [AdminProductController::class, 'forceDestroy'])->middleware('permission:catalog.products.force_delete');
+            // Gallery: changing it is changing the product.
+            Route::post('{id}/images', [AdminProductImageController::class, 'store'])->middleware('permission:catalog.products.update');
+            Route::post('{id}/images/reorder', [AdminProductImageController::class, 'reorder'])->middleware('permission:catalog.products.update');
+            Route::delete('{id}/images/{imageId}', [AdminProductImageController::class, 'destroy'])->middleware('permission:catalog.products.update');
         });
 
         // One literal route per group (an unknown group is a plain 404) so each carries its own permission.

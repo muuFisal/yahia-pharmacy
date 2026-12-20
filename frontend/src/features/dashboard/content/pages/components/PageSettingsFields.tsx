@@ -2,7 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/Input/Input';
 import { Switch } from '@/components/ui/Switch/Switch';
-import { ImageField } from '@/features/dashboard/settings/components/ImageField';
+import { ImageField } from '@/features/dashboard/components/ImageField';
 import type { ImageState } from '@/features/dashboard/settings/api/settings.types';
 import type { PageFormValues } from '../lib/pageForm';
 

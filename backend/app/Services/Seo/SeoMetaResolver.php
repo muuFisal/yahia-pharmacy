@@ -5,6 +5,8 @@ namespace App\Services\Seo;
 use App\DTOs\SeoMeta;
 use App\Models\Language;
 use App\Models\Page;
+use App\Services\Catalog\CategoryService;
+use App\Services\Catalog\ProductService;
 use App\Services\Content\FaqService;
 use App\Services\Content\PageService;
 use App\Services\Settings\SettingService;
@@ -23,6 +25,8 @@ class SeoMetaResolver
         private readonly SettingService $settings,
         private readonly PageService $pages,
         private readonly FaqService $faqs,
+        private readonly ProductService $products,
+        private readonly CategoryService $categories,
     ) {}
 
     public function resolve(string $path): SeoMeta
@@ -45,6 +49,14 @@ class SeoMetaResolver
             $key = self::SEO_PAGE_PATHS[$path];
 
             return $this->fromSettings($path, $key, $seo, jsonLd: $key === 'faq' ? $this->faqJsonLd($locale) : null);
+        }
+
+        if (preg_match('#^/products/([^/]+)$#', $path, $m) === 1) {
+            return $this->productMeta($path, $m[1], $seo, $locale);
+        }
+
+        if (preg_match('#^/categories/([^/]+)$#', $path, $m) === 1) {
+            return $this->categoryMeta($path, $m[1], $seo, $locale);
         }
 
         $slug = $this->slugFor($path);
@@ -161,6 +173,105 @@ class SeoMetaResolver
             noindex: $noindex,
             jsonLd: $jsonLd,
         );
+    }
+
+    /** @param  array<string, mixed>  $seo */
+    private function productMeta(string $path, string $slug, array $seo, string $locale): SeoMeta
+    {
+        try {
+            $product = $this->products->findVisibleBySlug($slug);
+        } catch (ModelNotFoundException) {
+            return $this->notFoundMeta($path, $seo);
+        }
+
+        $name = (string) $product->getTranslation('name', $locale);
+        $categoryName = (string) $product->category->getTranslation('name', $locale);
+        $description = $this->plainText((string) $product->getTranslation('description', $locale), self::DESCRIPTION_LIMIT);
+        $description = $description !== '' ? $description : trim($name.' – '.$categoryName);
+        $canonicalPath = $product->storefrontPath();
+        $canonical = $this->absolute(self::encodePath($canonicalPath));
+
+        $images = array_values(array_filter(array_map(
+            fn (?string $url): ?string => $this->absolute($url),
+            [ImageManager::url($product->image), ...$product->images->map(fn ($image): ?string => ImageManager::url($image->path))->all()],
+        )));
+        $brand = $this->filled($product->getTranslation('brand', $locale, false));
+
+        $jsonLd = array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => 'Product',
+            'name' => $name,
+            'image' => $images !== [] ? $images : null,
+            'description' => $description,
+            'sku' => $product->sku,
+            'brand' => $brand !== null ? ['@type' => 'Brand', 'name' => $brand] : null,
+            'category' => $categoryName !== '' ? $categoryName : null,
+            'offers' => [
+                '@type' => 'Offer',
+                'price' => (string) $product->price,
+                'priceCurrency' => 'EGP',
+                'availability' => $product->in_stock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+                'url' => $canonical,
+            ],
+        ], fn (mixed $value): bool => $value !== null);
+
+        return new SeoMeta(
+            title: $this->title($seo, $name),
+            description: $description,
+            canonical: $canonical,
+            image: $images[0] ?? $this->absolute($seo['og_image_url'] ?? null),
+            type: 'product',
+            jsonLd: $jsonLd,
+        );
+    }
+
+    /** @param  array<string, mixed>  $seo */
+    private function categoryMeta(string $path, string $slug, array $seo, string $locale): SeoMeta
+    {
+        try {
+            $category = $this->categories->findActiveBySlug($slug);
+        } catch (ModelNotFoundException) {
+            return $this->notFoundMeta($path, $seo);
+        }
+
+        $name = (string) $category->getTranslation('name', $locale);
+        $canonical = $this->absolute(self::encodePath($category->storefrontPath()));
+        $fallback = $this->filled(($seo['pages_display']['products'] ?? [])['description'] ?? null) ?? (string) ($seo['default_description_display'] ?? '');
+        $description = $this->plainText((string) $category->getTranslation('description', $locale), self::DESCRIPTION_LIMIT);
+
+        return new SeoMeta(
+            title: $this->title($seo, $name),
+            description: $description !== '' ? $description : $fallback,
+            canonical: $canonical,
+            image: $this->absolute(ImageManager::url($category->image)) ?? $this->absolute($seo['og_image_url'] ?? null),
+            jsonLd: [
+                '@context' => 'https://schema.org',
+                '@type' => 'BreadcrumbList',
+                'itemListElement' => [
+                    ['@type' => 'ListItem', 'position' => 1, 'name' => (string) ($seo['pages_display']['home']['title'] ?? $seo['default_title_display'] ?? ''), 'item' => $this->absolute('/')],
+                    ['@type' => 'ListItem', 'position' => 2, 'name' => (string) ($seo['pages_display']['products']['title'] ?? $seo['default_title_display'] ?? ''), 'item' => $this->absolute('/products')],
+                    ['@type' => 'ListItem', 'position' => 3, 'name' => $name, 'item' => $canonical],
+                ],
+            ],
+        );
+    }
+
+    /** A hidden or unknown catalog URL: 404 + noindex with the site defaults, like a missing CMS page. @param  array<string, mixed>  $seo */
+    private function notFoundMeta(string $path, array $seo): SeoMeta
+    {
+        return new SeoMeta(
+            title: (string) ($seo['default_title_display'] ?? ''),
+            description: (string) ($seo['default_description_display'] ?? ''),
+            canonical: $this->absolute(self::encodePath($path)),
+            image: $this->absolute($seo['og_image_url'] ?? null),
+            noindex: true,
+            status: 404,
+        );
+    }
+
+    private function plainText(string $value, int $limit): string
+    {
+        return Str::limit(trim((string) preg_replace('/\s+/u', ' ', $value)), $limit, '');
     }
 
     /** @param  array<string, mixed>  $seo */

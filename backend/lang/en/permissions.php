@@ -4,6 +4,7 @@ return [
     'groups' => [
         'dashboard' => ['overview' => 'Dashboard'],
         'staff' => ['staff' => 'Staff', 'roles' => 'Roles'],
+        'catalog' => ['categories' => 'Categories', 'products' => 'Products'],
         'content' => ['pages' => 'Pages', 'faq_categories' => 'FAQ categories', 'faqs' => 'FAQs'],
         'settings' => [
             'identity' => 'Store identity',
@@ -23,6 +24,7 @@ return [
         'delete' => 'Delete',
         'restore' => 'Restore',
         'force_delete' => 'Delete permanently',
+        'view_stats' => 'View statistics',
     ],
     'roles' => [
         'super-admin' => [

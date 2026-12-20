@@ -80,6 +80,44 @@ class HomeSettingsTest extends TestCase
         $this->assertNotNull(Setting::where('group', 'home')->where('key', 'hero_image')->first()?->value);
     }
 
+    public function test_catalog_sections_validate_normalize_and_reach_the_public_payload(): void
+    {
+        $super = $this->superAdmin();
+
+        $this->as($super)->postJson(self::URL, [
+            'categories_section' => ['pill' => ['ar' => 'الأقسام'], 'title' => ['ar' => 'أقسامنا', 'en' => 'Our categories'], 'evil' => 'x'],
+            'offers_section' => ['visible' => false, 'title' => ['ar' => 'عروض'], 'badge' => ['ar' => 'خصم']],
+            'products_section' => ['title' => ['ar' => 'منتجات'], 'cta_label' => ['ar' => 'الكل', 'en' => 'All']],
+        ])->assertOk()
+            ->assertJsonPath('data.categories_section.title.en', 'Our categories')
+            ->assertJsonPath('data.categories_section.visible', true)
+            ->assertJsonPath('data.offers_section.visible', false)
+            ->assertJsonPath('data.products_section.cta_label.en', 'All');
+
+        $stored = Setting::where('group', 'home')->where('key', 'categories_section')->firstOrFail()->value;
+        $this->assertArrayNotHasKey('evil', $stored);
+
+        $this->getJson('/api/v1/storefront/settings', ['Accept-Language' => 'en'])->assertOk()
+            ->assertJsonPath('data.home.categories_section.title', 'Our categories')
+            ->assertJsonPath('data.home.offers_section.visible', false)
+            ->assertJsonPath('data.home.offers_section.badge', 'خصم')
+            ->assertJsonPath('data.home.products_section.cta_label', 'All');
+    }
+
+    public function test_catalog_sections_enforce_limits_and_plain_text(): void
+    {
+        $super = $this->superAdmin();
+
+        $this->as($super)->postJson(self::URL, ['categories_section' => ['title' => ['ar' => str_repeat('x', 121)]]])
+            ->assertStatus(422)->assertJsonValidationErrors(['categories_section.title.ar'], 'errors');
+        $this->as($super)->postJson(self::URL, ['offers_section' => ['badge' => ['ar' => str_repeat('x', 41)]]])
+            ->assertStatus(422)->assertJsonValidationErrors(['offers_section.badge.ar'], 'errors');
+        $this->as($super)->postJson(self::URL, ['products_section' => ['cta_label' => ['ar' => '<b>x</b>']]])
+            ->assertStatus(422)->assertJsonValidationErrors(['products_section.cta_label.ar'], 'errors');
+        $this->as($super)->postJson(self::URL, ['products_section' => ['subtitle' => ['ar' => str_repeat('x', 301)]]])
+            ->assertStatus(422)->assertJsonValidationErrors(['products_section.subtitle.ar'], 'errors');
+    }
+
     public function test_rejects_list_over_max_items(): void
     {
         $items = array_fill(0, 5, ['icon' => 'chat', 'title' => ['ar' => 'x']]);

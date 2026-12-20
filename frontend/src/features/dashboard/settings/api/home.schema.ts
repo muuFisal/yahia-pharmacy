@@ -32,6 +32,11 @@ export const ABOUT_SCHEMA: SectionSchema = {
   features: list(6, { icon, title: t(60), description: t(200) }),
 };
 
+const catalogSection = (extra: SectionSchema = {}): SectionSchema => ({ pill: t(40), title: t(120), subtitle: t(300), ...extra });
+export const CATEGORIES_SECTION_SCHEMA: SectionSchema = catalogSection();
+export const OFFERS_SECTION_SCHEMA: SectionSchema = catalogSection({ badge: t(40) });
+export const PRODUCTS_SECTION_SCHEMA: SectionSchema = catalogSection({ cta_label: t(40) });
+
 /** One section as edited: its `visible` switch plus the schema fields. */
 export interface SectionValues {
   visible: boolean;
@@ -45,6 +50,9 @@ export interface HomeValues {
   trust_features: SectionValues;
   about: SectionValues;
   about_image: ImageState;
+  categories_section: SectionValues;
+  offers_section: SectionValues;
+  products_section: SectionValues;
 }
 
 export type HomeResponse = {
@@ -54,6 +62,9 @@ export type HomeResponse = {
   trust_features: SectionValues;
   about: SectionValues;
   about_image_url: string | null;
+  categories_section: SectionValues;
+  offers_section: SectionValues;
+  products_section: SectionValues;
 } & Record<string, unknown>;
 
 export const isRecord = (value: unknown): value is Record<string, unknown> =>

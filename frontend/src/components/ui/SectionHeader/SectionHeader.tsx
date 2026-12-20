@@ -4,6 +4,8 @@ import { cn } from '../../../lib/cn';
 interface SectionHeaderProps {
   title: string;
   subtitle?: string;
+  /** Small pill above the title (from the settings copy). */
+  eyebrow?: string;
   action?: React.ReactNode;
   className?: string;
   centered?: boolean;
@@ -12,6 +14,7 @@ interface SectionHeaderProps {
 export const SectionHeader: React.FC<SectionHeaderProps> = ({
   title,
   subtitle,
+  eyebrow,
   action,
   className,
   centered = false
@@ -25,6 +28,9 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
       )}
     >
       <div className={cn('flex flex-col gap-2', centered && 'items-center')}>
+        {eyebrow && (
+          <span className="self-start rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">{eyebrow}</span>
+        )}
         <div className="flex items-center gap-3">
           {!centered && <div className="w-2 h-8 bg-secondary rounded-full shrink-0" />}
           <h2 className="font-headline-xl text-headline-xl text-on-surface">{title}</h2>

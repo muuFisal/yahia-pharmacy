@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'category_created' => 'Category created.',
+    'category_updated' => 'Category updated.',
+    'category_deleted' => 'Category moved to the trash.',
+    'category_restored' => 'Category restored.',
+    'category_force_deleted' => 'Category deleted permanently.',
+    'category_not_trashed' => 'Only a trashed category can be deleted permanently.',
+    'category_has_products' => 'This category still has products. Move or delete them first.',
+    'product_created' => 'Product created.',
+    'product_updated' => 'Product updated.',
+    'product_deleted' => 'Product moved to the trash.',
+    'product_restored' => 'Product restored.',
+    'product_force_deleted' => 'Product deleted permanently.',
+    'product_not_trashed' => 'Only a trashed product can be deleted permanently.',
+    'compare_at_must_exceed_price' => 'The original price must be higher than the current price.',
+    'gallery_limit' => 'A product can have at most 8 gallery images.',
+    'gallery_images_deleted' => 'Image deleted.',
+    'gallery_reorder_invalid' => 'The order must include every gallery image of this product, exactly once.',
+    'category_trashed' => 'The category of this product is in the trash. Restore the category first.',
+    'reordered' => 'Order saved.',
+    'reorder_ids_invalid' => 'Some of the items do not exist or are in the trash.',
+    'reorder_incomplete' => 'The order must include every item of the group.',
+];

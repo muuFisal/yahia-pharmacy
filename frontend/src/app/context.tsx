@@ -46,8 +46,21 @@ export interface HomeAboutContent {
   features: Array<{ icon: string; title?: string; description?: string }>;
 }
 
+/** Copy of a catalog home section (categories / offers / products); `badge` and `ctaLabel` are per-section extras. */
+export interface HomeCatalogSectionContent {
+  visible: boolean;
+  pill?: string;
+  title?: string;
+  subtitle?: string;
+  badge?: string;
+  ctaLabel?: string;
+}
+
 export interface HomeSettings {
   hero?: HomeHeroContent;
+  categoriesSection?: HomeCatalogSectionContent;
+  offersSection?: HomeCatalogSectionContent;
+  productsSection?: HomeCatalogSectionContent;
   heroImageUrl?: string;
   prescriptionBanner?: HomePrescriptionBannerContent;
   trustFeatures?: HomeTrustFeaturesContent;

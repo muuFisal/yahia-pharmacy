@@ -26,7 +26,10 @@ describe('i18n parity', () => {
   it.each(files)('%s has identical keys in ar and en and no empty values', (file) => {
     const ar = load('ar', file)
     const en = load('en', file)
-    expect(Object.keys(en).sort()).toEqual(Object.keys(ar).sort())
+    // CLDR plural forms differ per language (ar has six, en two): compare the base keys.
+    const base = (flat: Record<string, string>): string[] =>
+      [...new Set(Object.keys(flat).map((k) => k.replace(/_(?:zero|one|two|few|many|other)$/, '')))].sort()
+    expect(base(en)).toEqual(base(ar))
     const empty = [...Object.entries(ar), ...Object.entries(en)].filter(([, v]) => v.trim() === '')
     expect(empty).toEqual([])
   })
@@ -39,7 +42,7 @@ const walk = (dir: string): string[] =>
     return /\.(ts|tsx)$/.test(name) ? [full] : []
   })
 
-const EXCLUDED = ['pharmacyData.ts', 'ProductsPage.tsx']
+const EXCLUDED: string[] = []
 const sources = walk(join(root, 'src')).filter(
   (f) => !/\.test\.(ts|tsx)$/.test(f) && !EXCLUDED.some((e) => f.endsWith(e)),
 )

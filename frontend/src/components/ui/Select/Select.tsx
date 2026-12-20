@@ -4,7 +4,7 @@ import { cn } from '../../../lib/cn';
 export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
   label?: string;
   error?: string;
-  options: Array<{ value: string; label: string }>;
+  options: Array<{ value: string; label: string; disabled?: boolean }>;
 }
 
 export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
@@ -64,7 +64,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           {...props}
         >
           {options.map((opt) => (
-            <option key={opt.value} value={opt.value}>
+            <option key={opt.value} value={opt.value} disabled={opt.disabled}>
               {opt.label}
             </option>
           ))}
@@ -108,6 +108,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
                   <button
                     key={opt.value}
                     type="button"
+                    disabled={opt.disabled}
                     onClick={() => handleSelect(opt.value)}
                     className={cn(
                       'w-full px-4 py-2.5 text-start text-xs font-bold transition-all duration-150 flex items-center justify-between',

@@ -9,7 +9,9 @@ export type RouteImporter = () => Promise<{ default: React.ComponentType<Record<
 
 // ── Website Pages ──────────────────────────────────────────────
 export const importHomePage = () => import('../features/website/home/pages/HomePage');
-export const importProductsPage = () => import('../features/website/products/pages/ProductsPage');
+export const importProductsPage = () => import('../features/website/catalog/pages/ProductsPage');
+export const importProductDetailsPage = () => import('../features/website/catalog/pages/ProductDetailsPage');
+export const importCategoryPage = () => import('../features/website/catalog/pages/CategoryPage');
 export const importAboutPage = () => import('../features/website/static/pages/AboutPage');
 export const importContactPage = () => import('../features/website/static/pages/ContactPage');
 export const importContentPage = () => import('../features/website/content/pages/ContentPage');
@@ -34,4 +36,8 @@ export const importContentPageFormPage = () => import('../features/dashboard/con
 export const importFaqsPage = () => import('../features/dashboard/content/faqs/pages/FaqsPage');
 export const importFaqFormPage = () => import('../features/dashboard/content/faqs/pages/FaqFormPage');
 export const importFaqCategoriesPage = () => import('../features/dashboard/content/faqs/pages/FaqCategoriesPage');
+export const importCategoriesPage = () => import('../features/dashboard/catalog/categories/pages/CategoriesPage');
+export const importCategoryFormPage = () => import('../features/dashboard/catalog/categories/pages/CategoryFormPage');
+export const importAdminProductsPage = () => import('../features/dashboard/catalog/products/pages/ProductsListPage');
+export const importAdminProductFormPage = () => import('../features/dashboard/catalog/products/pages/ProductFormPage');
 export const importFaqCategoryFormPage = () => import('../features/dashboard/content/faqs/pages/FaqCategoryFormPage');

@@ -1,4 +1,4 @@
-import type { StorefrontSettings } from '@/app/context';
+import type { HomeCatalogSectionContent, StorefrontSettings } from '@/app/context';
 import { SETTINGS_COLOR_KEYS } from '@/lib/settingsColors';
 import type { StorefrontSettingsResponse } from './storefrontSettings.types';
 
@@ -173,7 +173,25 @@ function mapHome(raw: StorefrontSettingsResponse['home']): HomeSettings | undefi
     };
   }
 
+  const categories = raw.categories_section;
+  if (isRecord(categories)) home.categoriesSection = mapCatalogSection(categories);
+  const offers = raw.offers_section;
+  if (isRecord(offers)) home.offersSection = mapCatalogSection(offers);
+  const products = raw.products_section;
+  if (isRecord(products)) home.productsSection = mapCatalogSection(products);
+
   return home;
+}
+
+function mapCatalogSection(section: Record<string, unknown>): HomeCatalogSectionContent {
+  return {
+    visible: visibleFlag(section.visible),
+    pill: text(section.pill),
+    title: text(section.title),
+    subtitle: text(section.subtitle),
+    badge: text(section.badge),
+    ctaLabel: text(section.cta_label),
+  };
 }
 
 /**
