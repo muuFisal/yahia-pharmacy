@@ -8,7 +8,7 @@ import { Pagination } from '@/components/ui/Pagination/Pagination';
 import { StatusTabSwitcher } from '@/components/ui/StatusTabSwitcher/StatusTabSwitcher';
 import { ListFeedback } from '@/components/shared/ListFeedback';
 import { PERMISSIONS } from '@/config/permissions';
-import { useCatalogDisplay } from '@/features/website/catalog/lib/useCatalogDisplay';
+import { useCatalogDisplay } from '@/hooks/useCatalogDisplay';
 import { useDebounce } from '@/hooks/useDebounce';
 import { usePermissions } from '@/hooks/usePermissions';
 import { useRecordList } from '@/hooks/useRecordList';

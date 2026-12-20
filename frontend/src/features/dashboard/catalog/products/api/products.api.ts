@@ -29,9 +29,9 @@ function toQuery({ status, page, filters }: ProductListParams): Record<string, s
 }
 
 export const productsApi = {
-  list: async (params: ProductListParams): Promise<PagedResult<Product>> => {
+  list: async (params: ProductListParams, signal?: AbortSignal): Promise<PagedResult<Product>> => {
     try {
-      const { data } = await apiClient.get<ApiResponse<Product[]>>(E.LIST, { params: toQuery(params) });
+      const { data } = await apiClient.get<ApiResponse<Product[]>>(E.LIST, { params: toQuery(params), signal });
       return { items: data.data, pagination: data.pagination ?? EMPTY_PAGINATION };
     } catch (error) {
       throw toApiError(error);

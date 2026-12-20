@@ -18,11 +18,13 @@ class DatabaseSeeder extends Seeder
             NumberSequenceSeeder::class,
         ]);
 
-        // Demo catalog: never seeded in production.
+        // Demo catalog, customers and orders: never seeded in production.
         if (! app()->isProduction()) {
             $this->call([
                 CategorySeeder::class,
                 ProductSeeder::class,
+                CustomerSeeder::class,
+                OrderSeeder::class,
             ]);
         }
     }

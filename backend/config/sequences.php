@@ -6,4 +6,5 @@
  */
 return [
     'product_sku' => ['prefix' => 'P-', 'pad' => 6],
+    'order' => ['prefix' => 'YP-', 'pad' => 6],
 ];

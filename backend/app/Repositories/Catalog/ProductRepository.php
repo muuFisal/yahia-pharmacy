@@ -106,6 +106,18 @@ class ProductRepository
         return $query->paginate($perPage);
     }
 
+    /**
+     * Storefront-visible products by id, row-locked so a concurrent price or stock change cannot slip between an
+     * order's checks and its insert. One query, id-ordered (a stable lock order avoids deadlocks). Call inside a transaction.
+     *
+     * @param  list<int>  $ids
+     * @return Collection<int, Product> keyed by id
+     */
+    public function lockVisibleByIds(array $ids): Collection
+    {
+        return Product::query()->storefrontVisible()->whereIn('products.id', $ids)->orderBy('products.id')->lockForUpdate()->get()->keyBy('id');
+    }
+
     public function findVisibleBySlug(string $slug): ?Product
     {
         return Product::query()->storefrontVisible()->with(['category', 'images'])->where('products.slug', $slug)->first();

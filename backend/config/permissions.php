@@ -16,6 +16,8 @@ return [
         'staff.roles' => ['actions' => $crud],
         'catalog.categories' => ['actions' => $crud],
         'catalog.products' => ['actions' => [...$crud, 'view_stats']],
+        'orders.orders' => ['actions' => ['list', 'view', 'create', 'update', 'confirm', 'deliver', 'cancel', 'view_stats']],
+        'customers.customers' => ['actions' => ['list', 'view']],
         'content.pages' => ['actions' => $crud],
         'content.faq_categories' => ['actions' => $crud],
         'content.faqs' => ['actions' => $crud],

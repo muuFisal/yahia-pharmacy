@@ -38,6 +38,23 @@ export function readCachedSettings(language: string): StorefrontSettings | null 
   }
 }
 
+/**
+ * The orders WhatsApp number from any cached language (the number is not translatable). Lets the "send anyway"
+ * fallback work when the API is down and the live settings never loaded. Null when nothing usable is cached.
+ */
+export function readCachedOrdersWhatsappPhone(preferredLanguage?: string): string | null {
+  try {
+    const languages = [preferredLanguage, 'ar', 'en'].filter((l): l is string => Boolean(l));
+    for (const language of languages) {
+      const phone = readCachedSettings(language)?.ordersWhatsappPhone;
+      if (typeof phone === 'string' && phone.trim() !== '') return phone;
+    }
+  } catch {
+    // Storage unavailable.
+  }
+  return null;
+}
+
 export function writeCachedSettings(language: string, settings: StorefrontSettings, now: number): void {
   localStorage.setItem(settingsKey(language), JSON.stringify(settings));
   localStorage.setItem(timestampKey(language), String(now));

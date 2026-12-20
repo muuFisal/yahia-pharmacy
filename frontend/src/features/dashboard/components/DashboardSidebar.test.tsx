@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { screen } from '@testing-library/react';
+import { renderWithProviders } from '@/test/renderWithProviders';
+import { DashboardContext } from '../context/DashboardContext';
 import { renderDashboardPage } from '@/test/renderDashboardPage';
 import { PERMISSIONS } from '@/config/permissions';
 import { DashboardSidebar } from './DashboardSidebar';
+import { NewOrdersContext } from '../orders/context/NewOrdersContext';
 
 describe('DashboardSidebar groups', () => {
   it('ends the Content group before Settings with a divider', () => {
@@ -37,5 +40,93 @@ describe('DashboardSidebar groups', () => {
     renderDashboardPage(<DashboardSidebar />, { permissions: [PERMISSIONS.CATALOG.PRODUCTS_LIST] });
     expect(screen.getByText('Catalog')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Products/ })).toBeInTheDocument();
+  });
+});
+
+describe('DashboardSidebar orders badge', () => {
+  it('shows the new-orders count on the Orders link', () => {
+    renderDashboardPage(
+      <NewOrdersContext.Provider value={{ count: 4, arrivals: 0 }}><DashboardSidebar /></NewOrdersContext.Provider>,
+      { permissions: [PERMISSIONS.ORDERS.LIST] },
+    );
+    const link = screen.getByRole('link', { name: /Orders/ });
+    expect(link).toHaveTextContent('4');
+    expect(screen.getByRole('link', { name: /Orders.*4 new orders/ })).toBeInTheDocument();
+    expect(screen.getByText('4', { selector: '[aria-hidden="true"]' })).toBeInTheDocument();
+  });
+
+  it('caps a big count and hides the badge at zero', () => {
+    const { unmount } = renderDashboardPage(
+      <NewOrdersContext.Provider value={{ count: 250, arrivals: 0 }}><DashboardSidebar /></NewOrdersContext.Provider>,
+      { permissions: [PERMISSIONS.ORDERS.LIST] },
+    );
+    expect(screen.getByRole('link', { name: /Orders/ })).toHaveTextContent('99+');
+    unmount();
+    renderDashboardPage(
+      <NewOrdersContext.Provider value={{ count: 0, arrivals: 0 }}><DashboardSidebar /></NewOrdersContext.Provider>,
+      { permissions: [PERMISSIONS.ORDERS.LIST] },
+    );
+    expect(screen.queryByText(/new orders/)).not.toBeInTheDocument();
+  });
+
+  it('shows neither the Orders link nor a badge without orders.orders.list', () => {
+    renderDashboardPage(
+      <NewOrdersContext.Provider value={{ count: 4, arrivals: 0 }}><DashboardSidebar /></NewOrdersContext.Provider>,
+      { permissions: [PERMISSIONS.CATALOG.PRODUCTS_LIST] },
+    );
+    expect(screen.queryByRole('link', { name: /Orders/ })).not.toBeInTheDocument();
+    expect(screen.queryByText(/new orders/)).not.toBeInTheDocument();
+  });
+});
+
+describe('DashboardSidebar orders badge accessibility', () => {
+  const collapsed = (count: number) =>
+    renderWithProviders(
+      <DashboardContext.Provider
+        value={{
+          isCollapsed: true,
+          setIsCollapsed: () => {},
+          isMobileOpen: false,
+          setIsMobileOpen: () => {},
+          adminProfile: null as never,
+          userPermissions: [PERMISSIONS.ORDERS.LIST],
+          userRoles: [],
+          refreshPermissions: async () => {},
+        }}
+      >
+        <NewOrdersContext.Provider value={{ count, arrivals: 0 }}><DashboardSidebar /></NewOrdersContext.Provider>
+      </DashboardContext.Provider>,
+      { language: 'en' },
+    );
+
+  it('names the badge for screen readers, singular and plural, with the visible number hidden from them', () => {
+    const { unmount } = renderDashboardPage(
+      <NewOrdersContext.Provider value={{ count: 1, arrivals: 0 }}><DashboardSidebar /></NewOrdersContext.Provider>,
+      { permissions: [PERMISSIONS.ORDERS.LIST] },
+    );
+    expect(screen.getByRole('link', { name: /1 new order$/ })).toBeInTheDocument();
+    unmount();
+    renderDashboardPage(
+      <NewOrdersContext.Provider value={{ count: 3, arrivals: 0 }}><DashboardSidebar /></NewOrdersContext.Provider>,
+      { permissions: [PERMISSIONS.ORDERS.LIST] },
+    );
+    const text = screen.getByText('3 new orders');
+    expect(text).toHaveClass('sr-only');
+    expect(screen.getByText('3', { selector: 'span' })).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('still announces the count when the sidebar is collapsed', () => {
+    collapsed(5);
+    expect(screen.getByRole('link', { name: /^Orders\s*5 new orders$/ })).toBeInTheDocument();
+  });
+});
+
+describe('DashboardSidebar customers link', () => {
+  it('shows Customers (to the list route) only with customers.customers.list', () => {
+    const { unmount } = renderDashboardPage(<DashboardSidebar />, { permissions: [PERMISSIONS.ORDERS.LIST] });
+    expect(screen.queryByRole('link', { name: /Customers/ })).not.toBeInTheDocument();
+    unmount();
+    renderDashboardPage(<DashboardSidebar />, { permissions: [PERMISSIONS.CUSTOMERS.LIST] });
+    expect(screen.getByRole('link', { name: /Customers/ })).toHaveAttribute('href', '/admin/dashboard/customers');
   });
 });

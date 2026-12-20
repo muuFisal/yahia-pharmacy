@@ -5,14 +5,17 @@ namespace App\Services\Settings;
 use App\Enums\SettingGroup;
 use App\Models\Admin;
 use App\Models\Language;
+use App\Models\Setting;
 use App\Repositories\Settings\SettingRepository;
 use App\Services\Seo\SitemapService;
 use App\Settings\SettingDefinitions as Defs;
 use App\Settings\StructuredSchema;
 use App\Utils\ImageManager;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 
 class SettingService
@@ -59,6 +62,7 @@ class SettingService
     public function update(SettingGroup $group, array $validated, Admin $by): array
     {
         $existing = $this->settings->forGroup($group->value);
+        $this->assertOrdersCanBeEnabled($group, $validated, $existing);
         $uploaded = [];
         $stale = [];
 
@@ -126,6 +130,32 @@ class SettingService
     }
 
     /**
+     * Orders can only be enabled while a WhatsApp number exists: an order must never be recorded when the
+     * customer cannot send it. Checked on the merged (stored + incoming) values so one-key updates are covered.
+     *
+     * @param  array<string, mixed>  $validated
+     * @param  Collection<string, Setting>  $existing
+     */
+    private function assertOrdersCanBeEnabled(SettingGroup $group, array $validated, $existing): void
+    {
+        if ($group !== SettingGroup::Platform) {
+            return;
+        }
+
+        $definitions = Defs::group($group);
+        $enabled = array_key_exists('orders_enabled', $validated)
+            ? $this->normalize('bool', $validated['orders_enabled'])
+            : $this->effective($definitions['orders_enabled'], $existing->get('orders_enabled')?->value);
+        $phone = array_key_exists('orders_whatsapp_phone', $validated)
+            ? $this->normalize('phone', $validated['orders_whatsapp_phone'])
+            : $this->effective($definitions['orders_whatsapp_phone'], $existing->get('orders_whatsapp_phone')?->value);
+
+        if ($enabled === true && (! is_string($phone) || trim($phone) === '')) {
+            throw ValidationException::withMessages(['orders_enabled' => [__('settings.orders_need_phone')]]);
+        }
+    }
+
+    /**
      * Locale-resolved payload of the public keys only. Cached per locale for a day (a bumped version orphans it earlier).
      *
      * @return array<string, array<string, mixed>>
@@ -141,6 +171,17 @@ class SettingService
         $version = (int) Cache::get(self::CACHE_VERSION, 1);
 
         return Cache::remember(self::CACHE_PREFIX.".{$version}.{$locale}", now()->addDay(), fn (): array => $this->buildPublic($locale));
+    }
+
+    /**
+     * The public `platform` group in the request locale (orders_enabled, default_delivery_fee, min_order_amount,
+     * orders_whatsapp_phone, currency_label_display, orders_disabled_message_display).
+     *
+     * @return array<string, mixed>
+     */
+    public function platform(): array
+    {
+        return $this->publicPayload()[SettingGroup::Platform->value] ?? [];
     }
 
     public function clearCache(): void

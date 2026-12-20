@@ -8,14 +8,43 @@ export const Table: React.FC<React.TableHTMLAttributes<HTMLTableElement>> = ({ c
   </div>
 );
 
-export const TableHead: React.FC<{ columns: string[] }> = ({ columns }) => (
+export interface TableSort {
+  /** One key per column (same order as `columns`); `null` leaves that column unsortable. */
+  keys: Array<string | null>;
+  active: string | null;
+  direction: 'asc' | 'desc';
+  onSort: (key: string) => void;
+}
+
+/** Plain headers by default; pass `sort` to make chosen columns keyboard-operable sort buttons with `aria-sort`. */
+export const TableHead: React.FC<{ columns: string[]; sort?: TableSort }> = ({ columns, sort }) => (
   <thead className="bg-surface-container-low">
     <tr>
-      {columns.map((c) => (
-        <th key={c} scope="col" className="px-4 py-3 text-start font-semibold text-on-surface-variant">
-          {c}
-        </th>
-      ))}
+      {columns.map((c, index) => {
+        const key = sort?.keys[index] ?? null;
+        if (!sort || key === null) {
+          return (
+            <th key={c} scope="col" className="px-4 py-3 text-start font-semibold text-on-surface-variant">
+              {c}
+            </th>
+          );
+        }
+        const isActive = sort.active === key;
+        const ariaSort = isActive ? (sort.direction === 'asc' ? 'ascending' : 'descending') : 'none';
+        const icon = isActive ? (sort.direction === 'asc' ? 'arrow_upward' : 'arrow_downward') : 'unfold_more';
+        return (
+          <th key={c} scope="col" aria-sort={ariaSort} className="px-4 py-3 text-start font-semibold text-on-surface-variant">
+            <button
+              type="button"
+              onClick={() => sort.onSort(key)}
+              className={cn('inline-flex items-center gap-1 rounded-lg font-semibold hover:text-on-surface focus-visible:outline-2 focus-visible:outline-primary', isActive && 'text-on-surface')}
+            >
+              {c}
+              <span aria-hidden="true" className="material-symbols-outlined text-icon-sm">{icon}</span>
+            </button>
+          </th>
+        );
+      })}
     </tr>
   </thead>
 );

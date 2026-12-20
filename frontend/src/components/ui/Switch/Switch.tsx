@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { cn } from '../../../lib/cn';
 
 export interface SwitchProps {
@@ -11,6 +11,8 @@ export interface SwitchProps {
   standalone?: boolean;
   /** Accessible name of the bare switch (needed when `standalone` renders no visible label). */
   ariaLabel?: string;
+  /** Validation message rendered under the switch (non-standalone only). */
+  error?: string;
 }
 
 export const Switch: React.FC<SwitchProps> = ({
@@ -22,7 +24,9 @@ export const Switch: React.FC<SwitchProps> = ({
   className,
   standalone = false,
   ariaLabel,
+  error,
 }) => {
+  const errorId = useId();
   const handleToggle = () => {
     if (disabled) return;
     onChange(!checked);
@@ -34,6 +38,8 @@ export const Switch: React.FC<SwitchProps> = ({
       role="switch"
       aria-checked={checked}
       aria-label={ariaLabel}
+      aria-invalid={error ? true : undefined}
+      aria-describedby={error ? errorId : undefined}
       disabled={disabled}
       onClick={handleToggle}
       className={cn(
@@ -57,7 +63,7 @@ export const Switch: React.FC<SwitchProps> = ({
     return switchButton;
   }
 
-  return (
+  const row = (
     <div
       className={cn(
         'flex items-center justify-between p-4 rounded-2xl bg-wash-surface dark:bg-wash-surface border border-outline-variant/10 transition-all duration-300',
@@ -81,6 +87,17 @@ export const Switch: React.FC<SwitchProps> = ({
       )}
 
       {switchButton}
+    </div>
+  );
+
+  if (!error) return row;
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      {row}
+      <p id={errorId} role="alert" className="text-caption font-caption text-error">
+        {error}
+      </p>
     </div>
   );
 };

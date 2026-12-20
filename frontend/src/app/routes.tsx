@@ -7,6 +7,8 @@ import {
   importProductsPage,
   importProductDetailsPage,
   importCategoryPage,
+  importCartPage,
+  importOrderSuccessPage,
   importAboutPage,
   importContactPage,
   importContentPage,
@@ -34,6 +36,13 @@ import {
   importCategoryFormPage,
   importAdminProductsPage,
   importAdminProductFormPage,
+  importAdminOrdersPage,
+  importAdminCustomersPage,
+  importAdminCustomerDetailsPage,
+  importAdminOrderDetailsPage,
+  importAdminManualOrderPage,
+  importAdminInvoicePage,
+  importBareDashboardLayout,
 } from './routeImporters';
 import type { RouteImporter } from './routeImporters';
 import { RequireGuest } from '../features/dashboard/guards/RequireGuest';
@@ -90,6 +99,11 @@ const dashboardRoutes = (
     {guarded('catalog/products', PERMISSIONS.CATALOG.PRODUCTS_LIST, importAdminProductsPage)}
     {guarded('catalog/products/new', PERMISSIONS.CATALOG.PRODUCTS_CREATE, importAdminProductFormPage)}
     {guarded('catalog/products/:id/edit', [PERMISSIONS.CATALOG.PRODUCTS_UPDATE, PERMISSIONS.CATALOG.PRODUCTS_VIEW], importAdminProductFormPage, true)}
+    {guarded('orders', PERMISSIONS.ORDERS.LIST, importAdminOrdersPage)}
+    {guarded('orders/new', PERMISSIONS.ORDERS.CREATE, importAdminManualOrderPage)}
+    {guarded('orders/:id', PERMISSIONS.ORDERS.VIEW, importAdminOrderDetailsPage)}
+    {guarded('customers', PERMISSIONS.CUSTOMERS.LIST, importAdminCustomersPage)}
+    {guarded('customers/:id', PERMISSIONS.CUSTOMERS.VIEW, importAdminCustomerDetailsPage)}
     {guarded('content/faq-categories/:id/edit', [PERMISSIONS.CONTENT.FAQ_CATEGORIES_UPDATE, PERMISSIONS.CONTENT.FAQ_CATEGORIES_VIEW], importFaqCategoryFormPage, true)}
     {guarded('settings', SETTINGS_VIEW_PERMISSIONS, importSettingsPage)}
     {guarded('settings/:group', SETTINGS_VIEW_PERMISSIONS, importSettingsPage)}
@@ -109,6 +123,8 @@ export const AppRouter: React.FC = () => {
           <Route path="products" element={lazyRoute(importProductsPage)} />
           <Route path="products/:slug" element={lazyRoute(importProductDetailsPage)} />
           <Route path="categories/:slug" element={lazyRoute(importCategoryPage)} />
+          <Route path="cart" element={lazyRoute(importCartPage)} />
+          <Route path="cart/success" element={lazyRoute(importOrderSuccessPage)} />
           <Route path="about" element={lazyRoute(importAboutPage)} />
           <Route path="contact" element={lazyRoute(importContactPage)} />
           <Route path="faq" element={lazyRoute(importFaqPage)} />
@@ -145,6 +161,17 @@ export const AppRouter: React.FC = () => {
         />
         <Route path="/admin/dashboard" element={lazyRoute(importDashboardLayout)}>
           {dashboardRoutes}
+        </Route>
+        {/* The printable invoice: same auth and permission guard, no sidebar or navbar. */}
+        <Route path="/admin/dashboard/orders/:id/invoice" element={lazyRoute(importBareDashboardLayout)}>
+          <Route
+            index
+            element={
+              <RequirePermission permission={PERMISSIONS.ORDERS.VIEW}>
+                {lazyRoute(importAdminInvoicePage)}
+              </RequirePermission>
+            }
+          />
         </Route>
         <Route path="/dashboard" element={<Navigate to="/admin/dashboard" replace />} />
 

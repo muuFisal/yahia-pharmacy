@@ -12,9 +12,15 @@ import { useTranslation } from 'react-i18next';
 import { useAdminHead } from '@/lib/seo/useAdminHead';
 import RouteTranslationBoundary from '@/components/layout/RouteTranslationBoundary';
 import LoadingScreen from '@/components/shared/LoadingScreen';
+import { NewOrdersProvider } from '@/features/dashboard/orders/components/NewOrdersProvider';
 import type { DashboardUser } from '@/types/api';
 
-export const DashboardLayout: React.FC = () => {
+interface DashboardLayoutProps {
+  /** Auth, profile and permissions only: no sidebar, navbar or new-order alerts (printable pages). */
+  bare?: boolean;
+}
+
+export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ bare = false }) => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { t } = useTranslation('dashboard');
@@ -127,6 +133,12 @@ export const DashboardLayout: React.FC = () => {
         refreshPermissions,
       }}
     >
+      {bare ? (
+        <RouteTranslationBoundary>
+          <Outlet />
+        </RouteTranslationBoundary>
+      ) : (
+      <NewOrdersProvider>
       <div className="flex h-screen w-screen overflow-hidden bg-background transition-colors duration-300">
         {/* Sidebar Layout */}
         <DashboardSidebar />
@@ -147,6 +159,8 @@ export const DashboardLayout: React.FC = () => {
           </main>
         </div>
       </div>
+      </NewOrdersProvider>
+      )}
     </DashboardContext.Provider>
   );
 };

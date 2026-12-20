@@ -3,16 +3,12 @@ import { Link, useLocation, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import NotFoundPage from '@/pages/errors/NotFoundPage'
 import { Breadcrumb } from '@/components/ui/Breadcrumb/Breadcrumb'
-import { Button } from '@/components/ui/Button/Button'
 import { Container } from '@/components/ui/Container/Container'
 import { Skeleton } from '@/components/ui/Skeleton/Skeleton'
-import { WhatsAppIcon } from '@/components/shared/WhatsAppIcon'
-import { useBranding } from '@/hooks/useBranding'
-import { useWhatsApp } from '@/hooks/useWhatsApp'
 import { useSeo } from '@/lib/seo/useSeo'
 import { cn } from '@/lib/cn'
 import { useContentResource } from '../../content/hooks/useContentResource'
-import { buildOrderMessage } from '../../utils/whatsappMessages'
+import { AddToCartButton } from '../../cart/components/AddToCartButton'
 import { catalogApi } from '../api/catalog.api'
 import type { StorefrontProduct } from '../api/catalog.types'
 import { CatalogError } from '../components/CatalogError'
@@ -20,7 +16,7 @@ import { ProductGallery } from '../components/ProductGallery'
 import { ProductCard } from '../components/ProductCard'
 import { badgeLabel } from '../lib/badge'
 import { productSeoOptions } from '../lib/catalogSeo'
-import { useCatalogDisplay } from '../lib/useCatalogDisplay'
+import { useCatalogDisplay } from '@/hooks/useCatalogDisplay'
 
 const Skeletons: React.FC = () => (
   <div className="grid grid-cols-1 md:grid-cols-2 gap-8" aria-busy="true" data-testid="product-skeleton">
@@ -44,15 +40,8 @@ const Spec: React.FC<{ label: string; children: React.ReactNode }> = ({ label, c
 
 const ProductView: React.FC<{ product: StorefrontProduct }> = ({ product }) => {
   const { t } = useTranslation('products')
-  const { brandName } = useBranding()
-  const { open } = useWhatsApp()
-  const { locale, currency, ordersEnabled, money } = useCatalogDisplay()
-  const canOrder = product.in_stock && ordersEnabled
+  const { money } = useCatalogDisplay()
   const badge = badgeLabel(product, t)
-
-  const order = (): void => {
-    if (canOrder) open(buildOrderMessage(t, { brand: brandName, product, currency, locale }))
-  }
 
   return (
     <>
@@ -103,16 +92,7 @@ const ProductView: React.FC<{ product: StorefrontProduct }> = ({ product }) => {
             </div>
           )}
 
-          <Button
-            data-testid="order-button"
-            size="lg"
-            onClick={order}
-            disabled={!canOrder}
-            className="w-full gap-2 text-base font-bold disabled:opacity-50"
-          >
-            <WhatsAppIcon className="w-5 h-5 shrink-0" />
-            <span>{!canOrder ? t('orderUnavailable') : product.is_offer ? t('orderOfferWhatsApp') : t('orderWhatsApp')}</span>
-          </Button>
+          <AddToCartButton data-testid="order-button" size="lg" product={product} />
 
           {product.description_display && (
             <section>

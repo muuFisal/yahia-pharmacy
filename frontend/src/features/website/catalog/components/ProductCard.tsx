@@ -1,17 +1,13 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { useBranding } from '@/hooks/useBranding'
-import { useWhatsApp } from '@/hooks/useWhatsApp'
 import { Card } from '@/components/ui/Card/Card'
-import { Button } from '@/components/ui/Button/Button'
-import { WhatsAppIcon } from '@/components/shared/WhatsAppIcon'
 import { cn } from '@/lib/cn'
-import { buildOrderMessage } from '../../utils/whatsappMessages'
+import { AddToCartButton } from '../../cart/components/AddToCartButton'
 import type { StorefrontProductCard } from '../api/catalog.types'
 import { CatalogImage } from './CatalogImage'
 import { badgeLabel } from '../lib/badge'
-import { useCatalogDisplay } from '../lib/useCatalogDisplay'
+import { useCatalogDisplay } from '@/hooks/useCatalogDisplay'
 
 export interface ProductCardProps {
   product: StorefrontProductCard
@@ -20,17 +16,9 @@ export interface ProductCardProps {
 
 export const ProductCard: React.FC<ProductCardProps> = ({ product, className }) => {
   const { t } = useTranslation('products')
-  const { brandName } = useBranding()
-  const { open } = useWhatsApp()
-  const { locale, currency, ordersEnabled, money } = useCatalogDisplay()
+  const { money } = useCatalogDisplay()
 
   const badge = badgeLabel(product, t)
-  const canOrder = product.in_stock && ordersEnabled
-
-  const handleOrder = (): void => {
-    if (!canOrder) return
-    open(buildOrderMessage(t, { brand: brandName, product, currency, locale }))
-  }
 
   return (
     <Card
@@ -106,17 +94,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, className }) 
             )}
           </div>
 
-          <Button
-            size="md"
-            onClick={handleOrder}
-            disabled={!canOrder}
-            className="w-full group bg-primary hover:bg-primary-container text-white shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all duration-300 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none"
-          >
-            <WhatsAppIcon className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
-            <span className="truncate">
-              {!canOrder ? t('orderUnavailable') : product.is_offer ? t('orderOfferWhatsApp') : t('orderWhatsApp')}
-            </span>
-          </Button>
+          <AddToCartButton product={product} className="py-2.5 px-3" />
         </div>
       </div>
     </Card>

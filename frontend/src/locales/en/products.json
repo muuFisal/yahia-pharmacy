@@ -3,8 +3,6 @@
   "subtitle": "Browse and search all medicines, personal care products, and medical supplies",
   "searchPlaceholder": "Name, active ingredient, brand...",
   "inStock": "In Stock for Delivery",
-  "orderOfferWhatsApp": "Order Offer via WhatsApp",
-  "orderWhatsApp": "Order via WhatsApp",
   "filters": {
     "title": "Filter Products",
     "searchLabel": "Search Medicines",
@@ -55,7 +53,6 @@
   "prescriptionCta": "Have a prescription? Send it directly",
   "rxChip": "Rx",
   "outOfStock": "Out of stock",
-  "orderUnavailable": "Unavailable",
   "badge": {
     "discount": "{{percent}}% OFF",
     "bestSeller": "Best seller",

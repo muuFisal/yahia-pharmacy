@@ -106,3 +106,27 @@ export const ADMIN_CATALOG_PRODUCTS_ENDPOINTS = {
   IMAGES_REORDER: (id: number) => `/v1/admin/catalog/products/${id}/images/reorder`,
   IMAGE: (id: number, imageId: number) => `/v1/admin/catalog/products/${id}/images/${imageId}`,
 } as const;
+
+export const ADMIN_ORDERS_ENDPOINTS = {
+  /** GET (list; filters `status, source, search, date_from, date_to, customer_id, page, per_page`) */
+  LIST: '/v1/admin/orders',
+  /** GET `{ today_count, new_count, delivered_this_month, delivered_revenue_this_month }` (needs `view_stats`) */
+  METRICS: '/v1/admin/orders/metrics',
+  /** GET `{ count }`: orders still in `new` (polled by the sidebar badge) */
+  NEW_COUNT: '/v1/admin/orders/new-count',
+  /** GET (order) / PUT (edit a `new` order) */
+  ITEM: (id: number) => `/v1/admin/orders/${id}`,
+  /** POST (no body): new -> confirmed */
+  CONFIRM: (id: number) => `/v1/admin/orders/${id}/confirm`,
+  /** POST (no body): confirmed -> delivered */
+  DELIVER: (id: number) => `/v1/admin/orders/${id}/deliver`,
+  /** POST `{ reason }` (required, max 500): new|confirmed -> cancelled */
+  CANCEL: (id: number) => `/v1/admin/orders/${id}/cancel`,
+} as const;
+
+export const ADMIN_CUSTOMERS_ENDPOINTS = {
+  /** GET (list; `search, sort, direction, page, per_page`; sort one of `name, phone, orders_count, delivered_count, delivered_total, last_order_at`) */
+  LIST: '/v1/admin/customers',
+  /** GET (customer + aggregates + `orders` paginated through `?page=`) */
+  ITEM: (id: number) => `/v1/admin/customers/${id}`,
+} as const;

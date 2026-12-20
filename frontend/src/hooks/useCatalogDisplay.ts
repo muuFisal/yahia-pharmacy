@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useBranding } from '@/hooks/useBranding'
-import { formatMoney } from './money'
+import { formatMoney } from '@/lib/money/money'
 
 export interface CatalogDisplay {
   locale: string

@@ -16,6 +16,8 @@ import authAr from '../locales/ar/auth.json';
 import authEn from '../locales/en/auth.json';
 import dashboardAr from '../locales/ar/dashboard.json';
 import dashboardEn from '../locales/en/dashboard.json';
+import cartAr from '../locales/ar/cart.json';
+import cartEn from '../locales/en/cart.json';
 
 const resources = {
   ar: {
@@ -26,6 +28,7 @@ const resources = {
     content: contentAr,
     auth: authAr,
     dashboard: dashboardAr,
+    cart: cartAr,
   },
   en: {
     common: commonEn,
@@ -35,6 +38,7 @@ const resources = {
     content: contentEn,
     auth: authEn,
     dashboard: dashboardEn,
+    cart: cartEn,
   },
 };
 
@@ -75,7 +79,7 @@ i18n
     lng: savedLang,
     fallbackLng: 'ar',
     defaultNS: 'common',
-    ns: ['common', 'home', 'products', 'auth', 'static', 'content', 'dashboard'],
+    ns: ['common', 'home', 'products', 'auth', 'static', 'content', 'dashboard', 'cart'],
     interpolation: {
       escapeValue: false,
     },

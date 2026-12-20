@@ -64,16 +64,6 @@
   "currency": "EGP",
   "whatsapp": {
     "notConfigured": "The WhatsApp number is not configured yet, please try again later",
-    "order": {
-      "greeting": "Hello, I would like to order this item from {{brand}} 💊:",
-      "product": "• Product: *{{name}}*",
-      "category": "• Category: {{category}}",
-      "offerPrice": "• Offer Price: *{{price}} {{currency}}* (was ~{{originalPrice}} {{currency}}~)",
-      "price": "• Price: *{{price}} {{currency}}*",
-      "code": "• SKU/ID: #{{id}}",
-      "note": "• Notes: {{note}}",
-      "confirm": "📍 Please confirm product availability and delivery details to my address."
-    },
     "prescription": "Hello, I would like to send my medical prescription 📋 for preparation and delivery to my address.\n\n(Prescription photo attached in next message)",
     "consultation": "Hello, I would like to consult the pharmacist regarding a medical inquiry or medication 🩺",
     "floatingLabel": "Chat with Pharmacist",

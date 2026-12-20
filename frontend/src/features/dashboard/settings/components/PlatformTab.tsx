@@ -58,7 +58,7 @@ export const PlatformTab: React.FC<SettingsTabProps> = ({ canUpdate, onSaved, on
     <SettingsFormShell onSubmit={save} isSubmitting={form.isSubmitting} isLoading={form.isLoading} canUpdate={canUpdate} error={error}>
       <FormSection title={t('settings.platform.orders')} description={t('settings.platform.ordersDescription')}>
         <Switch label={t('settings.platform.ordersEnabled')} description={t('settings.platform.ordersEnabledDescription')}
-          checked={values.orders_enabled} disabled={!canUpdate} onChange={(v) => setValue('orders_enabled', v)} />
+          checked={values.orders_enabled} disabled={!canUpdate} onChange={(v) => setValue('orders_enabled', v)} error={fieldError('orders_enabled')} />
         <TranslatableField label={t('settings.platform.disabledMessage')} name="orders_disabled_message" textarea
           value={values.orders_disabled_message} onChange={(v) => setValue('orders_disabled_message', v)}
           locales={locales} fieldError={fieldError} />

@@ -5,6 +5,8 @@ return [
         'dashboard' => ['overview' => 'Dashboard'],
         'staff' => ['staff' => 'Staff', 'roles' => 'Roles'],
         'catalog' => ['categories' => 'Categories', 'products' => 'Products'],
+        'orders' => ['orders' => 'Orders'],
+        'customers' => ['customers' => 'Customers'],
         'content' => ['pages' => 'Pages', 'faq_categories' => 'FAQ categories', 'faqs' => 'FAQs'],
         'settings' => [
             'identity' => 'Store identity',
@@ -25,6 +27,9 @@ return [
         'restore' => 'Restore',
         'force_delete' => 'Delete permanently',
         'view_stats' => 'View statistics',
+        'confirm' => 'Confirm',
+        'deliver' => 'Mark as delivered',
+        'cancel' => 'Cancel',
     ],
     'roles' => [
         'super-admin' => [

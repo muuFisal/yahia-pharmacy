@@ -1,6 +1,9 @@
 <?php
 
+use App\Enums\DiscountType;
 use App\Enums\DosageForm;
+use App\Enums\OrderSource;
+use App\Enums\OrderStatus;
 use App\Enums\OtpPurpose;
 use App\Enums\ProductSort;
 use App\Enums\SettingGroup;
@@ -19,5 +22,8 @@ return [
         'otp_purpose' => OtpPurpose::class,
         'setting_group' => SettingGroup::class,
         'staff_status' => StaffStatus::class,
+        'order_statuses' => OrderStatus::class,
+        'order_sources' => OrderSource::class,
+        'discount_types' => DiscountType::class,
     ],
 ];

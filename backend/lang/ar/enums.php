@@ -44,4 +44,18 @@ return [
         'price_desc' => 'السعر: من الأعلى للأقل',
         'discount' => 'أعلى خصم',
     ],
+    'order_status' => [
+        'new' => 'جديد',
+        'confirmed' => 'مؤكَّد',
+        'delivered' => 'تم التسليم',
+        'cancelled' => 'ملغي',
+    ],
+    'order_source' => [
+        'website' => 'الموقع',
+        'manual' => 'يدوي',
+    ],
+    'discount_type' => [
+        'fixed' => 'مبلغ ثابت',
+        'percent' => 'نسبة مئوية',
+    ],
 ];

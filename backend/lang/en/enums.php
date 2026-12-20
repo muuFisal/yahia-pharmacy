@@ -44,4 +44,18 @@ return [
         'price_desc' => 'Price: high to low',
         'discount' => 'Biggest discount',
     ],
+    'order_status' => [
+        'new' => 'New',
+        'confirmed' => 'Confirmed',
+        'delivered' => 'Delivered',
+        'cancelled' => 'Cancelled',
+    ],
+    'order_source' => [
+        'website' => 'Website',
+        'manual' => 'Manual',
+    ],
+    'discount_type' => [
+        'fixed' => 'Fixed amount',
+        'percent' => 'Percentage',
+    ],
 ];

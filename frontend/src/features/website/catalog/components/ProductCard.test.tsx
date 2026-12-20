@@ -54,30 +54,31 @@ describe('ProductCard', () => {
     expect(screen.getAllByRole('link').some((a) => a.getAttribute('href') === '/products/panadol-extra')).toBe(true)
   })
 
-  it('opens WhatsApp with the order message when in stock', () => {
+  it('has an add-to-cart button and no WhatsApp order button', () => {
     const open = vi.spyOn(window, 'open').mockImplementation(() => null)
     renderWithProviders(<ProductCard product={product()} />, { language: 'en', settings: settings() })
-    fireEvent.click(screen.getByRole('button', { name: /whatsapp/i }))
-    expect(open).toHaveBeenCalledTimes(1)
-    expect(decodeURIComponent(String(open.mock.calls[0][0]))).toContain('Panadol Extra')
+    expect(screen.queryByRole('button', { name: /whatsapp/i })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Add to cart' }))
+    expect(open).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'Added' })).toBeInTheDocument()
+    expect(JSON.parse(localStorage.getItem('cart_v1') ?? '{}').lines[0]).toMatchObject({ productId: 7, quantity: 1, expectedUnitPrice: '80.00' })
   })
 
-  it('disables the WhatsApp button and shows the chip when out of stock', () => {
-    const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+  it('disables add-to-cart when out of stock', () => {
     renderWithProviders(<ProductCard product={product({ in_stock: false })} />, { language: 'en', settings: settings() })
     expect(screen.getByText('Out of stock')).toBeInTheDocument()
-    const button = screen.getByRole('button', { name: /whatsapp|unavailable/i })
+    const button = screen.getByRole('button', { name: 'Unavailable' })
     expect(button).toBeDisabled()
     fireEvent.click(button)
-    expect(open).not.toHaveBeenCalled()
+    expect(localStorage.getItem('cart_v1')).toBeNull()
   })
 
-  it('disables ordering when orders are turned off', () => {
+  it('disables add-to-cart when orders are turned off', () => {
     renderWithProviders(<ProductCard product={product()} />, {
       language: 'en',
       settings: settings({ orders_enabled: false }),
     })
-    expect(screen.getByRole('button', { name: /whatsapp|unavailable/i })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Unavailable' })).toBeDisabled()
   })
 
   it('hides the struck price when the product is not an offer', () => {

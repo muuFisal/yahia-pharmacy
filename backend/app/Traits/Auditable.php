@@ -41,10 +41,10 @@ trait Auditable
         }
     }
 
-    /** Records a custom event (e.g. password_reset) with the values worth keeping. */
-    public function recordAuditEvent(string $event, array $values = []): void
+    /** Records a custom event (e.g. password_reset) with the values worth keeping, and optionally the values they replace. */
+    public function recordAuditEvent(string $event, array $values = [], ?array $old = null): void
     {
-        $this->writeAudit($event, null, $this->auditSnapshot($values));
+        $this->writeAudit($event, $old === null ? null : $this->auditSnapshot($old), $this->auditSnapshot($values));
     }
 
     /** @return array<string, mixed> */

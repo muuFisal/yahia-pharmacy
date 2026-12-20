@@ -1,0 +1,133 @@
+/*
+ * Printable invoice (A5 and 80 mm thermal). Imported only by InvoicePage.
+ *
+ * This file is the one place with hard ink colors: a printed invoice is black on white whatever
+ * the dashboard theme is, so the sheet defines its own custom properties instead of theme tokens.
+ * `InvoicePage` puts `invoice-a5` or `invoice-thermal` on <html> while it is mounted, and injects
+ * the @page size rule as a <style> element (see the note above the print block).
+ */
+
+html.invoice-a5,
+html.invoice-thermal,
+.invoice-sheet {
+  --invoice-ink: #000;
+  --invoice-paper: #fff;
+}
+
+.invoice-sheet {
+  position: relative;
+  box-sizing: border-box;
+  margin-inline: auto;
+  overflow: hidden;
+  color: var(--invoice-ink);
+  background: var(--invoice-paper);
+  line-height: 1.45;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.invoice-sheet *,
+.invoice-sheet *::before,
+.invoice-sheet *::after {
+  color: inherit;
+  border-color: var(--invoice-ink);
+}
+
+.invoice-sheet--a5 {
+  width: 148mm;
+  min-height: 210mm;
+  padding: 10mm;
+  font-size: 11pt;
+}
+
+.invoice-sheet--thermal {
+  width: 72mm;
+  padding: 2mm;
+  font-size: 9pt;
+}
+
+.invoice-sheet table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.invoice-sheet th,
+.invoice-sheet td {
+  padding: 1.5mm 1mm;
+  vertical-align: top;
+}
+
+.invoice-sheet thead th {
+  border-block-end: 1px solid var(--invoice-ink);
+  font-weight: 700;
+}
+
+.invoice-sheet tbody td {
+  border-block-end: 1px dotted var(--invoice-ink);
+}
+
+.invoice-sheet--thermal hr {
+  border: 0;
+  border-block-start: 1px dashed var(--invoice-ink);
+  margin-block: 1.5mm;
+}
+
+.invoice-watermark {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transform: rotate(-30deg);
+  font-size: 3.5rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  opacity: 0.18;
+  color: var(--invoice-ink);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.invoice-sheet--thermal .invoice-watermark {
+  font-size: 1.8rem;
+}
+
+/*
+ * The page size and margin (@page) are injected by InvoicePage as <style id="invoice-page-style">,
+ * because @page cannot be scoped by a selector. Thermal output (80mm auto height) must be checked
+ * on the real printer: drivers differ in how they cut and feed the roll.
+ */
+
+@media print {
+  html.invoice-a5,
+  html.invoice-thermal,
+  html.invoice-a5 body,
+  html.invoice-thermal body {
+    background: var(--invoice-paper);
+    color: var(--invoice-ink);
+  }
+
+  /* !important: `.dark .dark:bg-*` (0,2,0) and min-h-screen / p-4 would otherwise win and print a tinted or extra blank page. */
+  html .invoice-root {
+    min-height: 0 !important;
+    padding: 0 !important;
+    background: var(--invoice-paper) !important;
+  }
+
+  /* The page margin is set by @page, so the sheet drops its own padding and screen frame. */
+  .invoice-sheet {
+    width: auto;
+    min-height: 0;
+    padding: 0;
+    box-shadow: none;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .invoice-sheet--thermal {
+    width: auto;
+  }
+}

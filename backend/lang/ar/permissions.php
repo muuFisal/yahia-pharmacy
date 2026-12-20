@@ -5,6 +5,8 @@ return [
         'dashboard' => ['overview' => 'لوحة التحكم'],
         'staff' => ['staff' => 'الموظفون', 'roles' => 'الأدوار'],
         'catalog' => ['categories' => 'التصنيفات', 'products' => 'المنتجات'],
+        'orders' => ['orders' => 'الأوردرات'],
+        'customers' => ['customers' => 'العملاء'],
         'content' => ['pages' => 'الصفحات', 'faq_categories' => 'تصنيفات الأسئلة الشائعة', 'faqs' => 'الأسئلة الشائعة'],
         'settings' => [
             'identity' => 'هوية المتجر',
@@ -25,6 +27,9 @@ return [
         'restore' => 'استعادة',
         'force_delete' => 'حذف نهائي',
         'view_stats' => 'عرض الإحصائيات',
+        'confirm' => 'تأكيد',
+        'deliver' => 'تسليم',
+        'cancel' => 'إلغاء',
     ],
     'roles' => [
         'super-admin' => [

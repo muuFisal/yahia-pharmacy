@@ -12,6 +12,7 @@ import {
 } from '../app/context'
 import type { StorefrontSettings } from '../app/context'
 import { DESIGN_TOKENS } from '../theme/tokens'
+import { CartProvider } from '../features/website/cart/state/CartProvider'
 
 interface RenderOptions {
   route?: string
@@ -45,7 +46,9 @@ export function renderWithProviders(
                   refreshSettings,
                 }}
               >
-                <MemoryRouter initialEntries={[route]}>{ui}</MemoryRouter>
+                <CartProvider>
+                  <MemoryRouter initialEntries={[route]}>{ui}</MemoryRouter>
+                </CartProvider>
               </BrandingContext.Provider>
             </FontContext.Provider>
           </LanguageContext.Provider>

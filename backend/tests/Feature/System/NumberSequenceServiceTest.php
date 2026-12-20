@@ -83,7 +83,7 @@ class NumberSequenceServiceTest extends TestCase
         $this->service()->next('product_sku');
         $this->seed(NumberSequenceSeeder::class);
 
-        $this->assertDatabaseCount('number_sequences', 1);
+        $this->assertDatabaseCount('number_sequences', count(config('sequences')));
         $this->assertDatabaseHas('number_sequences', ['key' => 'product_sku', 'next_value' => 3]);
         $this->assertSame('P-000003', $this->service()->next('product_sku'));
     }

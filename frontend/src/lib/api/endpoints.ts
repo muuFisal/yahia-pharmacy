@@ -43,6 +43,8 @@ export const API_ENDPOINTS = {
     CATEGORY: (slug: string) => `/v1/storefront/categories/${encodeURIComponent(slug)}`,
     /** GET — Catalog facets (price range) */
     CATALOG_FACETS: '/v1/storefront/catalog/facets',
+    /** POST — Place a website order (public, throttled, idempotent via the Idempotency-Key header) */
+    ORDERS: '/v1/storefront/orders',
   },
 
 } as const;

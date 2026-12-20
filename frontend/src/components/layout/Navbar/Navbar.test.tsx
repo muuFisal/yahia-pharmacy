@@ -75,4 +75,9 @@ describe('Navbar', () => {
     expect(menu).toHaveAttribute('aria-hidden', 'true')
     expect(menu).toHaveClass('pointer-events-none')
   })
+
+  it('shows the cart icon next to the language and theme switchers', () => {
+    renderWithProviders(<Navbar />, { route: '/', language: 'en' })
+    expect(screen.getByRole('button', { name: i18n.t('cart:open') })).toBeInTheDocument()
+  })
 })

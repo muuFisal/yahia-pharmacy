@@ -59,6 +59,11 @@ class AppServiceProvider extends ServiceProvider
 
             return $limits;
         });
+        // Distinct keys: Laravel hashes limiter name + key into one counter, so equal keys would share a single bucket.
+        RateLimiter::for('storefront-orders', fn (Request $request) => [
+            Limit::perMinute(5)->by('ip:minute:'.$request->ip()),
+            Limit::perHour(20)->by('ip:hour:'.$request->ip()),
+        ]);
         RateLimiter::for('admin-password', fn (Request $request) => Limit::perMinute(10)->by('ip:'.$request->ip()));
         RateLimiter::for('admin-change-password', fn (Request $request) => Limit::perMinute(5)->by('admin:'.($request->user('admin')?->getAuthIdentifier() ?? $request->ip())));
     }

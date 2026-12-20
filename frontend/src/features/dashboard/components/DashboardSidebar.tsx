@@ -6,12 +6,16 @@ import { useBranding } from '@/hooks/useBranding';
 import { cn } from '@/lib/cn';
 import { usePermissions } from '@/hooks/usePermissions';
 import { DASHBOARD_NAV_ITEMS } from '../dashboard.routes';
+import { useNewOrders } from '../orders/context/NewOrdersContext';
+
+const MAX_BADGE = 99;
 
 export const DashboardSidebar: React.FC = () => {
   const { t } = useTranslation();
   const { isCollapsed, setIsCollapsed, isMobileOpen, setIsMobileOpen } = useDashboard();
   const { brandName, settings } = useBranding();
   const { hasPermission, hasAnyPermission } = usePermissions();
+  const { count: newOrders } = useNewOrders();
 
   const navItems = DASHBOARD_NAV_ITEMS.filter((item) =>
     Array.isArray(item.permission)
@@ -24,6 +28,7 @@ export const DashboardSidebar: React.FC = () => {
     end: item.path === '/admin/dashboard',
     groupKey: item.groupKey ?? null,
     group: item.groupKey ? t(item.groupKey) : null,
+    badge: item.badge === 'newOrders' ? newOrders : 0,
   }));
 
   const sidebarContent = (
@@ -76,7 +81,7 @@ export const DashboardSidebar: React.FC = () => {
             onClick={() => setIsMobileOpen(false)}
             className={({ isActive }) =>
               cn(
-                'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200',
+                'relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200',
                 isActive
                   ? 'bg-primary text-white shadow-md shadow-primary/25'
                   : 'text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-hover hover:text-on-surface'
@@ -84,10 +89,21 @@ export const DashboardSidebar: React.FC = () => {
             }
             title={isCollapsed ? item.label : undefined}
           >
-            <span className="material-symbols-outlined text-icon-lg shrink-0">
+            <span aria-hidden="true" className="material-symbols-outlined text-icon-lg shrink-0">
               {item.icon}
             </span>
-            {!isCollapsed && <span className="truncate">{item.label}</span>}
+            {!isCollapsed ? <span className="truncate">{item.label}</span> : <span className="sr-only">{item.label}</span>}
+            {item.badge > 0 && (
+              <span
+                className={cn(
+                  'flex h-5 min-w-5 items-center justify-center rounded-full bg-error-accent px-1.5 text-3xs font-bold text-white',
+                  isCollapsed ? 'absolute end-1 top-1' : 'ms-auto',
+                )}
+              >
+                <span aria-hidden="true">{item.badge > MAX_BADGE ? `${MAX_BADGE}+` : item.badge}</span>
+                <span className="sr-only">{t('dashboard:orders.badge', { count: item.badge })}</span>
+              </span>
+            )}
           </NavLink>
           </React.Fragment>
         ))}

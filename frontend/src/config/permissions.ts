@@ -81,6 +81,20 @@ export const PERMISSIONS = {
     PRODUCTS_FORCE_DELETE: 'catalog.products.force_delete',
     PRODUCTS_VIEW_STATS: 'catalog.products.view_stats',
   },
+  ORDERS: {
+    LIST: 'orders.orders.list',
+    VIEW: 'orders.orders.view',
+    CREATE: 'orders.orders.create',
+    UPDATE: 'orders.orders.update',
+    CONFIRM: 'orders.orders.confirm',
+    DELIVER: 'orders.orders.deliver',
+    CANCEL: 'orders.orders.cancel',
+    VIEW_STATS: 'orders.orders.view_stats',
+  },
+  CUSTOMERS: {
+    LIST: 'customers.customers.list',
+    VIEW: 'customers.customers.view',
+  },
   SYSTEM: {
     AUDIT_LOGS_LIST: 'system.audit_logs.list',
   },

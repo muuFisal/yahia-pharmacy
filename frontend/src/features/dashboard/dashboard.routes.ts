@@ -10,6 +10,8 @@ export interface DashboardRouteConfig {
   permission: PermissionKey | PermissionKey[];
   /** Optional sidebar group heading (i18n key); consecutive items share one heading. */
   groupKey?: string;
+  /** Shows a live count badge on the item (fed by the dashboard's poller). */
+  badge?: 'newOrders';
 }
 
 export const DASHBOARD_NAV_ITEMS: DashboardRouteConfig[] = [
@@ -65,6 +67,21 @@ export const DASHBOARD_NAV_ITEMS: DashboardRouteConfig[] = [
     icon: 'medication',
     permission: PERMISSIONS.CATALOG.PRODUCTS_LIST,
     groupKey: 'dashboard:nav.groups.catalog',
+  },
+  {
+    path: '/admin/dashboard/orders',
+    labelKey: 'dashboard:nav.orders',
+    icon: 'receipt_long',
+    permission: PERMISSIONS.ORDERS.LIST,
+    groupKey: 'dashboard:nav.groups.sales',
+    badge: 'newOrders',
+  },
+  {
+    path: '/admin/dashboard/customers',
+    labelKey: 'dashboard:nav.customers',
+    icon: 'group',
+    permission: PERMISSIONS.CUSTOMERS.LIST,
+    groupKey: 'dashboard:nav.groups.sales',
   },
   {
     path: '/admin/dashboard/settings',

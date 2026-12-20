@@ -74,24 +74,23 @@ describe('ProductDetailsPage', () => {
     expect(await screen.findByText('Related item')).toBeInTheDocument()
   })
 
-  it('opens WhatsApp with the order message', async () => {
+  it('adds the product to the cart', async () => {
     const open = vi.spyOn(window, 'open').mockImplementation(() => null)
     api.getProduct.mockResolvedValue(product())
     renderPage()
     const button = await screen.findByTestId('order-button')
     fireEvent.click(button)
-    expect(open).toHaveBeenCalledTimes(1)
-    expect(decodeURIComponent(String(open.mock.calls[0][0]))).toContain('Panadol Extra')
+    expect(open).not.toHaveBeenCalled()
+    expect(JSON.parse(localStorage.getItem('cart_v1') ?? '{}').lines[0]).toMatchObject({ productId: 7, slug: 'p-7' })
   })
 
   it('disables the order button when the product is out of stock', async () => {
-    const open = vi.spyOn(window, 'open').mockImplementation(() => null)
     api.getProduct.mockResolvedValue(product({ in_stock: false }))
     renderPage()
     const button = await screen.findByTestId('order-button')
     expect(button).toBeDisabled()
     fireEvent.click(button)
-    expect(open).not.toHaveBeenCalled()
+    expect(localStorage.getItem('cart_v1')).toBeNull()
     expect(screen.getAllByText('Out of stock').length).toBeGreaterThan(0)
   })
 

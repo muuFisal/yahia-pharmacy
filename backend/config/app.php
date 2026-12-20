@@ -68,6 +68,13 @@ return [
     'timezone' => 'UTC',
 
     /*
+    | Business timezone: only used to bound "today" / "this month" reporting windows.
+    | Timestamps are always stored in UTC.
+    */
+
+    'business_timezone' => env('APP_BUSINESS_TIMEZONE', 'Africa/Cairo'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------

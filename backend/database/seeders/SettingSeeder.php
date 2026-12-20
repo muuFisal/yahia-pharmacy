@@ -38,7 +38,7 @@ class SettingSeeder extends Seeder
                 'default_delivery_fee' => '0.00',
                 'min_order_amount' => '0.00',
                 'currency_label' => ['ar' => 'ج.م', 'en' => 'EGP'],
-                'orders_enabled' => true,
+                'orders_enabled' => $phone !== '',
             ],
             'announcement' => [
                 'enabled' => true,

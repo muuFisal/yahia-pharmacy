@@ -2,7 +2,7 @@ import React from 'react'
 import { useTranslation } from 'react-i18next'
 import type { StorefrontCategory } from '../api/catalog.types'
 import type { CatalogQueryState } from '../hooks/useCatalogQuery'
-import { useCatalogDisplay } from '../lib/useCatalogDisplay'
+import { useCatalogDisplay } from '@/hooks/useCatalogDisplay'
 
 interface Chip {
   id: string

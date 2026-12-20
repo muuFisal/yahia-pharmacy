@@ -30,7 +30,12 @@ const contact = {
 };
 const announcement = { enabled: true, items: [{ ar: 'عرض', en: 'Offer' }] };
 
-const bodies: Record<string, unknown> = { identity, contact, announcement };
+const platform = {
+  orders_whatsapp_phone: null, default_delivery_fee: '0.00', min_order_amount: '0.00',
+  currency_label: { ar: 'ج.م', en: 'EGP' }, orders_enabled: false, orders_disabled_message: {},
+};
+
+const bodies: Record<string, unknown> = { identity, contact, announcement, platform };
 const validationError = (errors: Record<string, string[]>) => ({
   isAxiosError: true, message: 'Request failed',
   response: { status: 422, data: { status: false, code: 'VALIDATION_ERROR', message: 'The given data was invalid.', errors } },
@@ -95,6 +100,18 @@ describe('SettingsPage', () => {
     expect(body.social).toMatchObject({ facebook: 'https://facebook.com/y', x: '' });
     expect(body.address).toEqual({ ar: '', en: '' });
     await waitFor(() => expect(refreshSettings).toHaveBeenCalledTimes(1));
+  });
+
+  it('shows_the_orders_enabled_422_under_the_switch_and_does_not_report_success', async () => {
+    post.mockRejectedValue(validationError({ orders_enabled: ['Online orders cannot be enabled without an orders WhatsApp number.'] }));
+    const refreshSettings = vi.fn().mockResolvedValue(undefined);
+    open('platform', [PERMISSIONS.SETTINGS.PLATFORM_VIEW, PERMISSIONS.SETTINGS.PLATFORM_UPDATE], { refreshSettings });
+    fireEvent.click(await screen.findByRole('switch'));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    const alert = await screen.findByText('Online orders cannot be enabled without an orders WhatsApp number.');
+    expect(alert).toHaveAttribute('role', 'alert');
+    expect(screen.getByRole('switch')).toHaveAttribute('aria-describedby', alert.id);
+    expect(refreshSettings).not.toHaveBeenCalled();
   });
 
   it('saves_identity_as_multipart_with_translations_colors_and_image_removal', async () => {

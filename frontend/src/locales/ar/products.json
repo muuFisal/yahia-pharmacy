@@ -3,8 +3,6 @@
   "subtitle": "تصفح وابحث في كافة الأدوية ومستحضرات العناية والمستلزمات الطبية",
   "searchPlaceholder": "الاسم، المادة الفعالة، الماركة...",
   "inStock": "متوفر للتوصيل",
-  "orderOfferWhatsApp": "طلب العرض واتساب",
-  "orderWhatsApp": "طلب عبر واتساب",
   "filters": {
     "title": "فلترة المنتجات",
     "searchLabel": "البحث في الأدوية",
@@ -55,7 +53,6 @@
   "prescriptionCta": "عندك روشتة؟ اطلبها مباشرة",
   "rxChip": "وصفة طبية",
   "outOfStock": "غير متوفر",
-  "orderUnavailable": "غير متاح",
   "badge": {
     "discount": "خصم {{percent}}%",
     "bestSeller": "الأكثر مبيعاً",

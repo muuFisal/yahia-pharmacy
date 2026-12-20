@@ -37,6 +37,15 @@ const tree = (
   </Routes>
 );
 
+const bareTree = (
+  <Routes>
+    <Route path="/admin/login" element={<div>LOGIN_PAGE</div>} />
+    <Route path="/admin/dashboard/print" element={<DashboardLayout bare />}>
+      <Route index element={<div>OUTLET_CONTENT</div>} />
+    </Route>
+  </Routes>
+);
+
 describe('DashboardLayout', () => {
   beforeEach(() => {
     get.mockReset();
@@ -60,6 +69,33 @@ describe('DashboardLayout', () => {
     expect(screen.queryByText('OUTLET_CONTENT')).not.toBeInTheDocument();
     expect(await screen.findByText('OUTLET_CONTENT')).toBeInTheDocument();
     expect(screen.getAllByText('Sara Admin').length).toBeGreaterThan(0);
+  });
+
+  it('bare_layout_keeps_the_auth_guard_but_drops_the_sidebar_and_navbar', async () => {
+    authStorage.setAccessToken('t1');
+    get.mockResolvedValue({ data: { status: true, code: 200, message: 'ok', data: user } });
+    renderWithProviders(bareTree, { route: '/admin/dashboard/print' });
+
+    expect(await screen.findByText('OUTLET_CONTENT')).toBeInTheDocument();
+    expect(screen.queryByText('Sara Admin')).not.toBeInTheDocument();
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+    expect(get).toHaveBeenCalled();
+  });
+
+  it('bare_layout_never_polls_new_orders_even_with_the_list_permission', async () => {
+    authStorage.setAccessToken('t1');
+    get.mockResolvedValue({ data: { status: true, code: 200, message: 'ok', data: { ...user, permissions: ['orders.orders.list', 'orders.orders.view'] } } });
+    renderWithProviders(bareTree, { route: '/admin/dashboard/print' });
+
+    expect(await screen.findByText('OUTLET_CONTENT')).toBeInTheDocument();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(get.mock.calls.filter(([url]) => url === '/v1/admin/orders/new-count')).toHaveLength(0);
+  });
+
+  it('bare_layout_redirects_guests_to_login', async () => {
+    renderWithProviders(bareTree, { route: '/admin/dashboard/print' });
+    expect(await screen.findByText('LOGIN_PAGE')).toBeInTheDocument();
+    expect(screen.queryByText('OUTLET_CONTENT')).not.toBeInTheDocument();
   });
 
   it('restores_session_from_cookie_when_no_token', async () => {
@@ -123,5 +159,34 @@ describe('DashboardLayout', () => {
     fireEvent.click(await screen.findByText('إعادة المحاولة'));
     expect(await screen.findByText('OUTLET_CONTENT')).toBeInTheDocument();
     expect(get).toHaveBeenCalledTimes(2);
+  });
+
+  describe('new-order poller', () => {
+    const NEW_COUNT = '/v1/admin/orders/new-count';
+    const boot = (permissions: string[]) => {
+      authStorage.setAccessToken('t1');
+      get.mockImplementation((url: string) =>
+        Promise.resolve({
+          data: { status: true, code: 200, message: 'ok', data: url === NEW_COUNT ? { count: 2 } : { ...user, permissions } },
+        }),
+      );
+      renderWithProviders(tree, { route: '/admin/dashboard', language: 'en' });
+    };
+    const newCountCalls = () => get.mock.calls.filter(([url]) => url === NEW_COUNT);
+
+    it('polls once and shows the badge with orders.orders.list', async () => {
+      boot(['dashboard.overview.view', 'orders.orders.list']);
+      expect(await screen.findByText('OUTLET_CONTENT')).toBeInTheDocument();
+      expect(await screen.findByText('2 new orders')).toBeInTheDocument();
+      expect(newCountCalls()).toHaveLength(1);
+    });
+
+    it('makes no new-count request without orders.orders.list', async () => {
+      boot(['dashboard.overview.view']);
+      expect(await screen.findByText('OUTLET_CONTENT')).toBeInTheDocument();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(newCountCalls()).toHaveLength(0);
+      expect(screen.queryByText(/new orders/)).not.toBeInTheDocument();
+    });
   });
 });

@@ -273,12 +273,32 @@ class AdminSettingsTest extends TestCase
         $this->assertSame($super->id, $setting->updated_by);
         $this->assertDatabaseHas('audit_logs', ['auditable_type' => $setting->getMorphClass(), 'auditable_id' => $setting->id, 'event' => 'created', 'actor_id' => $super->id]);
 
-        $this->as($super)->postJson(self::BASE.'/platform', ['orders_enabled' => true])->assertOk();
+        $this->as($super)->postJson(self::BASE.'/platform', ['orders_enabled' => true, 'orders_whatsapp_phone' => '01012345678'])->assertOk();
         $this->assertSame(1, AuditLog::where('auditable_id', $setting->id)->where('event', 'updated')->count());
 
         // Re-sending the same value writes nothing.
         $this->as($super)->postJson(self::BASE.'/platform', ['orders_enabled' => true])->assertOk();
         $this->assertSame(1, AuditLog::where('auditable_id', $setting->id)->where('event', 'updated')->count());
+    }
+
+    public function test_orders_cannot_be_enabled_without_a_whatsapp_phone(): void
+    {
+        $super = $this->superAdmin();
+
+        // Enabling with no phone anywhere is refused (the seeded default has no phone in tests).
+        $this->as($super)->postJson(self::BASE.'/platform', ['orders_enabled' => false, 'orders_whatsapp_phone' => null])->assertOk();
+        $this->as($super)->postJson(self::BASE.'/platform', ['orders_enabled' => true])
+            ->assertStatus(422)->assertJsonValidationErrors('orders_enabled');
+        $this->as($super)->postJson(self::BASE.'/platform', ['orders_enabled' => true, 'orders_whatsapp_phone' => ''])
+            ->assertStatus(422)->assertJsonValidationErrors('orders_enabled');
+
+        // With a phone, enabling works; clearing the phone while enabled is refused (single-key update).
+        $this->as($super)->postJson(self::BASE.'/platform', ['orders_enabled' => true, 'orders_whatsapp_phone' => '01012345678'])->assertOk();
+        $this->as($super)->postJson(self::BASE.'/platform', ['orders_whatsapp_phone' => null])
+            ->assertStatus(422)->assertJsonValidationErrors('orders_enabled');
+
+        // Disabling and clearing together is fine.
+        $this->as($super)->postJson(self::BASE.'/platform', ['orders_enabled' => false, 'orders_whatsapp_phone' => null])->assertOk();
     }
 
     public function test_translation_keys_must_be_active_locales(): void

@@ -6,6 +6,7 @@ import NavLinks from './NavLinks';
 import ThemeSwitcher from './ThemeSwitcher';
 import LanguageSwitcher from './LanguageSwitcher';
 import { useBranding } from '../../../hooks/useBranding';
+import { CartIcon } from '../../../features/website/cart/components/CartIcon';
 
 export const Navbar: React.FC = () => {
   const { t } = useTranslation();
@@ -156,6 +157,7 @@ export const Navbar: React.FC = () => {
 
           {/* End Actions */}
           <div className="flex items-center gap-1.5 sm:gap-2">
+            <CartIcon />
             <LanguageSwitcher />
             <ThemeSwitcher />
           </div>

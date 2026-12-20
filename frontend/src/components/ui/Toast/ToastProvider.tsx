@@ -1,12 +1,13 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../../lib/cn';
-import { ToastContext, type ToastType } from './ToastContext';
+import { ToastContext, type ToastAction, type ToastType } from './ToastContext';
 
 interface Toast {
   id: string;
   message: string;
   type: ToastType;
+  action?: ToastAction;
 }
 
 const TOAST_ICONS: Record<ToastType, string> = {
@@ -26,9 +27,9 @@ const TOAST_STYLES: Record<ToastType, string> = {
 export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [toasts, setToasts] = useState<Toast[]>([]);
 
-  const showToast = useCallback((message: string, type: ToastType = 'success') => {
+  const showToast = useCallback((message: string, type: ToastType = 'success', action?: ToastAction) => {
     const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    setToasts(prev => [...prev, { id, message, type }]);
+    setToasts(prev => [...prev, { id, message, type, action }]);
   }, []);
 
   const removeToast = useCallback((id: string) => {
@@ -56,14 +57,14 @@ const ToastItem: React.FC<{ toast: Toast; onRemove: (id: string) => void }> = ({
     // Trigger enter animation
     requestAnimationFrame(() => setIsVisible(true));
 
-    // Auto-dismiss after 3s
+    // Auto-dismiss after 3s (8s when the toast carries an action the admin may want to click)
     const timer = setTimeout(() => {
       setIsLeaving(true);
       setTimeout(() => onRemove(toast.id), 300);
-    }, 3000);
+    }, toast.action ? 8000 : 3000);
 
     return () => clearTimeout(timer);
-  }, [toast.id, onRemove]);
+  }, [toast.id, toast.action, onRemove]);
 
   const { t } = useTranslation();
   const isError = toast.type === 'error';
@@ -84,6 +85,19 @@ const ToastItem: React.FC<{ toast: Toast; onRemove: (id: string) => void }> = ({
         {TOAST_ICONS[toast.type]}
       </span>
       <span className="font-label-md text-sm flex-1">{toast.message}</span>
+      {toast.action && (
+        <button
+          type="button"
+          onClick={() => {
+            toast.action?.onClick();
+            setIsLeaving(true);
+            setTimeout(() => onRemove(toast.id), 300);
+          }}
+          className="shrink-0 rounded-lg bg-white/20 px-3 py-1 text-xs font-bold hover:bg-white/30 transition-colors"
+        >
+          {toast.action.label}
+        </button>
+      )}
       <button
         onClick={() => {
           setIsLeaving(true);

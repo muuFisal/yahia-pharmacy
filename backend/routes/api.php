@@ -11,6 +11,9 @@ use App\Http\Controllers\Api\Admin\Catalog\ProductImageController as AdminProduc
 use App\Http\Controllers\Api\Admin\Content\FaqCategoryController;
 use App\Http\Controllers\Api\Admin\Content\FaqController;
 use App\Http\Controllers\Api\Admin\Content\PageController as AdminPageController;
+use App\Http\Controllers\Api\Admin\Customers\CustomerController as AdminCustomerController;
+use App\Http\Controllers\Api\Admin\Orders\OrderController as AdminOrderController;
+use App\Http\Controllers\Api\Admin\Orders\OrderStatusController as AdminOrderStatusController;
 use App\Http\Controllers\Api\Admin\Settings\SettingController;
 use App\Http\Controllers\Api\Admin\Staff\PermissionController;
 use App\Http\Controllers\Api\Admin\Staff\RoleController;
@@ -18,6 +21,7 @@ use App\Http\Controllers\Api\Admin\Staff\StaffController;
 use App\Http\Controllers\Api\Storefront\CatalogFacetsController;
 use App\Http\Controllers\Api\Storefront\CategoryController as StorefrontCategoryController;
 use App\Http\Controllers\Api\Storefront\FaqController as StorefrontFaqController;
+use App\Http\Controllers\Api\Storefront\OrderController as StorefrontOrderController;
 use App\Http\Controllers\Api\Storefront\PageController as StorefrontPageController;
 use App\Http\Controllers\Api\Storefront\ProductController as StorefrontProductController;
 use App\Http\Controllers\Api\Storefront\StorefrontSettingsController;
@@ -41,6 +45,7 @@ Route::prefix('v1')->group(function (): void {
     Route::get('storefront/products', [StorefrontProductController::class, 'index']);
     Route::get('storefront/products/{slug}', [StorefrontProductController::class, 'show'])->where('slug', '[a-z0-9-]+');
     Route::get('storefront/catalog/facets', CatalogFacetsController::class);
+    Route::post('storefront/orders', [StorefrontOrderController::class, 'store'])->middleware('throttle:storefront-orders');
     Route::get('storefront/pages', [StorefrontPageController::class, 'index']);
     Route::get('storefront/pages/{slug}', [StorefrontPageController::class, 'show'])->where('slug', '[a-z0-9-]+');
 
@@ -122,6 +127,25 @@ Route::prefix('v1')->group(function (): void {
             Route::delete('{id}', [FaqController::class, 'destroy'])->middleware('permission:content.faqs.delete');
             Route::post('{id}/restore', [FaqController::class, 'restore'])->middleware('permission:content.faqs.restore');
             Route::delete('{id}/force', [FaqController::class, 'forceDestroy'])->middleware('permission:content.faqs.force_delete');
+        });
+
+        // Orders are financial records: there is deliberately NO delete route (cancelling replaces deletion).
+        Route::prefix('orders')->whereNumber('id')->group(function (): void {
+            // Static segments first, so they can never be captured by '{id}'.
+            Route::get('metrics', [AdminOrderController::class, 'metrics'])->middleware('permission:orders.orders.view_stats');
+            Route::get('new-count', [AdminOrderController::class, 'newCount'])->middleware('permission:orders.orders.list');
+            Route::get('/', [AdminOrderController::class, 'index'])->middleware('permission:orders.orders.list');
+            Route::post('/', [AdminOrderController::class, 'store'])->middleware('permission:orders.orders.create');
+            Route::get('{id}', [AdminOrderController::class, 'show'])->middleware('permission:orders.orders.view');
+            Route::put('{id}', [AdminOrderController::class, 'update'])->middleware('permission:orders.orders.update');
+            Route::post('{id}/confirm', [AdminOrderStatusController::class, 'confirm'])->middleware('permission:orders.orders.confirm');
+            Route::post('{id}/deliver', [AdminOrderStatusController::class, 'deliver'])->middleware('permission:orders.orders.deliver');
+            Route::post('{id}/cancel', [AdminOrderStatusController::class, 'cancel'])->middleware('permission:orders.orders.cancel');
+        });
+
+        Route::prefix('customers')->whereNumber('id')->group(function (): void {
+            Route::get('/', [AdminCustomerController::class, 'index'])->middleware('permission:customers.customers.list');
+            Route::get('{id}', [AdminCustomerController::class, 'show'])->middleware('permission:customers.customers.view');
         });
 
         Route::prefix('catalog/categories')->whereNumber('id')->group(function (): void {

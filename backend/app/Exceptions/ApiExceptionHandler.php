@@ -2,6 +2,7 @@
 
 namespace App\Exceptions;
 
+use App\Exceptions\Orders\OrderRejectedException;
 use App\Helpers\ApiResponse;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -25,6 +26,8 @@ use Throwable;
  * | TOO_MANY_REQUESTS 429 (+ Retry-After) | SERVER_ERROR 500 | HTTP_<status> for other abort(4xx) calls.
  * ACCOUNT_DISABLED 403: the admin was deactivated or deleted. Clients must clear the session and force-logout
  * (not retry or refresh); raised by the admin.active middleware, login and refresh.
+ * OrderRejectedException: 422 (409 IDEMPOTENCY_CONFLICT) with code PRICE_CHANGED | PRODUCTS_UNAVAILABLE | ORDERS_DISABLED | BELOW_MINIMUM
+ * and `data` = {code, ...details}.
  */
 class ApiExceptionHandler
 {
@@ -47,6 +50,10 @@ class ApiExceptionHandler
             $payload['errors'] = $e->errors();
 
             return response()->json($payload, 422);
+        }
+
+        if ($e instanceof OrderRejectedException) {
+            return ApiResponse::sendResponse($e->status, $e->getMessage(), ['code' => $e->errorCode] + $e->payload, null, $e->errorCode);
         }
 
         if ($e instanceof AuthenticationException) {

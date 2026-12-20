@@ -49,5 +49,6 @@ class PruningTest extends TestCase
         $this->assertStringContainsString('sanctum:prune-expired --hours=24', $commands);
         $this->assertStringContainsString('model:prune', $commands);
         $this->assertStringContainsString('otp:clean', $commands);
+        $this->assertStringContainsString('OrderIdempotencyKey', $commands);
     }
 }

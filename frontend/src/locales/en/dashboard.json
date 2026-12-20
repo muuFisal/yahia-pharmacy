@@ -11,12 +11,15 @@
     "pages": "Pages",
     "groups": {
       "content": "Content",
-      "catalog": "Catalog"
+      "catalog": "Catalog",
+      "sales": "Sales"
     },
     "faqs": "FAQs",
     "faqCategories": "FAQ categories",
     "categories": "Categories",
-    "products": "Products"
+    "products": "Products",
+    "orders": "Orders",
+    "customers": "Customers"
   },
   "login": {
     "title": "Administrator Login",
@@ -828,6 +831,249 @@
         "confirmTitle": "Delete image",
         "confirmMessage": "This image will be removed from the gallery for good."
       }
+    }
+  },
+  "customers": {
+    "title": "Customers",
+    "subtitle": "Everyone who ordered, with their delivered totals",
+    "empty": "No customers yet",
+    "emptyFiltered": "No customers match your search",
+    "forbidden": "You are not allowed to view customers",
+    "loadFailed": "Could not load the customers",
+    "searchLabel": "Search customers",
+    "search": "Search name or phone",
+    "columns": {
+      "name": "Customer",
+      "phone": "Phone",
+      "orders_count": "Orders",
+      "delivered_count": "Delivered",
+      "delivered_total": "Delivered total",
+      "last_order_at": "Last order"
+    },
+    "stats": {
+      "orders_count": "Orders",
+      "delivered_count": "Delivered orders",
+      "delivered_total": "Delivered total",
+      "last_order_at": "Last order"
+    },
+    "details": {
+      "forbidden": "You are not allowed to view this customer",
+      "notFound": "This customer was not found",
+      "loadFailed": "Could not load the customer",
+      "whatsapp": "Open WhatsApp",
+      "back": "Back to customers",
+      "summary": "Customer summary",
+      "lastAddress": "Last delivery address",
+      "orders": "Orders",
+      "noOrders": "This customer has no orders yet"
+    }
+  },
+  "orders": {
+    "title": "Orders",
+    "subtitle": "Track website and manual orders from new to delivered",
+    "empty": "No orders yet",
+    "emptyFiltered": "No orders match these filters",
+    "forbidden": "You are not allowed to view orders",
+    "loadFailed": "Could not load the orders",
+    "searchLabel": "Search orders",
+    "search": "Search number, customer or phone",
+    "badge_one": "{{count}} new order",
+    "badge_other": "{{count}} new orders",
+    "tabs": {
+      "label": "Order status",
+      "all": "All",
+      "new": "New",
+      "confirmed": "Confirmed",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled"
+    },
+    "status": {
+      "new": "New",
+      "confirmed": "Confirmed",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled"
+    },
+    "sources": {
+      "website": "Website",
+      "manual": "Manual"
+    },
+    "filters": {
+      "source": "Order source",
+      "allSources": "All sources",
+      "dateFrom": "From date",
+      "dateTo": "To date"
+    },
+    "columns": {
+      "number": "Order",
+      "customer": "Customer",
+      "phone": "Phone",
+      "items": "Items",
+      "total": "Total",
+      "status": "Status",
+      "date": "Date",
+      "source": "Source"
+    },
+    "metrics": {
+      "title": "Order statistics",
+      "failed": "Could not load the statistics",
+      "today_count": "Today",
+      "new_count": "New orders",
+      "delivered_this_month": "Delivered this month",
+      "delivered_revenue_this_month": "Delivered revenue this month"
+    },
+    "sound": {
+      "mute": "Mute new-order sound",
+      "unmute": "Unmute new-order sound"
+    },
+    "alert": {
+      "title": "New order received",
+      "view": "View orders"
+    },
+    "details": {
+      "forbidden": "You are not allowed to view this order",
+      "notFound": "This order was not found",
+      "loadFailed": "Could not load the order",
+      "whatsapp": "Open customer WhatsApp",
+      "printInvoice": "Print invoice",
+      "back": "Back to orders",
+      "readOnly": "This order can no longer be edited.",
+      "noEditPermission": "You are not allowed to edit this order.",
+      "cancelReason": "Cancellation reason",
+      "pricing": "Pricing",
+      "deliveryAndNotes": "Delivery and notes",
+      "adminNotes": "Internal notes",
+      "save": "Save changes",
+      "saving": "Saving...",
+      "saved": "The order was saved",
+      "discard": "Discard changes"
+    },
+    "customer": {
+      "name": "Customer name",
+      "phone": "Phone",
+      "address": "Delivery address",
+      "notes": "Customer notes"
+    },
+    "items": {
+      "title": "Items",
+      "product": "Product",
+      "unitPrice": "Unit price",
+      "quantity": "Quantity",
+      "lineTotal": "Total",
+      "actions": "Remove",
+      "empty": "No items yet",
+      "prescription": "Prescription",
+      "unavailable": "No longer available",
+      "quantityFor": "Quantity of {{name}}",
+      "remove": "Remove {{name}}"
+    },
+    "picker": {
+      "label": "Add a product",
+      "placeholder": "Search by name or code",
+      "searching": "Searching...",
+      "empty": "No available product matches",
+      "failed": "Could not search the products",
+      "retry": "Retry"
+    },
+    "discount": {
+      "type": "Discount type",
+      "none": "No discount",
+      "fixed": "Fixed amount",
+      "percent": "Percent",
+      "valueFixed": "Discount amount",
+      "valuePercent": "Discount percent"
+    },
+    "totals": {
+      "subtotal": "Subtotal",
+      "discount": "Discount",
+      "delivery": "Delivery fee",
+      "total": "Total",
+      "previewHint": "A preview. The server calculates the final totals when you save."
+    },
+    "timeline": {
+      "title": "Timeline",
+      "created": "Order created",
+      "confirmed": "Confirmed",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled",
+      "by": "By {{name}}",
+      "byCustomer": "By the customer on the website"
+    },
+    "actions": {
+      "confirm": "Confirm order",
+      "deliver": "Mark as delivered",
+      "cancel": "Cancel order",
+      "confirmTitle": "Confirm this order?",
+      "confirmMessage": "After confirming, the order can no longer be edited.",
+      "deliverTitle": "Mark as delivered?",
+      "deliverMessage": "Do this once the order reached the customer.",
+      "confirmDone": "The order was confirmed",
+      "deliverDone": "The order was marked as delivered",
+      "cancelDone": "The order was cancelled",
+      "saveFirst": "Save your changes first."
+    },
+    "cancel": {
+      "title": "Cancel this order",
+      "message": "Cancelling cannot be undone. Write the reason.",
+      "reason": "Cancellation reason",
+      "reasonRequired": "Please write the cancellation reason.",
+      "reasonTooLong": "The reason can be at most 500 characters.",
+      "back": "Keep the order",
+      "confirm": "Cancel the order"
+    },
+    "manual": {
+      "cta": "New manual order",
+      "title": "New manual order",
+      "customerSection": "Customer",
+      "created": "The order was created",
+      "notesSection": "Notes",
+      "feeHint": "Leave empty to use the current default ({{fee}}).",
+      "feeHintNoDefault": "Leave empty to use the platform default."
+    },
+    "errors": {
+      "notEditable": "This order can no longer be edited. It was reloaded.",
+      "productsUnavailable": "Some products are no longer available. Remove them or pick others.",
+      "invalidTransition": "This status change is not allowed. The order was reloaded."
+    },
+    "form": {
+      "errors": {
+        "nameRequired": "Enter the customer name.",
+        "nameLength": "The name must be between 2 and 120 characters.",
+        "phoneInvalid": "Enter a valid Egyptian mobile number, for example 01012345678.",
+        "addressRequired": "Enter the delivery address.",
+        "addressLength": "The address must be between 5 and 500 characters.",
+        "notesLength": "Notes can be at most 1000 characters.",
+        "plainText": "Use plain text only.",
+        "itemsEmpty": "Add at least one product.",
+        "tooManyLines": "An order can have at most 50 products.",
+        "feeInvalid": "Enter a delivery fee between 0 and 10000 with at most 2 decimals.",
+        "adminNotesLength": "Internal notes can be at most 2000 characters.",
+        "discountIncomplete": "Choose a discount type and enter its value.",
+        "discountOutOfRange": "The discount must be between 0 and the subtotal (or 100 percent).",
+        "feeRequired": "Enter the delivery fee (0 is allowed)."
+      }
+    },
+    "invoice": {
+      "back": "Back to the order",
+      "print": "Print",
+      "sizeLabel": "Invoice size",
+      "size": {
+        "a5": "A5",
+        "thermal": "80 mm"
+      },
+      "cancelled": "CANCELLED",
+      "number": "Order",
+      "date": "Date",
+      "status": "Status",
+      "customer": "Customer",
+      "notes": "Notes",
+      "item": "Item",
+      "quantity": "Qty",
+      "unitPrice": "Price",
+      "lineTotal": "Total",
+      "subtotal": "Subtotal",
+      "discount": "Discount",
+      "delivery": "Delivery fee",
+      "total": "Total"
     }
   }
 }

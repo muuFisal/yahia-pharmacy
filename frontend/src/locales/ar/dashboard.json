@@ -11,12 +11,15 @@
     "pages": "الصفحات",
     "groups": {
       "content": "المحتوى",
-      "catalog": "الكتالوج"
+      "catalog": "الكتالوج",
+      "sales": "المبيعات"
     },
     "faqs": "الأسئلة الشائعة",
     "faqCategories": "تصنيفات الأسئلة",
     "categories": "الأقسام",
-    "products": "المنتجات"
+    "products": "المنتجات",
+    "orders": "الطلبات",
+    "customers": "العملاء"
   },
   "login": {
     "title": "تسجيل دخول الإدارة",
@@ -828,6 +831,253 @@
         "confirmTitle": "حذف الصورة",
         "confirmMessage": "ستُحذف هذه الصورة من المعرض نهائيًا."
       }
+    }
+  },
+  "customers": {
+    "title": "العملاء",
+    "subtitle": "كل من طلب من الصيدلية مع إجمالي ما تم تسليمه",
+    "empty": "لا يوجد عملاء بعد",
+    "emptyFiltered": "لا يوجد عملاء مطابقون للبحث",
+    "forbidden": "ليس لديك صلاحية عرض العملاء",
+    "loadFailed": "تعذر تحميل العملاء",
+    "searchLabel": "بحث في العملاء",
+    "search": "ابحث بالاسم أو رقم الهاتف",
+    "columns": {
+      "name": "العميل",
+      "phone": "الهاتف",
+      "orders_count": "الطلبات",
+      "delivered_count": "المُسلَّمة",
+      "delivered_total": "إجمالي المُسلَّم",
+      "last_order_at": "آخر طلب"
+    },
+    "stats": {
+      "orders_count": "الطلبات",
+      "delivered_count": "الطلبات المُسلَّمة",
+      "delivered_total": "إجمالي المُسلَّم",
+      "last_order_at": "آخر طلب"
+    },
+    "details": {
+      "forbidden": "ليس لديك صلاحية عرض هذا العميل",
+      "notFound": "لم يتم العثور على هذا العميل",
+      "loadFailed": "تعذر تحميل بيانات العميل",
+      "whatsapp": "فتح واتساب",
+      "back": "العودة إلى العملاء",
+      "summary": "ملخص العميل",
+      "lastAddress": "آخر عنوان توصيل",
+      "orders": "الطلبات",
+      "noOrders": "لا توجد طلبات لهذا العميل بعد"
+    }
+  },
+  "orders": {
+    "title": "الطلبات",
+    "subtitle": "تابع طلبات الموقع والطلبات اليدوية من الاستلام حتى التسليم",
+    "empty": "لا توجد طلبات بعد",
+    "emptyFiltered": "لا توجد طلبات مطابقة لهذه التصفية",
+    "forbidden": "غير مسموح لك بعرض الطلبات",
+    "loadFailed": "تعذّر تحميل الطلبات",
+    "searchLabel": "بحث في الطلبات",
+    "search": "ابحث برقم الطلب أو العميل أو الهاتف",
+    "badge_zero": "لا طلبات جديدة",
+    "badge_one": "طلب جديد واحد",
+    "badge_two": "طلبان جديدان",
+    "badge_few": "{{count}} طلبات جديدة",
+    "badge_many": "{{count}} طلبًا جديدًا",
+    "badge_other": "{{count}} طلب جديد",
+    "tabs": {
+      "label": "حالة الطلب",
+      "all": "الكل",
+      "new": "جديد",
+      "confirmed": "مؤكد",
+      "delivered": "تم التسليم",
+      "cancelled": "ملغي"
+    },
+    "status": {
+      "new": "جديد",
+      "confirmed": "مؤكد",
+      "delivered": "تم التسليم",
+      "cancelled": "ملغي"
+    },
+    "sources": {
+      "website": "الموقع",
+      "manual": "يدوي"
+    },
+    "filters": {
+      "source": "مصدر الطلب",
+      "allSources": "كل المصادر",
+      "dateFrom": "من تاريخ",
+      "dateTo": "إلى تاريخ"
+    },
+    "columns": {
+      "number": "الطلب",
+      "customer": "العميل",
+      "phone": "الهاتف",
+      "items": "الأصناف",
+      "total": "الإجمالي",
+      "status": "الحالة",
+      "date": "التاريخ",
+      "source": "المصدر"
+    },
+    "metrics": {
+      "title": "إحصائيات الطلبات",
+      "failed": "تعذّر تحميل الإحصائيات",
+      "today_count": "اليوم",
+      "new_count": "طلبات جديدة",
+      "delivered_this_month": "تم تسليمها هذا الشهر",
+      "delivered_revenue_this_month": "إيراد المسلّم هذا الشهر"
+    },
+    "sound": {
+      "mute": "كتم صوت الطلب الجديد",
+      "unmute": "تشغيل صوت الطلب الجديد"
+    },
+    "alert": {
+      "title": "وصل طلب جديد",
+      "view": "عرض الطلبات"
+    },
+    "details": {
+      "forbidden": "ليس لديك صلاحية عرض هذا الأوردر",
+      "notFound": "الأوردر ده مش موجود",
+      "loadFailed": "تعذر تحميل الأوردر",
+      "whatsapp": "فتح واتساب العميل",
+      "printInvoice": "طباعة الفاتورة",
+      "back": "العودة إلى الأوردرات",
+      "readOnly": "لا يمكن تعديل هذا الأوردر بعد الآن.",
+      "noEditPermission": "ليس لديك صلاحية تعديل هذا الأوردر.",
+      "cancelReason": "سبب الإلغاء",
+      "pricing": "الأسعار",
+      "deliveryAndNotes": "التوصيل والملاحظات",
+      "adminNotes": "ملاحظات داخلية",
+      "save": "حفظ التعديلات",
+      "saving": "جارٍ الحفظ...",
+      "saved": "تم حفظ الأوردر",
+      "discard": "تجاهل التعديلات"
+    },
+    "customer": {
+      "name": "اسم العميل",
+      "phone": "رقم الموبايل",
+      "address": "عنوان التوصيل",
+      "notes": "ملاحظات العميل"
+    },
+    "items": {
+      "title": "المنتجات",
+      "product": "المنتج",
+      "unitPrice": "سعر الوحدة",
+      "quantity": "الكمية",
+      "lineTotal": "الإجمالي",
+      "actions": "حذف",
+      "empty": "لا توجد منتجات بعد",
+      "prescription": "بروشتة",
+      "unavailable": "لم يعد متاحاً",
+      "quantityFor": "كمية {{name}}",
+      "remove": "حذف {{name}}"
+    },
+    "picker": {
+      "label": "إضافة منتج",
+      "placeholder": "ابحث بالاسم أو الكود",
+      "searching": "جارٍ البحث...",
+      "empty": "لا يوجد منتج متاح مطابق",
+      "failed": "تعذر البحث في المنتجات",
+      "retry": "إعادة المحاولة"
+    },
+    "discount": {
+      "type": "نوع الخصم",
+      "none": "بدون خصم",
+      "fixed": "مبلغ ثابت",
+      "percent": "نسبة مئوية",
+      "valueFixed": "مبلغ الخصم",
+      "valuePercent": "نسبة الخصم"
+    },
+    "totals": {
+      "subtotal": "المجموع الفرعي",
+      "discount": "الخصم",
+      "delivery": "رسوم التوصيل",
+      "total": "الإجمالي",
+      "previewHint": "معاينة فقط. السيرفر يحسب الإجماليات النهائية عند الحفظ."
+    },
+    "timeline": {
+      "title": "سجل الأوردر",
+      "created": "تم إنشاء الأوردر",
+      "confirmed": "تم التأكيد",
+      "delivered": "تم التسليم",
+      "cancelled": "تم الإلغاء",
+      "by": "بواسطة {{name}}",
+      "byCustomer": "بواسطة العميل من الموقع"
+    },
+    "actions": {
+      "confirm": "تأكيد الأوردر",
+      "deliver": "تم التسليم",
+      "cancel": "إلغاء الأوردر",
+      "confirmTitle": "تأكيد هذا الأوردر؟",
+      "confirmMessage": "بعد التأكيد لا يمكن تعديل الأوردر.",
+      "deliverTitle": "تسجيل التسليم؟",
+      "deliverMessage": "اعمل ده بعد وصول الأوردر للعميل.",
+      "confirmDone": "تم تأكيد الأوردر",
+      "deliverDone": "تم تسجيل تسليم الأوردر",
+      "cancelDone": "تم إلغاء الأوردر",
+      "saveFirst": "احفظ تعديلاتك أولاً."
+    },
+    "cancel": {
+      "title": "إلغاء هذا الأوردر",
+      "message": "الإلغاء لا يمكن التراجع عنه. اكتب السبب.",
+      "reason": "سبب الإلغاء",
+      "reasonRequired": "من فضلك اكتب سبب الإلغاء.",
+      "reasonTooLong": "السبب لا يزيد عن 500 حرف.",
+      "back": "إبقاء الأوردر",
+      "confirm": "إلغاء الأوردر"
+    },
+    "manual": {
+      "cta": "أوردر يدوي جديد",
+      "title": "أوردر يدوي جديد",
+      "customerSection": "العميل",
+      "created": "تم إنشاء الأوردر",
+      "notesSection": "ملاحظات",
+      "feeHint": "اتركه فارغاً لاستخدام الرسوم الافتراضية الحالية ({{fee}}).",
+      "feeHintNoDefault": "اتركه فارغاً لاستخدام الرسوم الافتراضية للمنصة."
+    },
+    "errors": {
+      "notEditable": "لا يمكن تعديل هذا الأوردر بعد الآن. تم تحديث الصفحة.",
+      "productsUnavailable": "بعض المنتجات لم تعد متاحة. احذفها أو اختر غيرها.",
+      "invalidTransition": "تغيير الحالة ده غير مسموح. تم تحديث الأوردر."
+    },
+    "form": {
+      "errors": {
+        "nameRequired": "اكتب اسم العميل.",
+        "nameLength": "الاسم من 2 إلى 120 حرف.",
+        "phoneInvalid": "اكتب رقم موبايل مصري صحيح مثل 01012345678.",
+        "addressRequired": "اكتب عنوان التوصيل.",
+        "addressLength": "العنوان من 5 إلى 500 حرف.",
+        "notesLength": "الملاحظات لا تزيد عن 1000 حرف.",
+        "plainText": "استخدم نصاً عادياً فقط.",
+        "itemsEmpty": "أضف منتجاً واحداً على الأقل.",
+        "tooManyLines": "الأوردر لا يزيد عن 50 منتجاً.",
+        "feeInvalid": "اكتب رسوم توصيل بين 0 و10000 بحد أقصى رقمين عشريين.",
+        "adminNotesLength": "الملاحظات الداخلية لا تزيد عن 2000 حرف.",
+        "discountIncomplete": "اختر نوع الخصم واكتب قيمته.",
+        "discountOutOfRange": "الخصم يجب أن يكون بين 0 والمجموع الفرعي (أو 100 بالمئة).",
+        "feeRequired": "اكتب رسوم التوصيل (يمكن كتابة 0)."
+      }
+    },
+    "invoice": {
+      "back": "العودة للأوردر",
+      "print": "طباعة",
+      "sizeLabel": "مقاس الفاتورة",
+      "size": {
+        "a5": "A5",
+        "thermal": "80 مم"
+      },
+      "cancelled": "ملغي",
+      "number": "الأوردر",
+      "date": "التاريخ",
+      "status": "الحالة",
+      "customer": "العميل",
+      "notes": "ملاحظات",
+      "item": "الصنف",
+      "quantity": "الكمية",
+      "unitPrice": "السعر",
+      "lineTotal": "الإجمالي",
+      "subtotal": "المجموع الفرعي",
+      "discount": "الخصم",
+      "delivery": "رسوم التوصيل",
+      "total": "الإجمالي"
     }
   }
 }
