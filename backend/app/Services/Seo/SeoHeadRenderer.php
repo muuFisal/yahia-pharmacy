@@ -14,6 +14,15 @@ class SeoHeadRenderer
 {
     private const JSON_FLAGS = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES;
 
+    /** Admin colour key => the on-colour variable derived from it (mirrors applyColors in the SPA). */
+    private const ON_COLOR_VARIABLES = [
+        'primary' => 'on-primary',
+        'primaryContainer' => 'on-primary-container',
+        'secondary' => 'on-secondary',
+        'secondaryContainer' => 'on-secondary-container',
+        'error' => 'on-error',
+    ];
+
     public function __construct(private readonly SettingService $settings, private readonly Vite $vite) {}
 
     public function render(SeoMeta $meta): string
@@ -145,9 +154,10 @@ class SeoHeadRenderer
             }
         }
 
-        // Text on a brand primary (container) must stay readable whatever the client picked: white or near-black,
+        // Text on every admin-settable fill must stay readable whatever the client picked: white or near-black,
         // whichever has the higher WCAG contrast (same choice as the SPA's applyColors). Unset => bundle default.
-        foreach (['primary' => 'on-primary', 'primaryContainer' => 'on-primary-container'] as $key => $onVariable) {
+        // onBackground / onSurface are admin-set directly and are left alone.
+        foreach (self::ON_COLOR_VARIABLES as $key => $onVariable) {
             $value = $set[$key] ?? null;
             $onColor = is_string($value) ? ColorContrast::onColor($value) : null;
             if ($onColor !== null) {

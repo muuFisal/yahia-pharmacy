@@ -176,6 +176,16 @@
   background-image: linear-gradient(var(--tw-gradient-stops));
 }
 
+/*
+ * Brand-surface sheen: a faint on-primary highlight (10%) at the top fading out by the middle, layered over a solid
+ * `bg-primary`. It replaces primary→container colour gradients under text: one derived on-colour cannot clear AA at
+ * both stops of a colour gradient, while the sheen only moves the background toward the text colour by at most 10%
+ * (worst case 4.85:1 for the client's light and dark primaries, see polish-report.md).
+ */
+@utility brand-sheen {
+  background-image: linear-gradient(to bottom in srgb, var(--color-on-primary-faint), transparent 55%);
+}
+
 /* v3's two-layer drop-shadow-md (colors are tokens); v4's theme variable only holds a single shadow. */
 @utility drop-shadow-md {
   filter: drop-shadow(0 4px 3px var(--color-drop-shadow-md-1))

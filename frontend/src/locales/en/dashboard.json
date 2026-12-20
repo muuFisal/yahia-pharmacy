@@ -267,6 +267,7 @@
         "onSurface": "Text on surface",
         "error": "Error"
       },
+      "contrastWarning": "{{text}} vs {{fill}} ({{mode}}): contrast {{ratio}}:1. Aim for at least 4.5:1 so text stays readable.",
       "picker": "color picker",
       "short": {
         "light": "Light",

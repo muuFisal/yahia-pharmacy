@@ -113,6 +113,24 @@ class SpaHeadTest extends TestCase
         $this->assertMatchesRegularExpression('/:root\\.dark\\{[^}]*--color-primary-container:#475569[^}]*--color-on-primary-container:#FFFFFF[;}]/', $block);
     }
 
+    public function test_head_derives_on_error_and_on_secondary_colours_like_on_primary(): void
+    {
+        $this->setting('identity', 'colors', [
+            'light' => ['primary' => '#C8262E', 'error' => '#FFB3B3', 'secondary' => '#173E73', 'secondaryContainer' => '#BFD7F5'],
+            'dark' => ['primary' => '#F0525B', 'error' => '#F87171', 'secondary' => '#6EA1D8', 'secondaryContainer' => '#294F7D'],
+        ]);
+
+        $block = $this->seoBlock($this->get('/')->assertOk()->getContent());
+
+        // An unusual (light) admin error colour gets dark text; the defaults keep their readable pairs.
+        $this->assertMatchesRegularExpression('/:root:not\\(\\.dark\\)\\{[^}]*--color-on-error:#020617[;}]/', $block);
+        $this->assertMatchesRegularExpression('/:root:not\\(\\.dark\\)\\{[^}]*--color-on-secondary:#FFFFFF[;}]/', $block);
+        $this->assertMatchesRegularExpression('/:root:not\\(\\.dark\\)\\{[^}]*--color-on-secondary-container:#020617[;}]/', $block);
+        $this->assertMatchesRegularExpression('/:root\\.dark\\{[^}]*--color-on-error:#020617[;}]/', $block);
+        $this->assertMatchesRegularExpression('/:root\\.dark\\{[^}]*--color-on-secondary:#020617[;}]/', $block);
+        $this->assertMatchesRegularExpression('/:root\\.dark\\{[^}]*--color-on-secondary-container:#FFFFFF[;}]/', $block);
+    }
+
     public function test_invalid_identity_colors_are_skipped_and_never_echoed(): void
     {
         $this->setting('identity', 'colors', [

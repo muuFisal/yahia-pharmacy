@@ -77,6 +77,21 @@ describe('business settings additions', () => {
     expect((body.get('logo_icon') as File).name).toBe('mark.png');
   });
 
+  it('identity_warns_non_blocking_when_text_on_surface_contrast_is_below_4_5', async () => {
+    open('identity', [PERMISSIONS.SETTINGS.IDENTITY_VIEW, PERMISSIONS.SETTINGS.IDENTITY_UPDATE]);
+    await screen.findByLabelText('Footer credit (English)');
+    const warning = 'Text on surface vs Surface (Light mode): contrast 1.16:1. Aim for at least 4.5:1 so text stays readable.';
+    fireEvent.change(screen.getByLabelText('Surface (Light mode)'), { target: { value: '#FFFFFF' } });
+    fireEvent.change(screen.getByLabelText('Text on surface (Light mode)'), { target: { value: '#EEEEEE' } });
+    expect(screen.getByText(warning)).toHaveAttribute('role', 'status');
+    fireEvent.change(screen.getByLabelText('Text on surface (Light mode)'), { target: { value: '#172033' } });
+    expect(screen.queryByText(warning)).not.toBeInTheDocument();
+    // Non-blocking: the save still goes out with the admin's colours.
+    fireEvent.change(screen.getByLabelText('Text on surface (Light mode)'), { target: { value: '#EEEEEE' } });
+    save();
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+  });
+
   it('contact_sends_the_contact_page_copy', async () => {
     open('contact', [PERMISSIONS.SETTINGS.CONTACT_VIEW, PERMISSIONS.SETTINGS.CONTACT_UPDATE]);
     const section = await screen.findByRole('region', { name: 'Contact page' });

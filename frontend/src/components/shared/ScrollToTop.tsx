@@ -61,7 +61,7 @@ export const ScrollToTop: React.FC = () => {
     <button
       onClick={handleScrollToTop}
       onTouchEnd={handleScrollToTop}
-      className={`fixed bottom-[calc(1.5rem+var(--consent-banner-offset,0px))] end-6 z-50 w-12 h-12 rounded-full bg-gradient-to-b from-fab-from dark:from-fab-from to-fab-to dark:to-fab-to text-on-primary dark:text-primary dark:backdrop-blur-md shadow-lg shadow-primary/10 flex items-center justify-center transition-all duration-300 md:hover:scale-110 md:hover:-translate-y-1 active:scale-95 border border-hairline dark:border-primary/25 cursor-pointer ${
+      className={`fixed bottom-[calc(1.5rem+var(--consent-banner-offset,0px))] end-6 z-50 w-12 h-12 rounded-full bg-fab-from dark:bg-fab-from text-on-primary dark:text-primary dark:backdrop-blur-md shadow-lg shadow-primary/10 flex items-center justify-center transition-all duration-300 md:hover:scale-110 md:hover:-translate-y-1 active:scale-95 border border-hairline dark:border-primary/25 cursor-pointer ${
         isVisible
           ? 'opacity-100 scale-100 pointer-events-auto'
           : 'opacity-0 scale-50 pointer-events-none'

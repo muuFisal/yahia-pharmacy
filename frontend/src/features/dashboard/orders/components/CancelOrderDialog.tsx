@@ -64,7 +64,7 @@ export const CancelOrderDialog: React.FC<Props> = ({ isOpen, onClose, onSubmit }
         {serverError && <p role="alert" className="text-sm text-error">{serverError}</p>}
         <div className="flex gap-3">
           <Button type="button" variant="secondary" className="flex-1" onClick={close} disabled={busy}>{t('orders.cancel.back')}</Button>
-          <Button type="button" className="flex-1 bg-error text-white hover:bg-error/90" onClick={() => void submit()} isLoading={busy}>
+          <Button type="button" variant="danger" className="flex-1" onClick={() => void submit()} isLoading={busy}>
             {t('orders.cancel.confirm')}
           </Button>
         </div>

@@ -200,7 +200,7 @@ const DrawerPanel: React.FC<{ onClose: () => void; returnFocusRef?: React.RefObj
                 <Link
                   to="/cart"
                   onClick={onClose}
-                  className="w-full text-center px-6 py-3 rounded-xl bg-gradient-to-r from-primary to-primary-container text-on-primary font-bold shadow-md shadow-primary/20 transition-all active:scale-[0.98]"
+                  className="w-full text-center px-6 py-3 rounded-xl bg-primary brand-sheen text-on-primary font-bold shadow-md shadow-primary/20 transition-all active:scale-[0.98]"
                 >
                   {t('checkout')}
                 </Link>

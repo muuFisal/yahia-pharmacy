@@ -61,7 +61,7 @@ const ProductView: React.FC<{ product: StorefrontProduct }> = ({ product }) => {
         <div className="flex flex-col gap-5 text-start min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             {badge && (
-              <span className={cn('px-2.5 py-1 rounded-full text-xs font-bold', product.is_offer ? 'bg-error text-white' : 'bg-primary text-on-primary')}>{badge}</span>
+              <span className={cn('px-2.5 py-1 rounded-full text-xs font-bold', product.is_offer ? 'bg-error text-on-error' : 'bg-primary text-on-primary')}>{badge}</span>
             )}
             {product.brand_display && <span className="text-sm font-semibold text-primary dark:text-primary-container">{product.brand_display}</span>}
           </div>

@@ -18,7 +18,7 @@ export const ServerErrorPage: React.FC<ServerErrorPageProps> = ({ onRetry }) => 
 
       <div className="max-w-lg w-full bg-glass-panel dark:bg-glass-panel backdrop-blur-xl border border-outline-variant/10 dark:border-outline-soft shadow-2xl rounded-3xl p-10 flex flex-col items-center text-center relative z-10">
         <div className="relative mb-8 select-none">
-          <div className="text-display-code font-black text-transparent bg-clip-text bg-gradient-to-br from-primary to-primary-container dark:from-primary-container dark:to-primary leading-none tracking-tighter opacity-90 drop-shadow-md">
+          <div className="text-display-code font-black text-transparent bg-clip-text bg-gradient-to-br from-primary to-primary-container dark:from-primary dark:to-primary leading-none tracking-tighter drop-shadow-md">
             {t('errors.serverError.code')}
           </div>
           <div className="absolute -top-4 -end-4 w-12 h-12 bg-error-accent/10 text-error dark:text-error rounded-full border border-error-accent/20 flex items-center justify-center shadow-lg">
@@ -37,7 +37,7 @@ export const ServerErrorPage: React.FC<ServerErrorPageProps> = ({ onRetry }) => 
           <button
             type="button"
             onClick={onRetry}
-            className="flex-1 flex items-center justify-center gap-2 px-6 py-3.5 bg-gradient-to-r from-primary to-primary-container active:scale-[0.98] text-on-primary font-bold text-sm rounded-2xl shadow-lg shadow-primary/25 cursor-pointer transition-all duration-200"
+            className="flex-1 flex items-center justify-center gap-2 px-6 py-3.5 bg-primary brand-sheen active:scale-[0.98] text-on-primary font-bold text-sm rounded-2xl shadow-lg shadow-primary/25 cursor-pointer transition-all duration-200"
           >
             <span aria-hidden="true" className="material-symbols-outlined text-icon-lg">refresh</span>
             {t('errors.serverError.retryButton')}

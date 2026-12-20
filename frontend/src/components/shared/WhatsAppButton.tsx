@@ -29,7 +29,7 @@ export const WhatsAppButton: React.FC<WhatsAppButtonProps> = ({
       'bg-primary hover:bg-primary-container text-on-primary hover:text-on-primary-container border-0 shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30',
     // Brand secondary color (from the identity settings)
     secondary:
-      'bg-secondary hover:bg-secondary-container text-white border-0 shadow-md shadow-secondary/20 hover:shadow-lg hover:shadow-secondary/30',
+      'bg-secondary hover:bg-secondary-container text-on-secondary hover:text-on-secondary-container border-0 shadow-md shadow-secondary/20 hover:shadow-lg hover:shadow-secondary/30',
     // Surface White / Dark Surface for high contrast (e.g. on colored banners)
     surface:
       'bg-panel dark:bg-panel hover:bg-surface-hover-subtle dark:hover:bg-surface-hover-subtle text-on-surface border border-outline-variant/30 shadow-md hover:shadow-xl hover:text-primary',

@@ -2,7 +2,7 @@ import React from 'react';
 import { cn } from '../../../lib/cn';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'icon';
+  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'icon' | 'danger';
   size?: 'sm' | 'md' | 'lg';
   isLoading?: boolean;
 }
@@ -19,7 +19,10 @@ export const Button: React.FC<ButtonProps> = ({
   const baseStyles = 'inline-flex items-center justify-center font-label-md rounded-xl transition-all duration-300 ease-out active:scale-95 disabled:opacity-50 disabled:pointer-events-none disabled:active:scale-100 disabled:-translate-y-0 select-none';
   
   const variants = {
-    primary: 'bg-gradient-to-r from-primary to-primary-container dark:from-primary-container dark:to-primary text-on-primary dark:text-on-primary-container border-t border-on-primary-subtle shadow-md shadow-primary/15 dark:shadow-primary-container/10 hover:shadow-lg hover:shadow-primary/25 dark:hover:shadow-primary-container/15 hover:-translate-y-0.5 active:translate-y-0',
+    // Solid brand surface (same in both themes) + sheen: text and hairline both follow the derived on-primary.
+    primary: 'bg-primary brand-sheen text-on-primary border-t border-on-primary-subtle shadow-md shadow-primary/15 hover:shadow-lg hover:shadow-primary/25 hover:-translate-y-0.5 active:translate-y-0',
+    // Destructive confirm: solid error surface with its own on-colour (text and hairline), never the brand sheen.
+    danger: 'bg-error text-on-error border-t border-on-error-line shadow-md shadow-error/15 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0',
     secondary: 'bg-primary/8 dark:bg-primary-container/15 text-primary dark:text-primary-container border border-primary/10 dark:border-primary-container/20 hover:bg-primary/15 dark:hover:bg-primary-container/25 hover:-translate-y-0.5 active:translate-y-0',
     outline: 'border border-divider dark:border-divider bg-glass-surface-40 dark:bg-glass-surface-40 text-on-surface backdrop-blur-xs hover:bg-surface-hover-subtle dark:hover:bg-surface-hover-subtle hover:border-primary/45 dark:hover:border-primary/45 hover:-translate-y-0.5 active:translate-y-0',
     ghost: 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface',

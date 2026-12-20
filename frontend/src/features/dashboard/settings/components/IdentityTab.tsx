@@ -11,6 +11,7 @@ import { asTranslationMap, type IdentityResponse, type ImageState, type Translat
 import { useSettingsForm } from '../hooks/useSettingsForm';
 import { ColorPairField } from './ColorPairField';
 import { ImageField } from '@/features/dashboard/components/ImageField';
+import { ColorContrastHints } from './ColorContrastHints';
 import { SettingsFormShell } from './SettingsFormShell';
 import { TranslatableField } from './TranslatableField';
 import type { SettingsTabProps } from './settingsTab.types';
@@ -125,6 +126,7 @@ export const IdentityTab: React.FC<SettingsTabProps> = ({ canUpdate, onSaved }) 
               onChange={setColor(key)} fieldError={fieldError} />
           ))}
         </div>
+        <ColorContrastHints colors={values.colors} />
       </FormSection>
       <FormSection title={t('settings.identity.typography')}>
         <Select label={t('settings.identity.font')} value={values.font} disabled={!canUpdate}

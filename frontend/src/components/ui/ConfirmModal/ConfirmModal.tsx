@@ -91,8 +91,8 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
           <Button
             type="button"
             onClick={onConfirm}
-            variant={type === 'danger' ? undefined : 'primary'}
-            className={type === 'danger' ? 'flex-1 py-2.5 rounded-xl font-bold text-xs bg-error hover:bg-error/90 text-white shadow-md shadow-error/15 active:scale-95 focus:ring-error' : 'flex-1 py-2.5 rounded-xl font-bold text-xs'}
+            variant={type === 'danger' ? 'danger' : 'primary'}
+            className="flex-1 py-2.5 rounded-xl font-bold text-xs"
             isLoading={isLoading}
           >
             {confirmText || t('confirm')}

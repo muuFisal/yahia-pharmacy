@@ -171,6 +171,8 @@ const light = {
   onPrimarySubtle: mix(ref('on-primary'), 15),
   onPrimaryLine: mix(ref('on-primary'), 20),
   onPrimaryOutline: mix(ref('on-primary'), 30),
+  /** Hairline on a solid error surface (danger Button). */
+  onErrorLine: mix(ref('on-error'), 15),
 
   // --- Borders ---
   divider: ref('outline-variant'),
@@ -200,9 +202,7 @@ const light = {
 
   // --- Gradients ---
   announcementEdge: ref('primary'),
-  announcementCenter: ref('primary-container'),
   fabFrom: ref('primary'),
-  fabTo: ref('primary-container'),
 
   // --- Status tints ---
   errorSoft: '#fee2e2',
@@ -301,6 +301,8 @@ const dark: ColorScheme = {
   onPrimarySubtle: mix(ref('on-primary'), 15),
   onPrimaryLine: mix(ref('on-primary'), 20),
   onPrimaryOutline: mix(ref('on-primary'), 30),
+  /** Hairline on a solid error surface (danger Button). */
+  onErrorLine: mix(ref('on-error'), 15),
 
   divider: SLATE[800],
   outlineSoft: mix(SLATE[800], 80),
@@ -327,9 +329,7 @@ const dark: ColorScheme = {
   onCodeSurface: SLATE[100],
 
   announcementEdge: SLATE[900],
-  announcementCenter: SLATE[800],
   fabFrom: mix(SLATE[900], 90),
-  fabTo: mix(SLATE[950], 90),
 
   errorSoft: mix('#450a0a', 50),
 };
@@ -435,8 +435,6 @@ export const DEAD_CLASSES: readonly string[] = [
   'dark:hover:border-primary/30',
   'dark:hover:border-primary/45',
   'dark:hover:border-primary/50',
-  'dark:hover:shadow-primary-container/15',
-  'dark:shadow-primary-container/10',
   'from-primary/10',
   'from-primary/5',
   'from-secondary/5',
@@ -444,7 +442,6 @@ export const DEAD_CLASSES: readonly string[] = [
   'group-hover:shadow-primary/20',
   'hover:bg-error/10',
   'hover:bg-error/20',
-  'hover:bg-error/90',
   'hover:bg-primary/15',
   'hover:bg-primary/20',
   'hover:bg-primary/5',

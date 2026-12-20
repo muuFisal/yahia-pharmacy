@@ -25,7 +25,7 @@ export const AnnouncementBar: React.FC = () => {
   const marqueeText = items.join('   •   ');
 
   return (
-    <div className="w-full bg-gradient-to-r from-announcement-edge dark:from-announcement-edge via-announcement-center dark:via-announcement-center to-announcement-edge dark:to-announcement-edge border-b border-primary-container/20 dark:border-announcement-border select-none">
+    <div className="w-full bg-announcement-edge dark:bg-announcement-edge border-b border-primary-container/20 dark:border-announcement-border select-none">
       <div className="w-full max-w-container-max mx-auto px-2 sm:px-margin-mobile md:px-margin-desktop">
         <div className="flex items-center h-9 sm:h-10 gap-3">
 

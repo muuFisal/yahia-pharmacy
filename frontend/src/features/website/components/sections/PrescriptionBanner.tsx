@@ -15,16 +15,16 @@ export const PrescriptionBanner: React.FC = () => {
   return (
     <section className="py-8 md:py-12">
       <Container>
-        <div className="relative rounded-[32px] overflow-hidden bg-gradient-to-r from-primary to-primary-container text-on-primary p-6 sm:p-10 md:p-12 shadow-xl shadow-primary/20">
-          {/* Decorative Patterns */}
-          <div className="absolute top-0 end-0 w-80 h-80 bg-on-primary-faint rounded-full blur-2xl pointer-events-none -translate-y-1/2 translate-x-1/2" />
-          <div className="absolute bottom-0 start-0 w-60 h-60 bg-black/10 rounded-full blur-xl pointer-events-none translate-y-1/2 -translate-x-1/2" />
+        <div className="relative rounded-[32px] overflow-hidden bg-primary text-on-primary p-6 sm:p-10 md:p-12 shadow-xl shadow-primary/20">
+          {/* Decorative Patterns: pushed half off their corners in both directions (logical), so they stay clear of the text */}
+          <div className="absolute top-0 end-0 w-80 h-80 bg-on-primary-faint rounded-full blur-2xl pointer-events-none -translate-y-1/2 translate-x-1/2 rtl:-translate-x-1/2" />
+          <div className="absolute bottom-0 start-0 w-60 h-60 bg-black/10 rounded-full blur-xl pointer-events-none translate-y-1/2 -translate-x-1/2 rtl:translate-x-1/2" />
 
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             {/* Text details (8 cols) */}
             <div className="lg:col-span-8 flex flex-col gap-3 text-start">
               {banner.pill && (
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-on-primary-subtle backdrop-blur-md text-on-primary text-xs font-bold self-start border border-on-primary-line">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-on-primary text-xs font-bold self-start border border-on-primary-line">
                   <span className="material-symbols-outlined text-icon-sm">receipt_long</span>
                   <span>{banner.pill}</span>
                 </div>

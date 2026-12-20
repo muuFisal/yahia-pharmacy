@@ -37,7 +37,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({ requestedPath }) => 
           <div className="w-12 h-12 bg-primary/10 dark:bg-primary/20 text-primary dark:text-primary-container rounded-full border border-primary/20 flex items-center justify-center shadow-lg animate-pulse">
             <span aria-hidden="true" className="material-symbols-outlined text-icon-2xl">explore_off</span>
           </div>
-          <div className="text-display-code font-black text-transparent bg-clip-text bg-gradient-to-br from-primary to-primary-container dark:from-primary-container dark:to-primary leading-none tracking-tighter opacity-90 drop-shadow-md select-none animate-bounce" style={{ animationDuration: '3s' }}>
+          <div className="text-display-code font-black text-transparent bg-clip-text bg-gradient-to-br from-primary to-primary-container dark:from-primary dark:to-primary leading-none tracking-tighter drop-shadow-md select-none animate-bounce" style={{ animationDuration: '3s' }}>
             {t('errors.notFound.code')}
           </div>
         </div>
@@ -55,7 +55,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({ requestedPath }) => 
         {/* Action Button */}
         <button
           onClick={() => navigate('/')}
-          className="w-full flex items-center justify-center gap-2 px-6 py-3.5 bg-gradient-to-r from-primary to-primary-container active:scale-[0.98] text-on-primary font-bold text-sm rounded-2xl shadow-lg shadow-primary/25 cursor-pointer transition-all duration-200"
+          className="w-full flex items-center justify-center gap-2 px-6 py-3.5 bg-primary brand-sheen active:scale-[0.98] text-on-primary font-bold text-sm rounded-2xl shadow-lg shadow-primary/25 cursor-pointer transition-all duration-200"
         >
           {/* One glyph, mirrored by direction (the page's dir), instead of an isRTL ternary. */}
           <span aria-hidden="true" className="material-symbols-outlined text-icon-lg rtl:-scale-x-100">arrow_back</span>

@@ -19,6 +19,9 @@ class ColorContrastTest extends TestCase
             'white' => ['#FFFFFF', '#020617'],
             'black' => ['#000000', '#FFFFFF'],
             'lowercase input' => ['#c8262e', '#FFFFFF'],
+            'unusual light error' => ['#FFB3B3', '#020617'],
+            'default light error' => ['#DC2626', '#FFFFFF'],
+            'default dark error' => ['#F87171', '#020617'],
         ];
     }
 

@@ -27,4 +27,20 @@ describe('applyDocumentBranding on-colours', () => {
     expect(style().getPropertyValue('--color-on-primary')).toBe('')
     expect(style().getPropertyValue('--color-on-primary-container')).toBe('')
   })
+  it('derives on-error and on-secondary(-container) the same way (same fixtures as the server head test)', () => {
+    const more = {
+      light: { primary: '#C8262E', error: '#FFB3B3', secondary: '#173E73', secondaryContainer: '#BFD7F5' },
+      dark: { primary: '#F0525B', error: '#F87171', secondary: '#6EA1D8', secondaryContainer: '#294F7D' },
+    }
+    applyDocumentBranding({ colors: more }, 'light')
+    expect(style().getPropertyValue('--color-on-error')).toBe('#020617')
+    expect(style().getPropertyValue('--color-on-secondary')).toBe('#FFFFFF')
+    expect(style().getPropertyValue('--color-on-secondary-container')).toBe('#020617')
+    applyDocumentBranding({ colors: more }, 'dark')
+    expect(style().getPropertyValue('--color-on-error')).toBe('#020617')
+    expect(style().getPropertyValue('--color-on-secondary')).toBe('#020617')
+    expect(style().getPropertyValue('--color-on-secondary-container')).toBe('#FFFFFF')
+    applyDocumentBranding({ colors: {} }, 'light')
+    expect(style().getPropertyValue('--color-on-error')).toBe('')
+  })
 })

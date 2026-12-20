@@ -28,11 +28,15 @@ function applyColors(s: StorefrontSettings, theme: 'light' | 'dark'): void {
   const rgb = themeColors.primary ? hexToRgbChannels(themeColors.primary) : null;
   if (rgb) root.setProperty('--primary-rgb', rgb);
   else root.removeProperty('--primary-rgb');
-  // Text on a brand primary (container) stays readable whatever the client picked: white or near-black by WCAG
+  // Text on every admin-settable fill stays readable whatever the client picked: white or near-black by WCAG
   // contrast, the same choice as the server-inlined first paint (SeoHeadRenderer). Unset => bundle token.
+  // (onBackground / onSurface are set by the admin directly; the identity editor warns on a poor pair.)
   const onColors = [
     ['primary', '--color-on-primary'],
     ['primaryContainer', '--color-on-primary-container'],
+    ['secondary', '--color-on-secondary'],
+    ['secondaryContainer', '--color-on-secondary-container'],
+    ['error', '--color-on-error'],
   ] as const;
   onColors.forEach(([key, variable]) => {
     const value = themeColors[key];
