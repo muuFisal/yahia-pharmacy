@@ -37,7 +37,7 @@ export const ServerErrorPage: React.FC<ServerErrorPageProps> = ({ onRetry }) => 
           <button
             type="button"
             onClick={onRetry}
-            className="flex-1 flex items-center justify-center gap-2 px-6 py-3.5 bg-gradient-to-r from-primary to-primary-container active:scale-[0.98] text-white font-bold text-sm rounded-2xl shadow-lg shadow-primary/25 cursor-pointer transition-all duration-200"
+            className="flex-1 flex items-center justify-center gap-2 px-6 py-3.5 bg-gradient-to-r from-primary to-primary-container active:scale-[0.98] text-on-primary font-bold text-sm rounded-2xl shadow-lg shadow-primary/25 cursor-pointer transition-all duration-200"
           >
             <span aria-hidden="true" className="material-symbols-outlined text-icon-lg">refresh</span>
             {t('errors.serverError.retryButton')}

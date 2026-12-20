@@ -12,7 +12,8 @@ const Harness = ({ max = 3 }: { max?: number }) => {
       renderItem={(item, _i, update) => <input aria-label={`value ${item}`} value={item} onChange={(e) => update(e.target.value)} />} />
   );
 };
-const values = () => screen.getAllByRole('textbox').map((el) => (el as HTMLInputElement).value);
+// `hidden: true`: while the confirm dialog is open the rows behind it are inert / aria-hidden.
+const values = () => screen.getAllByRole('textbox', { hidden: true }).map((el) => (el as HTMLInputElement).value);
 
 describe('RepeaterField', () => {
   it('adds_rows_and_disables_add_at_the_cap', () => {

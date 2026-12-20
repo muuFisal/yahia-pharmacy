@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import i18n from '@/lib/i18n'
 import type { StorefrontSettings } from '@/app/context'
 import type { StorefrontSettingsResponse } from '@/features/website/settings/storefrontSettings.types'
+import { mapStorefrontSettings } from '@/features/website/settings/storefrontSettings.mapper'
 import { useBranding } from '@/hooks/useBranding'
 import { useLanguage } from '@/hooks/useLanguage'
 import { LanguageProvider } from './LanguageProvider'
@@ -313,5 +314,44 @@ describe('BrandingProvider', () => {
       releaseAr?.()
     })
     await waitFor(() => expect(screen.getByTestId('brand')).toHaveTextContent('AR after save'))
+  })
+  it('renders_settings_from_the_network_when_storage_reads_and_writes_throw', async () => {
+    const blocked = (): never => {
+      throw new DOMException('blocked', 'SecurityError')
+    }
+    const getItem = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(blocked)
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(blocked)
+    try {
+      apiReturns({ identity: { brand_name_display: 'Network Pharma' } })
+      renderBranding()
+      await waitFor(() => expect(screen.getByTestId('brand')).toHaveTextContent('Network Pharma'))
+    } finally {
+      getItem.mockRestore()
+      setItem.mockRestore()
+    }
+  })
+
+  it('an_unchanged_revalidation_keeps_the_same_settings_reference', async () => {
+    const payload: StorefrontSettingsResponse = { identity: { brand_name_display: 'Cached Pharma' } }
+    seedCache(mapStorefrontSettings(payload), HOUR)
+    apiReturns(payload)
+    const seen: Array<StorefrontSettings | null> = []
+    function SettingsProbe() {
+      const { settings } = useBranding()
+      seen.push(settings)
+      return null
+    }
+    render(
+      <LanguageProvider>
+        <ThemeProvider>
+          <BrandingProvider onPendingChange={() => {}}>
+            <SettingsProbe />
+          </BrandingProvider>
+        </ThemeProvider>
+      </LanguageProvider>,
+    )
+    await waitFor(() => expect(getMock).toHaveBeenCalledTimes(1))
+    await act(async () => {})
+    expect(new Set(seen).size).toBe(1)
   })
 })

@@ -19,7 +19,7 @@ export const Button: React.FC<ButtonProps> = ({
   const baseStyles = 'inline-flex items-center justify-center font-label-md rounded-xl transition-all duration-300 ease-out active:scale-95 disabled:opacity-50 disabled:pointer-events-none disabled:active:scale-100 disabled:-translate-y-0 select-none';
   
   const variants = {
-    primary: 'bg-gradient-to-r from-primary to-primary-container dark:from-primary-container dark:to-primary text-white border-t border-white/15 shadow-md shadow-primary/15 dark:shadow-primary-container/10 hover:shadow-lg hover:shadow-primary/25 dark:hover:shadow-primary-container/15 hover:-translate-y-0.5 active:translate-y-0',
+    primary: 'bg-gradient-to-r from-primary to-primary-container dark:from-primary-container dark:to-primary text-on-primary dark:text-on-primary-container border-t border-on-primary-subtle shadow-md shadow-primary/15 dark:shadow-primary-container/10 hover:shadow-lg hover:shadow-primary/25 dark:hover:shadow-primary-container/15 hover:-translate-y-0.5 active:translate-y-0',
     secondary: 'bg-primary/8 dark:bg-primary-container/15 text-primary dark:text-primary-container border border-primary/10 dark:border-primary-container/20 hover:bg-primary/15 dark:hover:bg-primary-container/25 hover:-translate-y-0.5 active:translate-y-0',
     outline: 'border border-divider dark:border-divider bg-glass-surface-40 dark:bg-glass-surface-40 text-on-surface backdrop-blur-xs hover:bg-surface-hover-subtle dark:hover:bg-surface-hover-subtle hover:border-primary/45 dark:hover:border-primary/45 hover:-translate-y-0.5 active:translate-y-0',
     ghost: 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface',

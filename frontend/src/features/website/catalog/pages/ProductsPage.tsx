@@ -32,7 +32,7 @@ export const ProductsPage: React.FC = () => {
           <Button
             size="sm"
             onClick={() => open(prescriptionMessage)}
-            className="bg-primary hover:bg-primary-container text-white shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 gap-2 text-xs font-bold shrink-0 transition-all duration-300 group"
+            className="bg-primary hover:bg-primary-container text-on-primary hover:text-on-primary-container shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 gap-2 text-xs font-bold shrink-0 transition-all duration-300 group"
           >
             <WhatsAppIcon className="w-4 h-4" />
             <span>{t('prescriptionCta')}</span>

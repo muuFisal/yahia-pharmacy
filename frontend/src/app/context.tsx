@@ -60,15 +60,16 @@ export interface HomeCatalogSectionContent {
   sort?: string;
 }
 
+/**
+ * Every home section key in its default storefront order: the single frontend list (storefront mapper and the
+ * dashboard home editor). Mirrors `SettingDefinitions::HOME_SECTIONS` (a test compares the two).
+ */
+export const HOME_SECTION_KEYS = [
+  'hero', 'categories_section', 'offers_section', 'prescription_banner', 'products_section', 'about', 'trust_features',
+] as const;
+
 /** Keys of the home sections, in the order the admin chose (`home.sections_order`). */
-export type HomeSectionKey =
-  | 'hero'
-  | 'categories_section'
-  | 'offers_section'
-  | 'prescription_banner'
-  | 'products_section'
-  | 'about'
-  | 'trust_features';
+export type HomeSectionKey = (typeof HOME_SECTION_KEYS)[number];
 
 /** A menu link from the `navigation` settings. `url` links are external https addresses; the rest are site paths. */
 export interface MenuLink {

@@ -118,7 +118,7 @@ export const HorizontalScrollContainer: React.FC<HorizontalScrollContainerProps>
             className={cn(
               'absolute top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full flex items-center justify-center transition-all duration-300 shadow-xl border backdrop-blur-md active:scale-90',
               'start-0 sm:-start-4',
-              'bg-surface/90 dark:bg-glass-surface-90 text-on-surface border-outline-variant/30 hover:bg-primary hover:text-white dark:hover:bg-primary',
+              'bg-surface/90 dark:bg-glass-surface-90 text-on-surface border-outline-variant/30 hover:bg-primary hover:text-on-primary dark:hover:bg-primary',
               'disabled:opacity-0 disabled:pointer-events-none opacity-90 sm:opacity-0 sm:group-hover/scroll-container:opacity-100'
             )}
           >
@@ -136,7 +136,7 @@ export const HorizontalScrollContainer: React.FC<HorizontalScrollContainerProps>
             className={cn(
               'absolute top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full flex items-center justify-center transition-all duration-300 shadow-xl border backdrop-blur-md active:scale-90',
               'end-0 sm:-end-4',
-              'bg-surface/90 dark:bg-glass-surface-90 text-on-surface border-outline-variant/30 hover:bg-primary hover:text-white dark:hover:bg-primary',
+              'bg-surface/90 dark:bg-glass-surface-90 text-on-surface border-outline-variant/30 hover:bg-primary hover:text-on-primary dark:hover:bg-primary',
               'disabled:opacity-0 disabled:pointer-events-none opacity-90 sm:opacity-0 sm:group-hover/scroll-container:opacity-100'
             )}
           >

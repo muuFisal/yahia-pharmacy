@@ -16,6 +16,12 @@ const mix = (color: string, percent: number): string =>
   `color-mix(in srgb, ${color} ${percent}%, transparent)`;
 const ref = (name: string): string => `var(--color-${name})`;
 
+/**
+ * Text colours derived on a client brand colour (`theme/contrast.ts`, server `App\\Support\\ColorContrast`): white
+ * or near-black (slate-950), whichever has the higher WCAG contrast. Keep in sync with ColorContrast::ON_*.
+ */
+export const ON_COLOR_CANDIDATES = { light: '#FFFFFF', dark: '#020617' } as const;
+
 /** Raw palette values the approved look was built with (Tailwind v3 defaults). */
 const SLATE = {
   50: '#f8fafc',
@@ -160,6 +166,12 @@ const light = {
   washSurfaceFaint: mix(ref('surface-container-low'), 50),
   socialChip: mix(ref('surface-container-high'), 80),
 
+  // --- On-primary tints (hairlines, glows and chips drawn on a brand surface; follow the derived on-primary) ---
+  onPrimaryFaint: mix(ref('on-primary'), 10),
+  onPrimarySubtle: mix(ref('on-primary'), 15),
+  onPrimaryLine: mix(ref('on-primary'), 20),
+  onPrimaryOutline: mix(ref('on-primary'), 30),
+
   // --- Borders ---
   divider: ref('outline-variant'),
   outlineSoft: ref('outline-variant'),
@@ -283,6 +295,12 @@ const dark: ColorScheme = {
   washSurface: mix(SLATE[800], 10),
   washSurfaceFaint: mix(SLATE[800], 5),
   socialChip: mix('#ffffff', 6),
+
+  // --- On-primary tints (hairlines, glows and chips drawn on a brand surface; follow the derived on-primary) ---
+  onPrimaryFaint: mix(ref('on-primary'), 10),
+  onPrimarySubtle: mix(ref('on-primary'), 15),
+  onPrimaryLine: mix(ref('on-primary'), 20),
+  onPrimaryOutline: mix(ref('on-primary'), 30),
 
   divider: SLATE[800],
   outlineSoft: mix(SLATE[800], 80),

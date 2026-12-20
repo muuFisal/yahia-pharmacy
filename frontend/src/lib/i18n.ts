@@ -1,5 +1,6 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import { storageGet } from './safeStorage';
 
 // Static pre-bundled translations for instant zero-latency language switching
 import commonAr from '../locales/ar/common.json';
@@ -55,9 +56,7 @@ export type AppLanguage = 'ar' | 'en';
 export const normalizeLanguage = (value: string | null | undefined): AppLanguage =>
   value === 'en' ? 'en' : 'ar';
 
-const savedLang: AppLanguage = normalizeLanguage(
-  typeof localStorage !== 'undefined' ? localStorage.getItem(LANGUAGE_STORAGE_KEY) : null,
-);
+const savedLang: AppLanguage = normalizeLanguage(storageGet(LANGUAGE_STORAGE_KEY));
 
 export const viteBackend = {
   type: 'backend' as const,

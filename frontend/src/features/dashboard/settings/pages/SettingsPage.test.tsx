@@ -110,7 +110,8 @@ describe('SettingsPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     const alert = await screen.findByText('Online orders cannot be enabled without an orders WhatsApp number.');
     expect(alert).toHaveAttribute('role', 'alert');
-    expect(screen.getByRole('switch')).toHaveAttribute('aria-describedby', alert.id);
+    // Described by its description and the error (in that order).
+    expect(screen.getByRole('switch', { name: 'Accept orders' }).getAttribute('aria-describedby')?.split(' ')).toContain(alert.id);
     expect(refreshSettings).not.toHaveBeenCalled();
   });
 

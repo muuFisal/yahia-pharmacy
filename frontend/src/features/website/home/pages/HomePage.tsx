@@ -1,8 +1,7 @@
 import React from 'react';
-import type { HomeSectionKey } from '@/app/context';
+import { HOME_SECTION_KEYS, type HomeSectionKey } from '@/app/context';
 import { useBranding } from '@/hooks/useBranding';
 import { useSeo } from '@/lib/seo/useSeo';
-import { HOME_SECTION_KEYS } from '../../settings/storefrontSettings.mapper';
 import {
   HeroSection,
   CategoriesSection,

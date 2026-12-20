@@ -94,7 +94,7 @@ export const AvatarUploader: React.FC = () => {
     <FormSection title={t('dashboard:profile.avatar.title')} description={t('dashboard:profile.avatar.description')}>
       <AuthAlert message={localError ?? apiError?.getFieldError('avatar') ?? describeAuthError(t, apiError)} />
       <div className="flex flex-wrap items-center gap-4">
-        <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-primary/20 bg-primary text-xl font-bold text-white">
+        <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-primary/20 bg-primary text-xl font-bold text-on-primary">
           {shownUrl ? (
             <img
               src={shownUrl}

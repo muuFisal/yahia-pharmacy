@@ -1,9 +1,10 @@
-import React, { useMemo } from 'react';
+import React, { useId, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormSection } from '@/components/shared/FormPageShell';
 import { Input } from '@/components/ui/Input/Input';
-import { Select } from '@/components/ui/Select/Select';
 import { Switch } from '@/components/ui/Switch/Switch';
+import { FIELD_CLASS, FIELD_ERROR_CLASS } from '@/components/ui/Input/fieldClasses';
+import { cn } from '@/lib/cn';
 import { useActiveLocales } from '@/hooks/useActiveLocales';
 import { translationPayload } from '../api/settings.payload';
 import { asTranslationMap, type PlatformResponse, type TranslationMap } from '../api/settings.types';
@@ -31,7 +32,8 @@ const EMPTY: Values = {
   default_delivery_fee: '0.00',
   min_order_amount: '0.00',
   currency_label: {},
-  orders_enabled: true,
+  // Fail closed like the backend default: a form that never loaded must not switch ordering on when saved.
+  orders_enabled: false,
   orders_disabled_message: {},
   currency_code: '',
   business_timezone: '',
@@ -94,12 +96,12 @@ export const PlatformTab: React.FC<SettingsTabProps> = ({ canUpdate, onSaved }) 
     }),
   });
   const { values, setValue } = form;
-  const zoneLabel = t('settings.platform.timezone');
+  const zoneId = useId();
+  const zoneError = fieldError('business_timezone');
   // a stored zone this browser does not list (e.g. a PHP-only alias) stays selectable instead of being lost
   const known = useMemo(() => businessTimeZones(), []);
   const zones = values.business_timezone !== '' && !known.includes(values.business_timezone)
     ? [values.business_timezone, ...known] : known;
-  const zoneOptions = [{ value: '', label: t('settings.platform.timezoneNone') }, ...zones.map((zone) => ({ value: zone, label: zone }))];
 
   return (
     <SettingsFormShell onSubmit={save} isSubmitting={form.isSubmitting} isLoading={form.isLoading} canUpdate={canUpdate} error={error}>
@@ -129,10 +131,20 @@ export const PlatformTab: React.FC<SettingsTabProps> = ({ canUpdate, onSaved }) 
               onChange={(e) => setValue('currency_code', e.target.value.toUpperCase())} />
             <p className="text-xs text-on-surface-variant">{t('settings.platform.currencyCodeHint')}</p>
           </div>
-          <div className="flex flex-col gap-1">
-            <Select label={zoneLabel} aria-label={zoneLabel} value={values.business_timezone} options={zoneOptions}
-              error={fieldError('business_timezone')} onChange={(e) => setValue('business_timezone', e.target.value)} />
-            <p className="text-xs text-on-surface-variant">{t('settings.platform.timezoneHint')}</p>
+          <div className="flex flex-col gap-1.5">
+            {/* Native select on purpose (~420 zones): the browser's own list scrolls fast and jumps by typing. */}
+            <label htmlFor={zoneId} className="font-label-md text-label-md text-on-surface-variant">
+              {t('settings.platform.timezone')}
+            </label>
+            <select id={zoneId} dir="ltr" value={values.business_timezone} aria-invalid={zoneError ? true : undefined}
+              aria-describedby={zoneError ? `${zoneId}-error ${zoneId}-hint` : `${zoneId}-hint`}
+              onChange={(e) => setValue('business_timezone', e.target.value)}
+              className={cn(FIELD_CLASS, 'dark:[color-scheme:dark]', zoneError && FIELD_ERROR_CLASS)}>
+              <option value="">{t('settings.platform.timezoneNone')}</option>
+              {zones.map((zone) => <option key={zone} value={zone}>{zone}</option>)}
+            </select>
+            {zoneError && <p id={`${zoneId}-error`} role="alert" className="text-caption font-caption text-error">{zoneError}</p>}
+            <p id={`${zoneId}-hint`} className="text-xs text-on-surface-variant">{t('settings.platform.timezoneHint')}</p>
           </div>
         </div>
       </FormSection>

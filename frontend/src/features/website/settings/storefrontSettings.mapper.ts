@@ -1,9 +1,10 @@
-import type {
-  FooterColumn,
-  HomeCatalogSectionContent,
-  HomeSectionKey,
-  MenuLink,
-  StorefrontSettings,
+import {
+  HOME_SECTION_KEYS,
+  type FooterColumn,
+  type HomeCatalogSectionContent,
+  type HomeSectionKey,
+  type MenuLink,
+  type StorefrontSettings,
 } from '@/app/context';
 import { SETTINGS_COLOR_KEYS } from '@/lib/settingsColors';
 import type { StorefrontSettingsResponse } from './storefrontSettings.types';
@@ -98,17 +99,6 @@ function mapList<T>(raw: unknown, pick: (item: Record<string, unknown>) => T | n
 }
 
 type HomeSettings = NonNullable<StorefrontSettings['home']>;
-
-/** Every home section in its structural default order (used when the backend sends no `sections_order`). */
-export const HOME_SECTION_KEYS: readonly HomeSectionKey[] = [
-  'hero',
-  'categories_section',
-  'offers_section',
-  'prescription_banner',
-  'products_section',
-  'about',
-  'trust_features',
-];
 
 const isSectionKey = (value: unknown): value is HomeSectionKey =>
   typeof value === 'string' && (HOME_SECTION_KEYS as readonly string[]).includes(value);

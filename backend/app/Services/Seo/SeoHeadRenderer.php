@@ -6,6 +6,7 @@ use App\DTOs\SeoMeta;
 use App\Models\Language;
 use App\Services\Settings\SettingService;
 use App\Settings\SettingDefinitions;
+use App\Support\ColorContrast;
 use Illuminate\Foundation\Vite;
 use Illuminate\Support\Str;
 
@@ -73,7 +74,9 @@ class SeoHeadRenderer
             $lines[] = '<link rel="icon" href="'.$this->e($favicon).'" />';
         }
 
-        if (is_string($touchIcon) && $touchIcon !== '') {
+        // iOS only honours a PNG apple-touch-icon (a WebP/SVG one is ignored, or worse, shown blank), so another
+        // format prints nothing and the device falls back to its own screenshot icon.
+        if (is_string($touchIcon) && $touchIcon !== '' && $this->isPng($touchIcon)) {
             $lines[] = '<link rel="apple-touch-icon" href="'.$this->e($touchIcon).'" />';
         }
 
@@ -142,6 +145,16 @@ class SeoHeadRenderer
             }
         }
 
+        // Text on a brand primary (container) must stay readable whatever the client picked: white or near-black,
+        // whichever has the higher WCAG contrast (same choice as the SPA's applyColors). Unset => bundle default.
+        foreach (['primary' => 'on-primary', 'primaryContainer' => 'on-primary-container'] as $key => $onVariable) {
+            $value = $set[$key] ?? null;
+            $onColor = is_string($value) ? ColorContrast::onColor($value) : null;
+            if ($onColor !== null) {
+                $declarations[] = '--color-'.$onVariable.':'.$onColor;
+            }
+        }
+
         return $declarations;
     }
 
@@ -162,6 +175,13 @@ class SeoHeadRenderer
     private function nonce(): string
     {
         return $this->e($this->vite->cspNonce() ?? $this->vite->useCspNonce());
+    }
+
+    private function isPng(string $url): bool
+    {
+        $path = parse_url($url, PHP_URL_PATH);
+
+        return is_string($path) && strtolower(pathinfo($path, PATHINFO_EXTENSION)) === 'png';
     }
 
     private function e(string $value): string

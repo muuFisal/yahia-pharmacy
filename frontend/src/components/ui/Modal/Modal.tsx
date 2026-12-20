@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../../lib/cn';
 
@@ -24,13 +25,65 @@ const FOCUSABLE = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(',');
 
+/** True when `el` cannot receive focus because it (or an ancestor up to `root`) is hidden, inert or disabled. */
+const isUnreachable = (el: HTMLElement, root: HTMLElement): boolean => {
+  if (el.closest('[inert]') || el.matches(':disabled')) return true;
+  if (getComputedStyle(el).visibility === 'hidden') return true;
+  for (let node: HTMLElement | null = el; node && node !== root; node = node.parentElement) {
+    if (node.hidden || getComputedStyle(node).display === 'none') return true;
+  }
+  return false;
+};
+
 const focusableIn = (root: HTMLElement): HTMLElement[] =>
-  Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => !el.closest('[inert]'));
+  Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => !isUnreachable(el, root));
 
 /**
- * The shared modal dialog: `role="dialog"` + `aria-modal`, named by its title (or `labelledBy`), Escape
- * closes it, Tab / Shift+Tab stay inside it, focus moves in on open and returns to the opener on close,
- * and the page behind it does not scroll.
+ * Open dialogs, oldest first, and the <body> children this module made `inert` + `aria-hidden`. Only the newest
+ * dialog stays interactive: every other top-level element (the app root, an older dialog, ...) is made inert, except
+ * elements that were already inert for another reason, which are never touched. Recomputed on every open and close,
+ * so dialogs closed out of order (not LIFO) never release the background while another one is still open.
+ */
+const openOverlays: HTMLElement[] = [];
+const isolated = new Set<HTMLElement>();
+
+const release = (node: HTMLElement): void => {
+  node.removeAttribute('inert');
+  node.removeAttribute('aria-hidden');
+  isolated.delete(node);
+};
+
+const syncIsolation = (): void => {
+  const top = openOverlays[openOverlays.length - 1];
+  isolated.forEach((node) => {
+    if (!top || node === top || !node.isConnected) release(node);
+  });
+  if (!top) return;
+  Array.from(document.body.children).forEach((node) => {
+    if (!(node instanceof HTMLElement) || node === top || isolated.has(node) || node.hasAttribute('inert')) return;
+    if (node.tagName === 'SCRIPT' || node.tagName === 'STYLE') return;
+    node.setAttribute('inert', '');
+    node.setAttribute('aria-hidden', 'true');
+    isolated.add(node);
+  });
+};
+
+/** Registers an open dialog overlay and isolates the rest of the page. Returns the undo. */
+const isolate = (overlay: HTMLElement): (() => void) => {
+  openOverlays.push(overlay);
+  syncIsolation();
+  return () => {
+    const index = openOverlays.indexOf(overlay);
+    if (index !== -1) openOverlays.splice(index, 1);
+    syncIsolation();
+  };
+};
+
+/**
+ * The shared modal dialog, rendered through a portal into <body>: `role="dialog"` + `aria-modal`, named by its
+ * title (or `labelledBy`), Escape closes it, Tab / Shift+Tab stay inside it (skipping hidden and disabled
+ * controls), the rest of the page is inert while it is open, focus moves in on open and returns to the opener on
+ * close, and the page behind it does not scroll.
  */
 export const Modal: React.FC<ModalProps> = ({
   isOpen,
@@ -43,6 +96,7 @@ export const Modal: React.FC<ModalProps> = ({
 }) => {
   const { t } = useTranslation('common');
   const titleId = useId();
+  const overlayRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   useEffect(() => {
@@ -60,12 +114,15 @@ export const Modal: React.FC<ModalProps> = ({
     };
   }, [isOpen]);
 
-  // Focus in on open, back to the opener on close.
+  // Background inert, focus in on open; on close the background is restored first, then focus returns to the
+  // opener (an inert opener could not take it).
   useEffect(() => {
     if (!isOpen) return;
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const restore = overlayRef.current ? isolate(overlayRef.current) : () => {};
     panelRef.current?.focus();
     return () => {
+      restore();
       if (opener && opener.isConnected) opener.focus();
     };
   }, [isOpen]);
@@ -97,8 +154,8 @@ export const Modal: React.FC<ModalProps> = ({
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" onKeyDown={handleKeyDown}>
+  return createPortal(
+    <div ref={overlayRef} className="fixed inset-0 z-[100] flex items-center justify-center p-4" onKeyDown={handleKeyDown}>
       {/* Backdrop */}
       <div
         aria-hidden="true"
@@ -136,7 +193,8 @@ export const Modal: React.FC<ModalProps> = ({
 
         <div className="mt-2 overflow-y-auto pe-1 rtl:ps-1 grow min-h-0">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };
 export default Modal;

@@ -57,7 +57,7 @@ export const ContactPage: React.FC = () => {
         <Button
           onClick={() => open(consultationMessage)}
           size="md"
-          className="bg-primary hover:bg-primary-container text-white shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 gap-2 font-bold shrink-0 w-full sm:w-auto group"
+          className="bg-primary hover:bg-primary-container text-on-primary hover:text-on-primary-container shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 gap-2 font-bold shrink-0 w-full sm:w-auto group"
         >
           <WhatsAppIcon className="w-5 h-5" />
           <span>{t('contact.whatsappButton')}</span>

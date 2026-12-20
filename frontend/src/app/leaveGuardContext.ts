@@ -13,11 +13,12 @@ export type DirtyGetter = () => boolean;
 export interface LeaveGuardRegistry {
   register: (getter: DirtyGetter) => () => void;
   /**
-   * Asks the same "discard unsaved changes?" question BEFORE an action that will leave the page (e.g. logout,
-   * which revokes the session first). Resolves true at once when nothing is dirty; when it resolves true the
-   * next navigation is let through without a second prompt.
+   * Asks the same "discard unsaved changes?" question BEFORE an action that will leave the page for `target`
+   * (e.g. logout, which revokes the session first and then redirects to the login page). Resolves true at once
+   * when nothing is dirty; when it resolves true the next navigation to `target` (pathname) is let through
+   * without a second prompt. Any other navigation in between (while the action is still in flight) still asks.
    */
-  confirmLeave: () => Promise<boolean>;
+  confirmLeave: (target: string) => Promise<boolean>;
 }
 
 export const LeaveGuardContext = createContext<LeaveGuardRegistry | null>(null);
@@ -39,9 +40,12 @@ export function useLeaveGuard(isDirty: DirtyGetter): void {
 }
 
 /** `confirmLeave` of the nearest guard; without one (guest pages, isolated tests) leaving is always allowed. */
-export function useConfirmLeave(): () => Promise<boolean> {
+export function useConfirmLeave(): (target: string) => Promise<boolean> {
   const registry = useContext(LeaveGuardContext);
-  return useCallback(() => (registry ? registry.confirmLeave() : Promise.resolve(true)), [registry]);
+  return useCallback(
+    (target: string) => (registry ? registry.confirmLeave(target) : Promise.resolve(true)),
+    [registry],
+  );
 }
 
 /**

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next';
 import { LANGUAGE_STORAGE_KEY } from '../../lib/i18n';
 import { LanguageContext } from '../context';
+import { storageGet, storageSet } from '../../lib/safeStorage';
 
 type AppLanguage = 'ar' | 'en';
 
@@ -23,8 +24,8 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   useEffect(() => {
     const isFirst = firstRun.current;
     firstRun.current = false;
-    if (isFirst && localStorage.getItem(LANGUAGE_STORAGE_KEY) === null) return;
-    localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+    if (isFirst && storageGet(LANGUAGE_STORAGE_KEY) === null) return;
+    storageSet(LANGUAGE_STORAGE_KEY, language);
   }, [language]);
 
   // <html dir/lang> is written by the i18n `languageChanged` listener (lib/i18n.ts), the single writer.

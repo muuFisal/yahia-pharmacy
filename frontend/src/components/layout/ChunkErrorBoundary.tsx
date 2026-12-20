@@ -1,5 +1,6 @@
 import React, { Component } from 'react';
 import i18n from '../../lib/i18n';
+import { storageGet, storageSet } from '../../lib/safeStorage';
 
 interface ChunkErrorBoundaryProps {
   children: React.ReactNode;
@@ -47,7 +48,7 @@ export class ChunkErrorBoundary extends Component<ChunkErrorBoundaryProps, Chunk
   };
 
   private handleFullReload = (): void => {
-    const lastReloadStr = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(RELOAD_KEY) : null;
+    const lastReloadStr = storageGet(RELOAD_KEY, 'session');
     const lastReload = lastReloadStr ? Number(lastReloadStr) : 0;
     const now = Date.now();
 
@@ -58,9 +59,7 @@ export class ChunkErrorBoundary extends Component<ChunkErrorBoundaryProps, Chunk
       return;
     }
 
-    if (typeof sessionStorage !== 'undefined') {
-      sessionStorage.setItem(RELOAD_KEY, String(now));
-    }
+    storageSet(RELOAD_KEY, String(now), 'session');
     window.location.reload();
   };
 

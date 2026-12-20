@@ -1,3 +1,4 @@
+import { HOME_SECTION_KEYS, type HomeSectionKey } from '@/app/context';
 import type { ImageState, TranslationMap } from './settings.types';
 
 /** Mirrors `App\Settings\StructuredSchema` field specs (the backend stays the authority on every limit). */
@@ -46,20 +47,16 @@ export const PRODUCTS_SECTION_SCHEMA: SectionSchema = catalogSection({
   cta_label: t(40), limit: int(SECTION_LIMIT.min, SECTION_LIMIT.max), sort: oneOf('product_sorts'),
 });
 
-/** Mirrors `SettingDefinitions::HOME_SECTIONS` (default storefront order). */
-export const HOME_SECTIONS = [
-  'hero', 'categories_section', 'offers_section', 'prescription_banner', 'products_section', 'about', 'trust_features',
-] as const;
-export type HomeSectionKey = (typeof HOME_SECTIONS)[number];
+export type { HomeSectionKey };
 
 /** Known keys in their stored order (unknown and repeated keys dropped), then any missing ones in default order. */
 export function normalizeSectionsOrder(raw: unknown): HomeSectionKey[] {
   const ordered: HomeSectionKey[] = [];
   for (const key of Array.isArray(raw) ? raw : []) {
-    const known = HOME_SECTIONS.find((section) => section === key);
+    const known = HOME_SECTION_KEYS.find((section) => section === key);
     if (known && !ordered.includes(known)) ordered.push(known);
   }
-  return [...ordered, ...HOME_SECTIONS.filter((key) => !ordered.includes(key))];
+  return [...ordered, ...HOME_SECTION_KEYS.filter((key) => !ordered.includes(key))];
 }
 
 /** One section as edited: its `visible` switch plus the schema fields. */

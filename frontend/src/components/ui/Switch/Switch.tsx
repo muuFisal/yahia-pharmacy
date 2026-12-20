@@ -9,7 +9,7 @@ export interface SwitchProps {
   disabled?: boolean;
   className?: string;
   standalone?: boolean;
-  /** Accessible name of the bare switch (needed when `standalone` renders no visible label). */
+  /** Accessible name of the bare switch (`standalone` renders no visible label; falls back to `label`). */
   ariaLabel?: string;
   /** Validation message rendered under the switch (non-standalone only). */
   error?: string;
@@ -26,7 +26,15 @@ export const Switch: React.FC<SwitchProps> = ({
   ariaLabel,
   error,
 }) => {
+  const labelId = useId();
+  const descriptionId = useId();
   const errorId = useId();
+  // Row layout: the visible label names the switch, the description and error describe it. Standalone renders
+  // neither, so its name comes from `ariaLabel` (or `label`).
+  const labelledBy = !standalone && label ? labelId : undefined;
+  const describedBy = standalone
+    ? undefined
+    : [description ? descriptionId : null, error ? errorId : null].filter(Boolean).join(' ') || undefined;
   const handleToggle = () => {
     if (disabled) return;
     onChange(!checked);
@@ -37,9 +45,10 @@ export const Switch: React.FC<SwitchProps> = ({
       type="button"
       role="switch"
       aria-checked={checked}
-      aria-label={ariaLabel}
+      aria-label={labelledBy ? undefined : ariaLabel ?? label}
+      aria-labelledby={labelledBy}
       aria-invalid={error ? true : undefined}
-      aria-describedby={error ? errorId : undefined}
+      aria-describedby={describedBy}
       disabled={disabled}
       onClick={handleToggle}
       className={cn(
@@ -74,12 +83,12 @@ export const Switch: React.FC<SwitchProps> = ({
       {(label || description) && (
         <div className="flex flex-col text-start">
           {label && (
-            <label className="text-xs font-bold text-on-surface block select-none cursor-pointer" onClick={handleToggle}>
+            <label id={labelId} className="text-xs font-bold text-on-surface block select-none cursor-pointer" onClick={handleToggle}>
               {label}
             </label>
           )}
           {description && (
-            <span className="text-3xs text-on-surface-variant mt-0.5 font-medium select-none">
+            <span id={descriptionId} className="text-3xs text-on-surface-variant mt-0.5 font-medium select-none">
               {description}
             </span>
           )}

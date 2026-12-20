@@ -96,6 +96,23 @@ class SpaHeadTest extends TestCase
         $this->assertStringContainsString(':root.dark{--color-primary:#F0525B;--primary-rgb:240, 82, 91', $html);
     }
 
+    public function test_head_derives_the_on_primary_colours_per_theme_by_wcag_contrast(): void
+    {
+        $this->setting('identity', 'colors', [
+            'light' => ['primary' => '#C8262E', 'primaryContainer' => '#FFFFFF'],
+            'dark' => ['primary' => '#F0525B'],
+        ]);
+
+        $block = $this->seoBlock($this->get('/')->assertOk()->getContent());
+
+        $this->assertMatchesRegularExpression('/<style id="brand-colors" nonce="[^"]+">/', $block);
+        $this->assertMatchesRegularExpression('/:root:not\(\.dark\)\{[^}]*--color-on-primary:#FFFFFF[;}]/', $block);
+        $this->assertMatchesRegularExpression('/:root:not\(\.dark\)\{[^}]*--color-on-primary-container:#020617[;}]/', $block);
+        $this->assertMatchesRegularExpression('/:root\.dark\{[^}]*--color-on-primary:#020617[;}]/', $block);
+        // The dark set is completed from the default palette (container #475569), so its on-colour is derived too.
+        $this->assertMatchesRegularExpression('/:root\\.dark\\{[^}]*--color-primary-container:#475569[^}]*--color-on-primary-container:#FFFFFF[;}]/', $block);
+    }
+
     public function test_invalid_identity_colors_are_skipped_and_never_echoed(): void
     {
         $this->setting('identity', 'colors', [
@@ -189,9 +206,75 @@ class SpaHeadTest extends TestCase
     {
         $this->get('/admin/dashboard')->assertOk()->assertSee('<meta name="robots" content="noindex" />', false);
         $this->get('/admin/login')->assertOk()->assertSee('noindex', false);
-        $this->get('/something/else')->assertOk()
+        $this->get('/something/else')->assertNotFound()
             ->assertSee('<meta name="robots" content="noindex" />', false)
             ->assertSee('<link rel="canonical" href="http://yahia-pharmacy.test/" />', false);
+    }
+
+    public function test_unknown_storefront_paths_are_404_with_the_localized_not_found_title_before_js(): void
+    {
+        $this->setting('identity', 'brand_name', ['ar' => 'صيدلية يحيى', 'en' => 'Yahia Pharmacy']);
+
+        foreach (['/nope', '/products/a/b', '/categories', '/cart/other', '/about/team', '/favicon.ico'] as $path) {
+            $block = $this->seoBlock($this->get($path)->assertNotFound()->getContent());
+            $this->assertStringContainsString('<title>الصفحة غير موجودة | صيدلية يحيى</title>', $block, $path);
+            $this->assertStringContainsString('<meta name="robots" content="noindex" />', $block, $path);
+        }
+
+        // A missing product / category / CMS page gets the same not-found title as the SPA shows.
+        foreach (['/products/missing', '/categories/missing', '/pages/missing'] as $path) {
+            $this->assertStringContainsString(
+                '<title>الصفحة غير موجودة | صيدلية يحيى</title>',
+                $this->seoBlock($this->get($path)->assertNotFound()->getContent()),
+                $path,
+            );
+        }
+    }
+
+    public function test_known_paths_match_case_insensitively_like_react_router(): void
+    {
+        Category::factory()->create(['slug' => 'known-cat']);
+        Product::factory()->create(['slug' => 'known-p']);
+        foreach (['about', 'privacy-policy'] as $slug) {
+            if (! Page::query()->where('slug', $slug)->exists()) {
+                $this->page(['slug' => $slug]);
+            }
+        }
+
+        foreach (['/Products', '/PRODUCTS/known-p', '/Categories/known-cat', '/CART', '/Cart/Success', '/About', '/FAQ', '/Privacy', '/Admin/Login', '/Dashboard'] as $path) {
+            $this->get($path)->assertOk();
+        }
+
+        // Static pages keep their lowercase canonical.
+        $this->get('/Products')->assertSee('<link rel="canonical" href="http://yahia-pharmacy.test/products" />', false);
+        // Slug lookups keep whatever the database does; an unknown path is still a 404.
+        $this->get('/Nope')->assertNotFound();
+    }
+
+    public function test_every_client_route_still_answers_200(): void
+    {
+        Category::factory()->create(['slug' => 'known-cat']);
+        Product::factory()->create(['slug' => 'known-p']);
+        $this->page(['slug' => 'terms']);
+        foreach (Page::SYSTEM_SLUGS as $slug) {
+            if (! Page::query()->where('slug', $slug)->exists()) {
+                $this->page(['slug' => $slug]);
+            }
+        }
+
+        $paths = ['/', '/products', '/products/known-p', '/categories/known-cat', '/cart', '/cart/success', '/about', '/contact',
+            '/faq', '/privacy', '/returns', '/pages/terms', '/admin', '/admin/login', '/admin/forgot-password',
+            '/admin/accept-invitation', '/admin/dashboard', '/admin/dashboard/orders/5/invoice', '/admin/anything/else', '/dashboard'];
+
+        foreach ($paths as $path) {
+            $html = $this->get($path)->assertOk()->getContent();
+            $this->assertStringNotContainsString('الصفحة غير موجودة', $html, $path);
+        }
+
+        // The client-only pages are not indexable.
+        foreach (['/cart', '/cart/success', '/dashboard'] as $path) {
+            $this->get($path)->assertSee('<meta name="robots" content="noindex" />', false);
+        }
     }
 
     public function test_admin_title_is_the_bare_default_title_without_template(): void
@@ -577,6 +660,21 @@ class SpaHeadTest extends TestCase
         $block = $this->seoBlock($this->get('/')->assertOk()->getContent());
         $this->assertMatchesRegularExpression('#<link rel="icon" href="[^"]*/storage/settings/fav\.png" />#', $block);
         $this->assertMatchesRegularExpression('#<link rel="apple-touch-icon" href="[^"]*/storage/settings/icon&quot;&lt;x&gt;\.png" />#', $block);
+    }
+
+    public function test_apple_touch_icon_is_printed_only_for_a_png_logo_icon(): void
+    {
+        $this->setting('identity', 'logo_icon', 'settings/icon.webp');
+        $this->assertStringNotContainsString('rel="apple-touch-icon"', $this->seoBlock($this->get('/')->assertOk()->getContent()));
+
+        $this->setting('identity', 'logo_icon', 'settings/icon.svg');
+        $this->assertStringNotContainsString('rel="apple-touch-icon"', $this->seoBlock($this->get('/')->assertOk()->getContent()));
+
+        $this->setting('identity', 'logo_icon', 'settings/ICON.PNG');
+        $this->assertMatchesRegularExpression(
+            '#<link rel="apple-touch-icon" href="[^"]*/storage/settings/ICON\.PNG" />#',
+            $this->seoBlock($this->get('/')->assertOk()->getContent()),
+        );
     }
 
     private function seoBlock(string $html): string

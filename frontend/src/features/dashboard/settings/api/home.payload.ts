@@ -1,8 +1,9 @@
 import { imageFields, toFormData, toImageState, translationPayload } from './settings.payload';
+import { HOME_SECTION_KEYS } from '@/app/context';
 import type { SettingsPayload } from './settings.api';
 import {
   ABOUT_SCHEMA, CATEGORIES_SECTION_SCHEMA, HERO_SCHEMA, OFFERS_SECTION_SCHEMA, PRESCRIPTION_SCHEMA, PRODUCTS_SECTION_SCHEMA, TRUST_SCHEMA,
-  HOME_SECTIONS, fieldsPayload, normalizeSection, normalizeSectionsOrder,
+  fieldsPayload, normalizeSection, normalizeSectionsOrder,
   type HomeResponse, type HomeValues, type SectionSchema, type SectionValues,
 } from './home.schema';
 
@@ -19,7 +20,7 @@ export const emptyHome = (): HomeValues => ({
   categories_section: normalizeSection(CATEGORIES_SECTION_SCHEMA, {}),
   offers_section: normalizeSection(OFFERS_SECTION_SCHEMA, {}),
   products_section: normalizeSection(PRODUCTS_SECTION_SCHEMA, {}),
-  sections_order: [...HOME_SECTIONS],
+  sections_order: [...HOME_SECTION_KEYS],
 });
 
 export const homeFromServer = (r: HomeResponse): HomeValues => ({

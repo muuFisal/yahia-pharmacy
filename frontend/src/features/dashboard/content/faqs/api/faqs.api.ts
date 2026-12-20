@@ -34,11 +34,12 @@ async function page<T>(url: string, params: object): Promise<PagedResult<T>> {
  * Every page of a listing (reorder needs the complete set), collapsed into one result with `last_page` 1.
  * When the page cap is hit first, the real `last_page` (> 1) is kept so callers can tell the set is truncated.
  */
-async function allPages<T>(url: string, params: object): Promise<PagedResult<T>> {
+async function allPages<T>(url: string, params: object, firstPage?: PagedResult<T>): Promise<PagedResult<T>> {
   const items: T[] = [];
   let lastPage = 1;
   for (let current = 1; current <= MAX_PAGES; current += 1) {
-    const result = await page<T>(url, { ...params, page: current, per_page: ALL_PAGE_SIZE });
+    const result =
+      current === 1 && firstPage ? firstPage : await page<T>(url, { ...params, page: current, per_page: ALL_PAGE_SIZE });
     items.push(...result.items);
     lastPage = result.pagination.last_page;
     if (current >= lastPage) break;
@@ -70,7 +71,9 @@ export const faqsApi = {
   /**
    * A category filter loads the whole category (so it can be reordered); otherwise the list is paged. A category
    * too large to load whole (over the reorder cap) falls back to ordinary pages, so every item stays reachable
-   * through the pagination (its `last_page > 1` also marks it as truncated: no reordering).
+   * through the pagination (its `last_page > 1` also marks it as truncated: no reordering). The first request
+   * (page 1 of 100) already tells which case applies; in the paged case its leading rows ARE page 1 (same order,
+   * `per_page` is at most 100), so page 1 is never requested twice and the pages 2..5 are skipped.
    */
   list: async (params: FaqListParams): Promise<PagedResult<Faq>> => {
     const { category, ...rest } = params;
@@ -84,8 +87,15 @@ export const faqsApi = {
     const paged = (pageNumber: number) => page<Faq>(url, { ...filters, page: pageNumber, per_page: rest.per_page });
     // Page 2+ only exists in the truncated (paged) mode.
     if ((rest.page ?? 1) > 1) return paged(rest.page ?? 1);
-    const whole = await allPages<Faq>(url, filters);
-    return isTruncated(whole.pagination) ? paged(1) : whole;
+    const first = await page<Faq>(url, { ...filters, page: 1, per_page: ALL_PAGE_SIZE });
+    if (first.pagination.last_page <= MAX_PAGES) return allPages<Faq>(url, filters, first);
+    const perPage = rest.per_page;
+    if (perPage < 1 || perPage > ALL_PAGE_SIZE) return paged(1);
+    const total = first.pagination.total;
+    return {
+      items: first.items.slice(0, perPage),
+      pagination: { total, per_page: perPage, current_page: 1, last_page: Math.max(1, Math.ceil(total / perPage)) },
+    };
   },
 };
 

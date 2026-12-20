@@ -11,8 +11,9 @@ import { LeaveGuardContext, type DirtyGetter, type LeaveGuardRegistry } from './
 export const LeaveGuardProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { t } = useTranslation('common');
   const getters = useRef(new Set<DirtyGetter>());
-  // Set once the admin agreed to discard (through confirmLeave): the navigation that follows is not asked again.
-  const allowNext = useRef(false);
+  // Set once the admin agreed to discard (through confirmLeave): the pathname whose navigation is not asked again.
+  // Scoped to that target only, so another navigation while the action is still in flight cannot consume it.
+  const allowTarget = useRef<string | null>(null);
   const [asking, setAsking] = useState<((leave: boolean) => void) | null>(null);
 
   const registry = useMemo<LeaveGuardRegistry>(
@@ -23,12 +24,12 @@ export const LeaveGuardProvider: React.FC<{ children: React.ReactNode }> = ({ ch
           getters.current.delete(getter);
         };
       },
-      confirmLeave: () => {
+      confirmLeave: (target) => {
         if (![...getters.current].some((isDirty) => isDirty())) return Promise.resolve(true);
         return new Promise<boolean>((resolve) => {
           setAsking(() => (leave: boolean) => {
             setAsking(null);
-            if (leave) allowNext.current = true;
+            if (leave) allowTarget.current = target;
             resolve(leave);
           });
         });
@@ -41,8 +42,8 @@ export const LeaveGuardProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const shouldBlock = useCallback(
     ({ currentLocation, nextLocation }: { currentLocation: { pathname: string }; nextLocation: { pathname: string } }) => {
       if (currentLocation.pathname === nextLocation.pathname) return false;
-      if (allowNext.current) {
-        allowNext.current = false;
+      if (allowTarget.current !== null && allowTarget.current === nextLocation.pathname) {
+        allowTarget.current = null;
         return false;
       }
       return [...getters.current].some((isDirty) => isDirty());

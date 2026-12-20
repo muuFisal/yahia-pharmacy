@@ -6,6 +6,7 @@ import { DashboardContext } from '@/features/dashboard/context/DashboardContext'
 import { DashboardAuthService } from '@/services/dashboard-auth.service';
 import { authStorage } from '@/lib/auth/authStorage';
 import { restoreSession, setLoginNotice } from '@/lib/auth/session';
+import { storageGet, storageSet } from '@/lib/safeStorage';
 import { toApiError } from '@/lib/api/errors';
 import { Button } from '@/components/ui/Button/Button';
 import { useTranslation } from 'react-i18next';
@@ -31,7 +32,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ bare = false }
 
   // Shared Layout States
   const [isCollapsed, setIsCollapsed] = useState(() => {
-    return localStorage.getItem('adminSidebarCollapsed') === 'true';
+    return storageGet('adminSidebarCollapsed') === 'true';
   });
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
@@ -88,7 +89,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ bare = false }
   };
 
   useEffect(() => {
-    localStorage.setItem('adminSidebarCollapsed', String(isCollapsed));
+    storageSet('adminSidebarCollapsed', String(isCollapsed));
   }, [isCollapsed]);
 
   useEffect(() => {

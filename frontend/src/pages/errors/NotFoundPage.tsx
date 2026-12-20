@@ -1,7 +1,7 @@
 import React, { useContext } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BrandingContext } from '@/app/context';
 import { useNavigate } from 'react-router-dom';
+import { BrandingContext } from '@/app/context';
 import { useSeo } from '@/lib/seo/useSeo';
 
 interface NotFoundPageProps {
@@ -31,7 +31,6 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({ requestedPath }) => 
 
       {/* Main Glassmorphic Container Card */}
       <div className="max-w-lg w-full bg-glass-panel dark:bg-glass-panel backdrop-blur-xl border border-outline-variant/10 dark:border-outline-soft shadow-2xl rounded-3xl p-10 flex flex-col items-center text-center relative z-10">
-        
         {/* Animated 404 graphic. The icon badge sits in flow above the digits (same in ar/en): a corner overlay
             covered the digits, and the bounce (up to a quarter of the digits' height) stays clear of the gap. */}
         <div className="mb-8 flex flex-col items-center gap-6 select-none">
@@ -56,10 +55,10 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({ requestedPath }) => 
         {/* Action Button */}
         <button
           onClick={() => navigate('/')}
-          className="w-full flex items-center justify-center gap-2 px-6 py-3.5 bg-gradient-to-r from-primary to-primary-container active:scale-[0.98] text-white font-bold text-sm rounded-2xl shadow-lg shadow-primary/25 cursor-pointer transition-all duration-200"
+          className="w-full flex items-center justify-center gap-2 px-6 py-3.5 bg-gradient-to-r from-primary to-primary-container active:scale-[0.98] text-on-primary font-bold text-sm rounded-2xl shadow-lg shadow-primary/25 cursor-pointer transition-all duration-200"
         >
           {/* One glyph, mirrored by direction (the page's dir), instead of an isRTL ternary. */}
-            <span aria-hidden="true" className="material-symbols-outlined text-icon-lg rtl:-scale-x-100">arrow_back</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-icon-lg rtl:-scale-x-100">arrow_back</span>
           {t('errors.notFound.backButton')}
         </button>
       </div>

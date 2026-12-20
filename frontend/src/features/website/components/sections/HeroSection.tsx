@@ -53,7 +53,7 @@ export const HeroSection: React.FC = () => {
               <Button
                 size="lg"
                 onClick={() => open(prescriptionMessage)}
-                className="bg-primary hover:bg-primary-container text-white border-0 shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/35 gap-2.5 font-bold flex-1 sm:flex-initial group"
+                className="bg-primary hover:bg-primary-container text-on-primary hover:text-on-primary-container border-0 shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/35 gap-2.5 font-bold flex-1 sm:flex-initial group"
               >
                 <WhatsAppIcon className="w-5 h-5 sm:w-6 sm:h-6" />
                 <span>{hero.ctaPrimaryLabel}</span>

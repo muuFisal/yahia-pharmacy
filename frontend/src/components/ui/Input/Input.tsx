@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../../lib/cn';
+import { FIELD_CLASS, FIELD_ERROR_CLASS } from './fieldClasses';
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement & HTMLTextAreaElement> {
   label?: string;
@@ -31,8 +32,9 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           {textarea ? (
             <textarea
               className={cn(
-                'w-full bg-input-surface dark:bg-input-surface backdrop-blur-xs text-on-surface border border-field-border dark:border-field-border rounded-xl px-4 py-3 font-body-md focus:outline-hidden focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all duration-300 ease-out resize-y',
-                error && 'border-error focus:ring-error',
+                FIELD_CLASS,
+                'resize-y',
+                error && FIELD_ERROR_CLASS,
                 className
               )}
               id={fieldId}
@@ -45,10 +47,10 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
               id={fieldId}
               type={inputType}
               className={cn(
-                'w-full bg-input-surface dark:bg-input-surface backdrop-blur-xs text-on-surface border border-field-border dark:border-field-border rounded-xl px-4 py-3 font-body-md focus:outline-hidden focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all duration-300 ease-out',
+                FIELD_CLASS,
                 icon && 'ps-10',
                 (isPasswordType || (onClear && props.value)) && 'pe-10',
-                error && 'border-error focus:ring-error',
+                error && FIELD_ERROR_CLASS,
                 className
               )}
               ref={ref}

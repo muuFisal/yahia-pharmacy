@@ -19,6 +19,12 @@ class SeoMetaResolver
 {
     private const SEO_PAGE_PATHS = ['/' => 'home', '/products' => 'products', '/contact' => 'contact', '/faq' => 'faq'];
 
+    /**
+     * SPA routes with no head of their own (`frontend/src/app/routes.tsx`): served 200 + noindex with the defaults.
+     * Every other path the resolver does not know is the SPA's catch-all 404 page, so it is answered 404.
+     */
+    private const CLIENT_ONLY_PATHS = ['/cart', '/cart/success', '/dashboard'];
+
     private const DESCRIPTION_LIMIT = 160;
 
     public function __construct(
@@ -41,22 +47,26 @@ class SeoMetaResolver
             $seo['default_title_display'] = (string) ($payload['identity']['brand_name_display'] ?? '');
         }
 
-        if ($path === '/admin' || str_starts_with($path, '/admin/')) {
+        // React Router matches routes case-insensitively (`/Products` renders the products page), so the known
+        // paths are matched the same way; slugs keep their original case for the lookups.
+        $route = strtolower($path);
+
+        if ($route === '/admin' || str_starts_with($route, '/admin/')) {
             return $this->fromSettings($path, 'home', $seo, noindex: true, bareTitle: true);
         }
 
-        if (isset(self::SEO_PAGE_PATHS[$path])) {
-            $key = self::SEO_PAGE_PATHS[$path];
+        if (isset(self::SEO_PAGE_PATHS[$route])) {
+            $key = self::SEO_PAGE_PATHS[$route];
 
-            return $this->fromSettings($path, $key, $seo, jsonLd: $key === 'faq' ? $this->faqJsonLd($locale) : null);
+            return $this->fromSettings($route, $key, $seo, jsonLd: $key === 'faq' ? $this->faqJsonLd($locale) : null);
         }
 
-        if (preg_match('#^/products/([^/]+)$#', $path, $m) === 1) {
-            return $this->productMeta($path, $m[1], $seo, $locale, $payload['platform']['currency_code'] ?? null);
+        if (preg_match('#^/products/([^/]+)$#i', $path, $m) === 1) {
+            return $this->productMeta('/products/'.$m[1], $m[1], $seo, $locale, $payload['platform']['currency_code'] ?? null);
         }
 
-        if (preg_match('#^/categories/([^/]+)$#', $path, $m) === 1) {
-            return $this->categoryMeta($path, $m[1], $seo, $locale);
+        if (preg_match('#^/categories/([^/]+)$#i', $path, $m) === 1) {
+            return $this->categoryMeta('/categories/'.$m[1], $m[1], $seo, $locale);
         }
 
         $slug = $this->slugFor($path);
@@ -68,12 +78,17 @@ class SeoMetaResolver
             return $this->fromSettings($canonical, 'about', $seo, page: $page, locale: $locale, pageRequired: true);
         }
 
-        if ($path === '/pages' || str_starts_with($path, '/pages/')) {
+        if ($route === '/pages' || str_starts_with($route, '/pages/')) {
             return $this->fromSettings($path, 'home', $seo, locale: $locale, pageRequired: true);
         }
 
-        // Unknown storefront path: the SPA renders its own 404 (HTTP 200), but it must not be indexed or get its own canonical.
-        return $this->fromSettings('/', 'home', $seo, noindex: true);
+        if (in_array($route, self::CLIENT_ONLY_PATHS, true)) {
+            return $this->fromSettings('/', 'home', $seo, noindex: true);
+        }
+
+        // Unknown storefront path: the SPA renders its not-found page. Answer 404 with the same title it shows, noindex,
+        // and the home canonical (an unknown path must not get its own).
+        return $this->notFoundMeta('/', $seo);
     }
 
     /** Percent-encodes each segment so the canonical, og:url and sitemap <loc> are valid URLs for any slug. */
@@ -94,12 +109,12 @@ class SeoMetaResolver
     private function slugFor(string $path): ?string
     {
         foreach (Page::SYSTEM_SLUGS as $slug) {
-            if (Page::pathFor($slug) === $path) {
+            if (Page::pathFor($slug) === strtolower($path)) {
                 return $slug;
             }
         }
 
-        if (preg_match('#^/pages/([^/]+)$#', $path, $m) === 1) {
+        if (preg_match('#^/pages/([^/]+)$#i', $path, $m) === 1) {
             return $m[1];
         }
 
@@ -134,14 +149,7 @@ class SeoMetaResolver
         $defaultImage = $this->absolute($seo['og_image_url'] ?? null);
 
         if ($pageRequired && $page === null) {
-            return new SeoMeta(
-                title: (string) ($seo['default_title_display'] ?? ''),
-                description: (string) ($seo['default_description_display'] ?? ''),
-                canonical: $canonical,
-                image: $defaultImage,
-                noindex: true,
-                status: 404,
-            );
+            return $this->notFoundMeta($path, $seo);
         }
 
         if ($page !== null) {
@@ -257,11 +265,19 @@ class SeoMetaResolver
         );
     }
 
-    /** A hidden or unknown catalog URL: 404 + noindex with the site defaults, like a missing CMS page. @param  array<string, mixed>  $seo */
+    /**
+     * Any 404 (unknown path, hidden or missing catalog URL, missing CMS page): noindex, the site's default description,
+     * and the title the SPA's not-found page sets ("page not found | site"), in the default language.
+     *
+     * @param  array<string, mixed>  $seo
+     */
     private function notFoundMeta(string $path, array $seo): SeoMeta
     {
+        $locale = Language::getDefaultCode();
+        $site = trim((string) ($this->settings->publicPayload($locale)['identity']['brand_name_display'] ?? ''));
+
         return new SeoMeta(
-            title: (string) ($seo['default_title_display'] ?? ''),
+            title: $site !== '' ? __('seo.not_found_title', ['site' => $site], $locale) : __('seo.not_found', [], $locale),
             description: (string) ($seo['default_description_display'] ?? ''),
             canonical: $this->absolute(self::encodePath($path)),
             image: $this->absolute($seo['og_image_url'] ?? null),

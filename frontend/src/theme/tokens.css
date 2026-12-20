@@ -101,6 +101,10 @@
   --color-wash-surface: color-mix(in srgb, var(--color-surface-container-low) 50%, transparent);
   --color-wash-surface-faint: color-mix(in srgb, var(--color-surface-container-low) 50%, transparent);
   --color-social-chip: color-mix(in srgb, var(--color-surface-container-high) 80%, transparent);
+  --color-on-primary-faint: color-mix(in srgb, var(--color-on-primary) 10%, transparent);
+  --color-on-primary-subtle: color-mix(in srgb, var(--color-on-primary) 15%, transparent);
+  --color-on-primary-line: color-mix(in srgb, var(--color-on-primary) 20%, transparent);
+  --color-on-primary-outline: color-mix(in srgb, var(--color-on-primary) 30%, transparent);
   --color-divider: var(--color-outline-variant);
   --color-outline-soft: var(--color-outline-variant);
   --color-field-border: var(--color-outline-variant);
@@ -233,6 +237,10 @@
   --color-wash-surface: color-mix(in srgb, #1e293b 10%, transparent);
   --color-wash-surface-faint: color-mix(in srgb, #1e293b 5%, transparent);
   --color-social-chip: color-mix(in srgb, #ffffff 6%, transparent);
+  --color-on-primary-faint: color-mix(in srgb, var(--color-on-primary) 10%, transparent);
+  --color-on-primary-subtle: color-mix(in srgb, var(--color-on-primary) 15%, transparent);
+  --color-on-primary-line: color-mix(in srgb, var(--color-on-primary) 20%, transparent);
+  --color-on-primary-outline: color-mix(in srgb, var(--color-on-primary) 30%, transparent);
   --color-divider: #1e293b;
   --color-outline-soft: color-mix(in srgb, #1e293b 80%, transparent);
   --color-field-border: color-mix(in srgb, #1e293b 85%, transparent);

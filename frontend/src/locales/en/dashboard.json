@@ -292,7 +292,8 @@
       "roundnessHint": "A size in rem or px, for example 0.75rem.",
       "footerCredit": "Footer credit",
       "footerCreditHint": "A short line at the very bottom of the storefront footer. Leave it empty to hide it.",
-      "logoIcon": "Logo icon (compact mark)"
+      "logoIcon": "Logo icon (compact mark)",
+      "logoIconHint": "PNG, square, at least 180px."
     },
     "contact": {
       "reach": "Reach us",

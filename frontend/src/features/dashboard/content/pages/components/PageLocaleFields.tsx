@@ -1,6 +1,6 @@
-import type { ApiError } from '@/lib/api/errors';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { ApiError } from '@/lib/api/errors';
 import { Input } from '@/components/ui/Input/Input';
 import { RichTextEditor } from '@/components/ui/RichTextEditor/RichTextEditor';
 import type { LocaleInfo } from '@/hooks/useActiveLocales';

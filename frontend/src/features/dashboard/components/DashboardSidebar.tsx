@@ -74,7 +74,7 @@ export const DashboardSidebar: React.FC = () => {
               cn(
                 'relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200',
                 isActive
-                  ? 'bg-primary text-white shadow-md shadow-primary/25'
+                  ? 'bg-primary text-on-primary shadow-md shadow-primary/25'
                   : 'text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-hover hover:text-on-surface'
               )
             }

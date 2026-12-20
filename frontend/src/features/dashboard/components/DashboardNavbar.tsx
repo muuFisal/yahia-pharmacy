@@ -25,8 +25,8 @@ export const DashboardNavbar: React.FC = () => {
 
   const handleLogout = async () => {
     // Ask about unsaved edits BEFORE revoking the session: "Stay here" must keep both the session and the form.
-    // Once confirmed, the guard lets the redirect below through without a second dialog.
-    if (!(await confirmLeave())) return;
+    // Once confirmed, the guard lets the redirect to the login page below through without a second dialog.
+    if (!(await confirmLeave('/admin/login'))) return;
     try {
       await DashboardAuthService.logout();
       showToast(t('auth:logout.success'), 'info');
@@ -67,7 +67,7 @@ export const DashboardNavbar: React.FC = () => {
           aria-label={t('dashboard:navbar.profile')}
           className="flex items-center gap-2 rounded-xl px-1 py-1 hover:bg-surface-hover dark:hover:bg-surface-hover transition-colors"
         >
-          <div className="w-8 h-8 rounded-full overflow-hidden border border-primary/20 shrink-0 bg-primary text-white flex items-center justify-center text-xs font-bold">
+          <div className="w-8 h-8 rounded-full overflow-hidden border border-primary/20 shrink-0 bg-primary text-on-primary flex items-center justify-center text-xs font-bold">
             {adminProfile.avatar_url ? (
               <img
                 src={adminProfile.avatar_url}

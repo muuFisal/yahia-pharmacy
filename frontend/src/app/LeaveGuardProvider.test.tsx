@@ -4,6 +4,7 @@ import { Link, Route, Routes, useNavigate } from 'react-router-dom'
 import { renderWithProviders } from '../test/renderWithProviders'
 import { useFormPage } from '../hooks/useFormPage'
 import { LeaveGuardProvider } from './LeaveGuardProvider'
+import { useConfirmLeave } from './leaveGuardContext'
 
 const Form = ({ warnOnLeave = true }: { warnOnLeave?: boolean }) => {
   const navigate = useNavigate()
@@ -164,5 +165,46 @@ describe('LeaveGuardProvider + useFormPage (in-app navigation guard)', () => {
     fireEvent.change(screen.getByLabelText('name'), { target: { value: 'edited' } })
     fireEvent.click(screen.getByText('go-link'))
     expect(await screen.findByText('LIST')).toBeInTheDocument()
+  })
+  it('scopes the logout discard pass to the logout redirect: a navigation during the in-flight logout still asks', async () => {
+    let finishLogout: (() => void) | null = null
+    const Logout = () => {
+      const navigate = useNavigate()
+      const confirmLeave = useConfirmLeave()
+      const logout = async () => {
+        if (!(await confirmLeave('/admin/login'))) return
+        await new Promise<void>((resolve) => {
+          finishLogout = resolve
+        })
+        navigate('/admin/login', { replace: true })
+      }
+      return <button onClick={() => void logout()}>logout</button>
+    }
+    renderWithProviders(
+      <LeaveGuardProvider>
+        <Logout />
+        <Routes>
+          <Route path="/form" element={<Form />} />
+          <Route path="/list" element={<p>LIST</p>} />
+          <Route path="/admin/login" element={<p>LOGIN</p>} />
+        </Routes>
+      </LeaveGuardProvider>,
+      { route: '/form', language: 'en' },
+    )
+    fireEvent.change(screen.getByLabelText('name'), { target: { value: 'edited' } })
+    fireEvent.click(screen.getByText('logout'))
+    fireEvent.click(await screen.findByRole('button', { name: 'Discard and leave' }))
+    await act(async () => {})
+
+    // The revoke is still in flight: another navigation must not consume the pass.
+    fireEvent.click(screen.getByText('go-link'))
+    fireEvent.click(await screen.findByRole('button', { name: 'Stay here' }))
+    expect(screen.queryByText('LIST')).toBeNull()
+
+    await act(async () => {
+      finishLogout?.()
+    })
+    expect(await screen.findByText('LOGIN')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 })

@@ -75,6 +75,28 @@ describe('MessagingTab', () => {
     expect(within(contact).getByLabelText('Contact form greeting (العربية)')).toHaveValue(`${'x'.repeat(493)} {name}`);
   });
 
+  it('counts_characters_by_code_point_like_the_backend_so_emoji_leave_room_for_a_placeholder', async () => {
+    open();
+    await screen.findByDisplayValue('روشتة من {brand}');
+    const contact = template('Contact form greeting');
+    const field = within(contact).getByLabelText('Contact form greeting (العربية)');
+    // 490 emoji: 490 characters for mb_strlen (980 UTF-16 units); 490 + space + {brand} = 498 <= 500.
+    fireEvent.change(field, { target: { value: '💊'.repeat(490) } });
+    expect(within(contact).getByRole('button', { name: 'Insert {brand}' })).not.toBeDisabled();
+    expect(field).not.toHaveAttribute('maxlength');
+  });
+
+  it('caps_typed_text_at_the_limit_in_code_points', async () => {
+    open();
+    await screen.findByDisplayValue('روشتة من {brand}');
+    const label = template('Floating button label');
+    const field = within(label).getByLabelText('Floating button label (العربية)');
+    fireEvent.change(field, { target: { value: '💊'.repeat(30) } });
+    expect(field).toHaveValue('💊'.repeat(30));
+    fireEvent.change(field, { target: { value: '💊'.repeat(45) } });
+    expect(field).toHaveValue('💊'.repeat(40));
+  });
+
   it('lists_the_allowed_placeholders_of_each_template', async () => {
     open();
     await screen.findByDisplayValue('روشتة من {brand}');

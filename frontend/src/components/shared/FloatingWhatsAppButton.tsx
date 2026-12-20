@@ -33,7 +33,7 @@ export const FloatingWhatsAppButton: React.FC = () => {
     >
       <button
         onClick={handleClick}
-        className="flex items-center gap-2.5 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-full bg-primary hover:bg-primary-container text-white shadow-xl shadow-primary/30 hover:shadow-2xl hover:shadow-primary/40 border-2 border-white/30 dark:border-white/10 transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer select-none"
+        className="flex items-center gap-2.5 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-full bg-primary hover:bg-primary-container text-on-primary hover:text-on-primary-container shadow-xl shadow-primary/30 hover:shadow-2xl hover:shadow-primary/40 border-2 border-on-primary-outline dark:border-on-primary-faint transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer select-none"
         aria-label={label}
         title={label}
       >

@@ -14,7 +14,7 @@ import {
   clearCachedSettings,
   isCacheFresh,
   readCachedSettings,
-  settingsKey,
+  readCachedSettingsRaw,
   writeCachedSettings,
 } from './settingsCache';
 
@@ -77,7 +77,7 @@ export const BrandingProvider: React.FC<BrandingProviderProps> = ({ children, on
       );
       if (signal.aborted || !data || !data.data || latestRequestRef.current[lng] !== requestId) return null;
       const mapped = mapStorefrontSettings(data.data);
-      const changed = localStorage.getItem(settingsKey(lng)) !== JSON.stringify(mapped);
+      const changed = readCachedSettingsRaw(lng) !== JSON.stringify(mapped);
       writeCachedSettings(lng, mapped, Date.now());
       return { settings: mapped, changed };
     } catch (err: unknown) {
@@ -91,16 +91,16 @@ export const BrandingProvider: React.FC<BrandingProviderProps> = ({ children, on
   }, []);
 
   // Revalidate on mount and again whenever the language changes (the payload is locale-resolved). The cached copy
-  // (if any) is already on screen; a changed payload replaces it, an unchanged one (304) changes nothing.
+  // (if any) is already on screen; a changed payload replaces it, an unchanged one (304) changes nothing: not even
+  // a state update, so the settings reference (and everything memoised on it) stays the same. "Unchanged" means
+  // equal to the readable cached copy, so with storage blocked every payload counts as changed and is kept in memory.
   useEffect(() => {
     const controller = new AbortController();
     controllerRef.current = controller;
     void loadSettings(language, controller.signal)
       .then((result) => {
         if (!result || controller.signal.aborted) return;
-        setFetched((prev) =>
-          result.changed || !prev[language] ? { ...prev, [language]: result.settings } : prev,
-        );
+        if (result.changed) setFetched((prev) => ({ ...prev, [language]: result.settings }));
       })
       .finally(() => setIsSettingsLoading(false));
     return () => controller.abort();

@@ -47,6 +47,13 @@ interface TemplateFieldProps {
 }
 
 /**
+ * Length in characters as the backend counts them (`mb_strlen`: code points). `String.length` counts UTF-16 units,
+ * so an emoji would count twice and the room check (and a native `maxlength`) would stop the admin early.
+ */
+const charCount = (text: string): number => [...text].length;
+const clampChars = (text: string, max: number): string => (charCount(text) > max ? [...text].slice(0, max).join('') : text);
+
+/**
  * One template: a locale tab strip, the text of the active locale, and its allowed placeholders.
  * Read-only admins get every locale stacked instead: the tab strip's buttons sit inside the disabled
  * fieldset, so they could never switch away from the default locale.
@@ -62,7 +69,7 @@ const TemplateField: React.FC<TemplateFieldProps> = ({
   const text = value[locale.code] ?? '';
   const spacer = text === '' || text.endsWith(' ') ? '' : ' ';
   /** The token is inserted whole or not at all: a cut `{bra` would be rejected as a malformed placeholder. */
-  const fits = (placeholder: string) => text.length + spacer.length + token(placeholder).length <= max;
+  const fits = (placeholder: string) => charCount(text) + spacer.length + token(placeholder).length <= max;
   const insert = (placeholder: string) => {
     if (fits(placeholder)) onChange({ ...value, [locale.code]: `${text}${spacer}${token(placeholder)}` });
   };
@@ -78,8 +85,8 @@ const TemplateField: React.FC<TemplateFieldProps> = ({
           <LocaleTabs locales={locales} active={locale.code} onChange={setActive} hasError={hasError}
             label={`${t('settings.messaging.localeTabs')}: ${title}`}>
           <Input key={`${name}-${locale.code}`} label={`${title} (${locale.nativeName})`} dir={locale.direction}
-            textarea={textarea} rows={textarea ? 4 : undefined} maxLength={max} value={text}
-            error={errorOf(locale)} onChange={(e) => onChange({ ...value, [locale.code]: e.target.value })} />
+            textarea={textarea} rows={textarea ? 4 : undefined} value={text} error={errorOf(locale)}
+            onChange={(e) => onChange({ ...value, [locale.code]: clampChars(e.target.value, max) })} />
           </LocaleTabs>
         </>
       )}

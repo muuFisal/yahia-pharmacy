@@ -34,8 +34,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, className }) 
         <div className="absolute top-3 start-3 z-10">
           <span
             className={cn(
-              'px-2.5 py-1 rounded-full text-xs font-bold text-white shadow-md flex items-center gap-1',
-              product.is_offer ? 'bg-error shadow-error/30' : 'bg-primary shadow-primary/30',
+              'px-2.5 py-1 rounded-full text-xs font-bold shadow-md flex items-center gap-1',
+              product.is_offer ? 'bg-error text-white shadow-error/30' : 'bg-primary text-on-primary shadow-primary/30',
             )}
           >
             <span>{badge}</span>

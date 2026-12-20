@@ -23,18 +23,19 @@ export const DashboardOverview: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Welcome Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-6 rounded-2xl bg-gradient-to-r from-primary to-primary/80 text-white shadow-xl shadow-primary/20">
+      {/* Solid brand surface + derived on-primary (applyColors / SeoHeadRenderer): AA contrast for any client colour. */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-6 rounded-2xl bg-primary text-on-primary shadow-xl">
         <div>
           <h1 className="text-2xl font-bold font-primary mb-1">
             {t('dashboard:welcome', { name: adminProfile.name })} <span aria-hidden="true">👋</span>
           </h1>
-          <p className="text-white/80 text-sm">
+          <p className="text-sm">
             {t('dashboard:welcomeSubtitle')}
           </p>
         </div>
         {(canSeeOrders || canSeeProducts) && (
           <Button type="button" variant="ghost" size="sm" onClick={() => setRefreshKey((n) => n + 1)}
-            className="self-start sm:self-center bg-white/15 border border-white/30 text-white hover:bg-white/25 hover:text-white">
+            className="self-start sm:self-center bg-on-primary text-primary hover:bg-on-primary hover:text-primary hover:opacity-90">
             {t('dashboard:rowActions.refresh')}
           </Button>
         )}

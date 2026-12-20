@@ -26,7 +26,7 @@ export const WhatsAppButton: React.FC<WhatsAppButtonProps> = ({
   const variantClasses = {
     // Brand primary color (from the identity settings)
     primary:
-      'bg-primary hover:bg-primary-container text-white border-0 shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30',
+      'bg-primary hover:bg-primary-container text-on-primary hover:text-on-primary-container border-0 shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30',
     // Brand secondary color (from the identity settings)
     secondary:
       'bg-secondary hover:bg-secondary-container text-white border-0 shadow-md shadow-secondary/20 hover:shadow-lg hover:shadow-secondary/30',

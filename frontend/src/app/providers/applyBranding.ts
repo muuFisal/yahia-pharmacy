@@ -1,4 +1,5 @@
 import { colorVarName, hexToRgbChannels } from '../../theme/tokens';
+import { onColorFor } from '../../theme/contrast';
 import { SETTINGS_COLOR_KEYS } from '../../lib/settingsColors';
 import type { StorefrontSettings } from '../context';
 
@@ -27,6 +28,18 @@ function applyColors(s: StorefrontSettings, theme: 'light' | 'dark'): void {
   const rgb = themeColors.primary ? hexToRgbChannels(themeColors.primary) : null;
   if (rgb) root.setProperty('--primary-rgb', rgb);
   else root.removeProperty('--primary-rgb');
+  // Text on a brand primary (container) stays readable whatever the client picked: white or near-black by WCAG
+  // contrast, the same choice as the server-inlined first paint (SeoHeadRenderer). Unset => bundle token.
+  const onColors = [
+    ['primary', '--color-on-primary'],
+    ['primaryContainer', '--color-on-primary-container'],
+  ] as const;
+  onColors.forEach(([key, variable]) => {
+    const value = themeColors[key];
+    const on = value ? onColorFor(value) : null;
+    if (on) root.setProperty(variable, on);
+    else root.removeProperty(variable);
+  });
 }
 
 function applyRadius(roundness: string): void {

@@ -135,7 +135,7 @@ const DrawerPanel: React.FC<{ onClose: () => void; returnFocusRef?: React.RefObj
             <Link
               to="/products"
               onClick={onClose}
-              className="mt-2 px-5 py-2.5 rounded-xl bg-primary text-white text-sm font-bold hover:bg-primary-container transition-colors"
+              className="mt-2 px-5 py-2.5 rounded-xl bg-primary text-on-primary text-sm font-bold hover:bg-primary-container hover:text-on-primary-container transition-colors"
             >
               {t('browse')}
             </Link>
@@ -200,7 +200,7 @@ const DrawerPanel: React.FC<{ onClose: () => void; returnFocusRef?: React.RefObj
                 <Link
                   to="/cart"
                   onClick={onClose}
-                  className="w-full text-center px-6 py-3 rounded-xl bg-gradient-to-r from-primary to-primary-container text-white font-bold shadow-md shadow-primary/20 transition-all active:scale-[0.98]"
+                  className="w-full text-center px-6 py-3 rounded-xl bg-gradient-to-r from-primary to-primary-container text-on-primary font-bold shadow-md shadow-primary/20 transition-all active:scale-[0.98]"
                 >
                   {t('checkout')}
                 </Link>
@@ -208,7 +208,7 @@ const DrawerPanel: React.FC<{ onClose: () => void; returnFocusRef?: React.RefObj
                 <button
                   type="button"
                   disabled
-                  className="w-full text-center px-6 py-3 rounded-xl bg-primary text-white font-bold opacity-50 cursor-not-allowed"
+                  className="w-full text-center px-6 py-3 rounded-xl bg-primary text-on-primary font-bold opacity-50 cursor-not-allowed"
                 >
                   {t('checkout')}
                 </button>

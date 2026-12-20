@@ -1,6 +1,6 @@
-import type { ApiError } from '@/lib/api/errors';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import type { ApiError } from '@/lib/api/errors';
 import { Input } from '@/components/ui/Input/Input';
 import { LocaleTabs } from '@/features/dashboard/components/LocaleTabs';
 import { useLocaleTabs } from '@/features/dashboard/components/useLocaleTabs';

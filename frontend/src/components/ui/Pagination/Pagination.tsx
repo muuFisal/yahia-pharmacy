@@ -96,7 +96,7 @@ export const Pagination: React.FC<PaginationProps> = ({
             className={cn(
               'w-8 h-8 sm:w-9 sm:h-9 rounded-xl font-bold text-2xs sm:text-xs transition-all duration-200 select-none active:scale-95 cursor-pointer border shrink-0',
               isCurrent
-                ? 'bg-primary text-white border-primary shadow-xs shadow-primary/20 scale-105 font-extrabold'
+                ? 'bg-primary text-on-primary border-primary shadow-xs shadow-primary/20 scale-105 font-extrabold'
                 : 'bg-surface border-outline-variant/20 text-on-surface-variant hover:bg-primary/5 hover:border-primary/20 hover:text-primary'
             )}
           >

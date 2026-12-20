@@ -113,7 +113,7 @@ export const IdentityTab: React.FC<SettingsTabProps> = ({ canUpdate, onSaved }) 
         <ImageField label={t('settings.identity.logoDark')} value={values.logo_dark} accept={LOGO_TYPES}
           onChange={(v) => setValue('logo_dark', v)} error={fieldError('logo_dark')} />
         <ImageField label={t('settings.identity.logoIcon')} value={values.logo_icon} accept={LOGO_TYPES}
-          onChange={(v) => setValue('logo_icon', v)} error={fieldError('logo_icon')} />
+          hint={t('settings.identity.logoIconHint')} onChange={(v) => setValue('logo_icon', v)} error={fieldError('logo_icon')} />
         <ImageField label={t('settings.identity.favicon')} value={values.favicon} accept={FAVICON_TYPES}
           onChange={(v) => setValue('favicon', v)} error={fieldError('favicon')} />
       </FormSection>

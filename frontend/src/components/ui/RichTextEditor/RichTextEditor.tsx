@@ -449,7 +449,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
               type="button"
               variant="primary"
               onClick={handleInsertLink}
-              className="px-5 py-2.5 rounded-xl font-bold text-sm text-white"
+              className="px-5 py-2.5 rounded-xl font-bold text-sm"
             >
               {t('common:editor.insert')}
             </Button>

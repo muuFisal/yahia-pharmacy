@@ -1,11 +1,11 @@
-import type { ApiError } from '@/lib/api/errors';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import type { ApiError } from '@/lib/api/errors';
 import { Input } from '@/components/ui/Input/Input';
-import type { LocaleInfo } from '@/hooks/useActiveLocales';
-import type { FaqFormValues } from '../lib/faqForm';
 import { LocaleTabs } from '@/features/dashboard/components/LocaleTabs';
 import { useLocaleTabs } from '@/features/dashboard/components/useLocaleTabs';
+import type { LocaleInfo } from '@/hooks/useActiveLocales';
+import type { FaqFormValues } from '../lib/faqForm';
 
 export const ANSWER_MAX = 5000;
 export const QUESTION_MAX = 300;

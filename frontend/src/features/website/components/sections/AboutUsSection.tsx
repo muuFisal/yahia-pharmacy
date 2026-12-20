@@ -41,7 +41,7 @@ export const AboutUsSection: React.FC = () => {
                 {(about.yearsValue || about.yearsTitle || about.yearsSubtitle) && (
                   <div className="absolute bottom-5 start-5 end-5 p-4 rounded-2xl bg-surface/95 dark:bg-glass-surface-95 backdrop-blur-md border border-white/20 shadow-xl flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="w-11 h-11 rounded-xl bg-primary text-white flex items-center justify-center font-black text-base shadow-md shadow-primary/30">
+                      <div className="w-11 h-11 rounded-xl bg-primary text-on-primary flex items-center justify-center font-black text-base shadow-md shadow-primary/30">
                         {about.yearsValue}
                       </div>
                       <div className="text-start">
@@ -117,7 +117,7 @@ export const AboutUsSection: React.FC = () => {
               <Button
                 size="lg"
                 onClick={() => open(consultationMessage)}
-                className="bg-primary hover:bg-primary-container text-white border-0 shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/35 gap-2.5 font-bold transition-all duration-300 hover:scale-[1.02] group"
+                className="bg-primary hover:bg-primary-container text-on-primary hover:text-on-primary-container border-0 shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/35 gap-2.5 font-bold transition-all duration-300 hover:scale-[1.02] group"
               >
                 <WhatsAppIcon className="w-5 h-5" />
                 <span>{about.ctaLabel}</span>

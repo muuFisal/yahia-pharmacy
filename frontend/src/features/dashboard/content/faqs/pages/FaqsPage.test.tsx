@@ -103,9 +103,14 @@ describe('FaqsPage reorder', () => {
     fireEvent.change(screen.getByLabelText('Filter by category'), { target: { value: 'none' } });
     expect(await screen.findByText(/Too many items to load/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Move up' })).not.toBeInTheDocument();
-    // Every item stays reachable: the truncated group is paged (15 per page) with the pagination shown.
-    const lastListCall = () => get.mock.calls.filter(([url]) => String(url).endsWith('/faqs')).at(-1);
-    expect(lastListCall()?.[1]?.params).toMatchObject({ page: 1, per_page: 15, faq_category_id: 'none' });
+    // Every item stays reachable: the truncated group is paged (15 per page) with the pagination shown. Its page 1
+    // comes from the single probe request (page 1 of 100), never requested a second time.
+    const listCalls = () => get.mock.calls.filter(([url]) => String(url).endsWith('/faqs'));
+    const lastListCall = () => listCalls().at(-1);
+    const categoryCalls = listCalls().filter(([, config]) => config?.params?.faq_category_id === 'none');
+    expect(categoryCalls.map(([, config]) => config?.params)).toEqual([
+      expect.objectContaining({ page: 1, per_page: 100, faq_category_id: 'none' }),
+    ]);
     fireEvent.click(await screen.findByRole('button', { name: '2' }));
     await waitFor(() => expect(lastListCall()?.[1]?.params).toMatchObject({ page: 2, per_page: 15, faq_category_id: 'none' }));
   });

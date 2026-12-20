@@ -18,7 +18,7 @@ export const MobileFiltersDrawer: React.FC<FiltersPanelProps> = (props) => {
       <Button variant="outline" size="sm" onClick={() => setOpen(true)} className="gap-2">
         <span className="material-symbols-outlined text-icon-md" aria-hidden="true">tune</span>
         {t('filters.openFilters')}
-        {props.activeCount > 0 && <span className="px-1.5 rounded-md bg-primary text-white text-2xs">{props.activeCount}</span>}
+        {props.activeCount > 0 && <span className="px-1.5 rounded-md bg-primary text-on-primary text-2xs">{props.activeCount}</span>}
       </Button>
       <Modal isOpen={open} onClose={close} title={t('filters.title')}>
         <FiltersPanel {...props} flushRef={flushRef} />

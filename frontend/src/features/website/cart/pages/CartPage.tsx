@@ -211,7 +211,7 @@ export const CartPage: React.FC = () => {
         <span className="material-symbols-outlined text-icon-2xl text-on-surface-variant/60" aria-hidden="true">shopping_cart</span>
         <h1 className="text-2xl font-black text-on-surface font-primary">{t('empty')}</h1>
         <p className="text-sm text-on-surface-variant">{t('emptyHint')}</p>
-        <Link to="/products" className="mt-2 px-5 py-2.5 rounded-xl bg-primary text-white text-sm font-bold hover:bg-primary-container transition-colors">
+        <Link to="/products" className="mt-2 px-5 py-2.5 rounded-xl bg-primary text-on-primary text-sm font-bold hover:bg-primary-container hover:text-on-primary-container transition-colors">
           {t('browse')}
         </Link>
       </div>

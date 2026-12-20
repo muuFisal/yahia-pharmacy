@@ -11,10 +11,13 @@ import type { CatalogFilterOptions } from '../hooks/useCatalogFacets'
 export const SEARCH_DEBOUNCE_MS = 350
 
 const CHIP = 'px-2.5 py-1 rounded-lg text-xs font-medium transition-colors border'
-const CHIP_ON = 'bg-primary text-white border-primary font-bold'
+const CHIP_ON = 'bg-primary text-on-primary border-primary font-bold'
 const CHIP_OFF = 'bg-surface text-on-surface-variant border-outline-variant/20 hover:border-primary/40'
 const SECTION = 'space-y-2.5 pt-3 border-t border-outline-variant/15'
 const HEADING = 'text-xs font-bold text-on-surface uppercase tracking-wider'
+
+/** Prescription switch columns by option count (static classes so Tailwind generates them; never `grid-cols-${n}`). */
+const SWITCH_COLUMNS: Record<number, string> = { 1: 'grid-cols-1', 2: 'grid-cols-2', 3: 'grid-cols-3' }
 
 const toggle = <T extends string>(list: T[], value: T): T[] =>
   list.includes(value) ? list.filter((item) => item !== value) : [...list, value]
@@ -226,7 +229,7 @@ export const FiltersPanel: React.FC<FiltersPanelProps> = ({ query, setFilter, se
       {showPrescription && (
       <div className={SECTION}>
         <h3 className={HEADING}>{t('filters.prescription')}</h3>
-        <div className="grid grid-cols-3 gap-1.5 p-1 bg-surface-container-high/40 rounded-xl">
+        <div className={cn('grid gap-1.5 p-1 bg-surface-container-high/40 rounded-xl', SWITCH_COLUMNS[prescriptionOptions.length] ?? 'grid-cols-3')}>
           {prescriptionOptions.map((option) => (
             <button
               key={option.value ?? 'all'}

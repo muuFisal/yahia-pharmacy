@@ -12,10 +12,12 @@ interface ImageFieldProps {
   /** MIME types accepted by the backend for this key (SVG is intentionally absent). */
   accept: readonly string[];
   error?: string;
+  /** Format / size guidance shown under the control. */
+  hint?: string;
 }
 
 /** Image control: preview of the stored or picked file, replace, and remove. */
-export const ImageField: React.FC<ImageFieldProps> = ({ label, value, onChange, accept, error }) => {
+export const ImageField: React.FC<ImageFieldProps> = ({ label, value, onChange, accept, error, hint }) => {
   const { t } = useTranslation('dashboard');
   const inputRef = useRef<HTMLInputElement>(null);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -75,6 +77,7 @@ export const ImageField: React.FC<ImageFieldProps> = ({ label, value, onChange, 
           </Button>
         )}
       </div>
+      {hint && <p className="text-xs text-on-surface-variant">{hint}</p>}
       {value.remove && <p className="text-xs text-on-surface-variant">{t('settings.image.willRemove')}</p>}
       {message && <span role="alert" className="text-caption font-caption text-error">{message}</span>}
     </div>

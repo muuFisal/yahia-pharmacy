@@ -86,4 +86,15 @@ describe('DashboardOverview', () => {
     expect(await screen.findByRole('alert')).toBeInTheDocument();
     expect(await screen.findByText('120')).toBeInTheDocument();
   });
+  it('welcome_banner_text_and_refresh_sit_on_solid_brand_colours_only', async () => {
+    renderDashboardPage(<DashboardOverview />, { permissions: [ORDERS] });
+    const refresh = await screen.findByRole('button', { name: 'Refresh' });
+    const banner = refresh.parentElement as HTMLElement;
+    // Solid primary with the derived on-primary text: no fade (a dead `to-primary/80` faded to transparent) and no
+    // translucent text or button tints, so the WCAG contrast is the derived pair's in both themes and directions.
+    expect(banner).toHaveClass('bg-primary', 'text-on-primary');
+    expect(banner.className).not.toMatch(/gradient|to-primary|on-primary-(muted|subtle|outline)|\/\d/);
+    expect(refresh).toHaveClass('bg-on-primary', 'text-primary');
+    expect(refresh.className).not.toMatch(/on-primary-(subtle|outline)|text-on-primary\b/);
+  });
 });

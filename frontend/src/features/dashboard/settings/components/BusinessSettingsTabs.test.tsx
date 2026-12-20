@@ -65,6 +65,8 @@ describe('business settings additions', () => {
     open('identity', [PERMISSIONS.SETTINGS.IDENTITY_VIEW, PERMISSIONS.SETTINGS.IDENTITY_UPDATE]);
     fireEvent.change(await screen.findByLabelText('Footer credit (English)'), { target: { value: ' Built in house ' } });
     expect(screen.getByTestId('image-input-Logo (dark mode)')).toBeInTheDocument();
+    // The logo icon doubles as the iOS home-screen icon, which only a PNG can be.
+    expect(screen.getByText('PNG, square, at least 180px.')).toBeInTheDocument();
     const file = new File(['x'], 'mark.png', { type: 'image/png' });
     fireEvent.change(screen.getByTestId('image-input-Logo icon (compact mark)'), { target: { files: [file] } });
     save();
@@ -158,5 +160,39 @@ describe('business settings additions', () => {
       spy.mockRestore();
       bodies.platform = platform;
     }
+  });
+  it('platform_fails_closed_when_the_settings_cannot_be_loaded_orders_stay_off', async () => {
+    get.mockImplementation((url: string) => {
+      if (url.endsWith('/system/languages')) return Promise.resolve(envelope(languages));
+      return Promise.reject({ isAxiosError: true, message: 'down', response: { status: 500, data: { status: false, message: 'down' } } });
+    });
+    open('platform', [PERMISSIONS.SETTINGS.PLATFORM_VIEW, PERMISSIONS.SETTINGS.PLATFORM_UPDATE]);
+    expect(await screen.findByRole('switch', { name: 'Accept orders' })).toHaveAttribute('aria-checked', 'false');
+  });
+
+  it('platform_time_zone_is_a_native_labelled_select_not_a_400_item_custom_list', async () => {
+    open('platform', [PERMISSIONS.SETTINGS.PLATFORM_VIEW, PERMISSIONS.SETTINGS.PLATFORM_UPDATE]);
+    await screen.findByLabelText('Currency code (ISO 4217)');
+    const zone = screen.getByLabelText('Business time zone');
+    expect(zone.tagName).toBe('SELECT');
+    expect(zone).not.toHaveAttribute('tabindex', '-1');
+    expect(zone).not.toHaveClass('sr-only');
+    expect(zone).toHaveValue('Africa/Cairo');
+    // No custom dropdown trigger echoing the zone (the native control is the only one).
+    expect(screen.queryByRole('button', { name: 'Africa/Cairo' })).toBeNull();
+    fireEvent.change(zone, { target: { value: 'Europe/London' } });
+    expect(zone).toHaveValue('Europe/London');
+    expect(zone).toHaveAccessibleDescription('Used for the daily and monthly order figures.');
+  });
+
+  it('platform_time_zone_422_is_linked_to_the_select', async () => {
+    post.mockRejectedValue(validationError({ business_timezone: ['The selected time zone is invalid.'] }));
+    open('platform', [PERMISSIONS.SETTINGS.PLATFORM_VIEW, PERMISSIONS.SETTINGS.PLATFORM_UPDATE]);
+    await screen.findByLabelText('Currency code (ISO 4217)');
+    save();
+    await screen.findAllByText('The selected time zone is invalid.');
+    const zone = screen.getByLabelText('Business time zone');
+    expect(zone).toHaveAttribute('aria-invalid', 'true');
+    expect(zone).toHaveAccessibleDescription('The selected time zone is invalid. Used for the daily and monthly order figures.');
   });
 });

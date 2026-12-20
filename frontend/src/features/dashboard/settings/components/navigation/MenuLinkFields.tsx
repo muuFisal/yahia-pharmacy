@@ -30,7 +30,7 @@ interface Option {
  * One menu link: translatable label, link type, and a value input that follows the type
  * (store page select, CMS page select, or an https address). A stored target that no longer
  * exists stays selected and is flagged, so the admin can fix or remove it. Why a target list is missing
- * (permission, failure + retry, incomplete) is said once by the tab (`MenuTargetNotices`), not on every row.
+ * (permission, failure + retry, incomplete) is said once by the tab (`TargetListNotice`), not on every row.
  */
 export const MenuLinkFields: React.FC<MenuLinkFieldsProps> = ({ value, onChange, path, locales, fieldError, targets }) => {
   const { t } = useTranslation('dashboard');

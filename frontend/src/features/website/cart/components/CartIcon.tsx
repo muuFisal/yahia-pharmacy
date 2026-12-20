@@ -31,7 +31,7 @@ export const CartIcon: React.FC = () => {
           <span
             data-testid="cart-badge"
             aria-hidden="true"
-            className="absolute -top-0.5 -end-0.5 min-w-[1.25rem] h-5 px-1 rounded-full bg-primary text-white text-3xs font-black flex items-center justify-center shadow-md"
+            className="absolute -top-0.5 -end-0.5 min-w-[1.25rem] h-5 px-1 rounded-full bg-primary text-on-primary text-3xs font-black flex items-center justify-center shadow-md"
           >
             {count > 99 ? '99+' : count}
           </span>

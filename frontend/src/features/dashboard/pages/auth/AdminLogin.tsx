@@ -91,7 +91,7 @@ export const AdminLogin: React.FC = () => {
         <Button type="submit" disabled={isLoading} className="w-full shadow-lg shadow-primary/20">
           {isLoading ? (
             <span className="flex items-center gap-2 justify-center">
-              <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
               <span>{t('common:loading')}</span>
             </span>
           ) : (
