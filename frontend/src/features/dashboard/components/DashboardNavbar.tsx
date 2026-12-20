@@ -6,12 +6,14 @@ import ThemeSwitcher from '@/components/layout/Navbar/ThemeSwitcher';
 import { DashboardAuthService } from '@/services/dashboard-auth.service';
 import { useToast } from '@/hooks/useToast';
 import LanguageSwitcher from '@/components/layout/Navbar/LanguageSwitcher';
+import { useConfirmLeave } from '@/app/leaveGuardContext';
 
 export const DashboardNavbar: React.FC = () => {
   const { t } = useTranslation();
   const { isMobileOpen, setIsMobileOpen, adminProfile } = useDashboard();
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const confirmLeave = useConfirmLeave();
   const initials = adminProfile.name
     .split(/\s+/)
     .filter(Boolean)
@@ -22,6 +24,9 @@ export const DashboardNavbar: React.FC = () => {
   const primaryRoleLabel = primaryRole ? primaryRole.display_name || primaryRole.name : null;
 
   const handleLogout = async () => {
+    // Ask about unsaved edits BEFORE revoking the session: "Stay here" must keep both the session and the form.
+    // Once confirmed, the guard lets the redirect below through without a second dialog.
+    if (!(await confirmLeave())) return;
     try {
       await DashboardAuthService.logout();
       showToast(t('auth:logout.success'), 'info');
@@ -90,8 +95,9 @@ export const DashboardNavbar: React.FC = () => {
           onClick={handleLogout}
           className="w-9 h-9 rounded-xl text-error hover:bg-error/10 flex items-center justify-center transition-colors"
           title={t('auth:logout.submit')}
+          aria-label={t('auth:logout.submit')}
         >
-          <span className="material-symbols-outlined text-icon-lg">logout</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-icon-lg">logout</span>
         </button>
       </div>
     </header>

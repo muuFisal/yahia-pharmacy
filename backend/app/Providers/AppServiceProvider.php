@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Rules\StrongPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Middleware\TrustProxies;
@@ -9,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -27,6 +29,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Model::preventLazyLoading(! $this->app->isProduction());
         JsonResource::withoutWrapping();
+        Password::defaults(fn (): Password => StrongPassword::policy());
 
         $proxies = trim((string) config('proxies.trusted'));
         if ($proxies !== '') {
@@ -64,6 +67,15 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(5)->by('ip:minute:'.$request->ip()),
             Limit::perHour(20)->by('ip:hour:'.$request->ip()),
         ]);
+        // Storefront reads are keyed by client IP, which is only the real visitor when TRUSTED_PROXIES is set behind a
+        // proxy/load balancer (otherwise every visitor shares the proxy's bucket). Budgets leave room for CGNAT
+        // (many mobile users per IP): ~25 page views + four 50-line cart refreshes per minute per IP stay under them.
+        RateLimiter::for('storefront-read', fn (Request $request) => Limit::perMinute(300)->by('ip:'.$request->ip()));
+        RateLimiter::for('storefront-product', fn (Request $request) => Limit::perMinute(600)->by('ip:'.$request->ip()));
+        // Authenticated admin API: per admin (throttle runs after auth by middleware priority); IP only as a fallback.
+        RateLimiter::for('admin-api', fn (Request $request) => Limit::perMinute((int) config('security.rate_limits.admin_api_per_minute'))
+            ->by('admin:'.($request->user('admin')?->getAuthIdentifier() ?? 'ip:'.$request->ip())));
+        RateLimiter::for('system-read', fn (Request $request) => Limit::perMinute((int) config('security.rate_limits.system_per_minute'))->by('ip:'.$request->ip()));
         RateLimiter::for('admin-password', fn (Request $request) => Limit::perMinute(10)->by('ip:'.$request->ip()));
         RateLimiter::for('admin-change-password', fn (Request $request) => Limit::perMinute(5)->by('admin:'.($request->user('admin')?->getAuthIdentifier() ?? $request->ip())));
     }

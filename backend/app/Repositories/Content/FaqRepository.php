@@ -5,6 +5,7 @@ namespace App\Repositories\Content;
 use App\Models\Faq;
 use App\Models\Language;
 use App\Repositories\Concerns\ReordersRows;
+use App\Repositories\Concerns\SearchesTranslations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -12,6 +13,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 class FaqRepository
 {
     use ReordersRows;
+    use SearchesTranslations;
 
     /** @var list<string> */
     private array $defaultRelations = ['category'];
@@ -26,10 +28,10 @@ class FaqRepository
             ->when(($filters['faq_category_id'] ?? null) === 'none', fn (Builder $q) => $q->whereNull('faq_category_id'))
             ->when(isset($filters['faq_category_id']) && $filters['faq_category_id'] !== 'none', fn (Builder $q) => $q->where('faq_category_id', (int) $filters['faq_category_id']))
             ->when(filled($filters['search'] ?? null), function (Builder $q) use ($filters): void {
-                $term = '%'.addcslashes((string) $filters['search'], '%_\\').'%';
+                $term = self::likeTerm((string) $filters['search']);
                 $q->where(function (Builder $w) use ($term): void {
                     foreach (Language::getActiveCodes() as $code) {
-                        $w->orWhere("question->{$code}", 'like', $term);
+                        self::orWhereTranslationLike($w, 'question', $code, $term);
                     }
                 });
             })

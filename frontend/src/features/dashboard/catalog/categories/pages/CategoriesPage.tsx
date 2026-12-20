@@ -73,7 +73,10 @@ export const CategoriesPage: React.FC = () => {
       <StatusTabSwitcher value={list.status} onChange={list.setStatus} />
       <Input type="search" aria-label={t('catalog.categories.searchLabel')} placeholder={t('catalog.categories.search')} value={searchText} onChange={(e) => setSearchText(e.target.value)} />
       {reorderable && <p className="text-xs text-on-surface-variant">{t('catalog.categories.reorderHint')}</p>}
-      {truncated && <p role="status" className="text-xs text-error">{t('catalog.categories.reorderTruncated')}</p>}
+      {/* The note explains why reordering is off: only where reordering would otherwise be offered. */}
+      {truncated && canUpdate && list.status === 'active' && !search && (
+        <p role="status" className="text-xs text-error">{t('catalog.categories.reorderTruncated')}</p>
+      )}
       {list.error ? (
         <ListFeedback error={list.error} forbiddenMessage={t('catalog.categories.forbidden')} failedMessage={t('catalog.categories.loadFailed')} onRetry={list.reload} />
       ) : (

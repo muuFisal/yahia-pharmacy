@@ -4,6 +4,7 @@ namespace App\Exceptions;
 
 use App\Exceptions\Orders\OrderRejectedException;
 use App\Helpers\ApiResponse;
+use App\Support\SafeExceptionContext;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -11,6 +12,7 @@ use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Exceptions\InvalidSignatureException;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
@@ -57,7 +59,10 @@ class ApiExceptionHandler
         }
 
         if ($e instanceof AuthenticationException) {
-            return ApiResponse::sendResponse(401, $e->getMessage() !== 'Unauthenticated.' && $e->getMessage() !== '' ? $e->getMessage() : __('api.unauthenticated'), [], null, 'UNAUTHENTICATED');
+            // A deliberate message (e.g. auth.failed) is kept; the framework's default English text is localized.
+            $default = (new AuthenticationException)->getMessage();
+
+            return ApiResponse::sendResponse(401, $e->getMessage() !== $default && $e->getMessage() !== '' ? $e->getMessage() : __('api.unauthenticated'), [], null, 'UNAUTHENTICATED');
         }
 
         if ($e instanceof AccountDisabledException) {
@@ -88,22 +93,26 @@ class ApiExceptionHandler
                 ->withHeaders($e->getHeaders());
         }
 
-        // Any other client error raised with abort(4xx, message) keeps its status and message.
+        // Any other client error keeps its status and headers. Our own HttpException subclasses (App\…, e.g.
+        // InvalidResetTokenException) carry a deliberate, already localized message; everything else is raised by the
+        // framework/Symfony (413 post too large, 400 bad host, abort(4xx)…) with English text, so the message is
+        // localized by status instead.
         if ($e instanceof HttpExceptionInterface && $e->getStatusCode() >= 400 && $e->getStatusCode() < 500) {
+            $key = 'api.http_'.$e->getStatusCode();
+            $own = str_starts_with($e::class, 'App\\') && $e->getMessage() !== '';
+
             return ApiResponse::sendResponse(
                 $e->getStatusCode(),
-                $e->getMessage() !== '' ? $e->getMessage() : __('api.request_failed'),
+                $own ? $e->getMessage() : (Lang::has($key) ? __($key) : __('api.request_failed')),
                 [],
                 null,
                 'HTTP_'.$e->getStatusCode(),
             )->withHeaders($e->getHeaders());
         }
 
-        Log::error('Unhandled API exception', [
-            'exception_class' => $e::class,
-            'message' => $e->getMessage(),
-            'path' => $request->path(),
-        ]);
+        // No exception message here (it may carry bound values or secrets): the class, codes, SQL with placeholders
+        // and the path. The full exception is reported separately (query failures without their message).
+        Log::error('Unhandled API exception', SafeExceptionContext::from($e) + ['path' => $request->path()]);
 
         return ApiResponse::sendResponse(
             500,

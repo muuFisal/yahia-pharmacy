@@ -149,6 +149,46 @@ describe('DashboardLayout', () => {
     expect(authStorage.getAccessToken()).toBe('t1');
   });
 
+  it('announces the loader as a status while the profile loads', async () => {
+    authStorage.setAccessToken('t1');
+    get.mockResolvedValue({ data: { status: true, code: 200, message: 'ok', data: user } });
+    renderWithProviders(tree, { route: '/admin/dashboard' });
+
+    expect(screen.getByRole('status')).toBe(screen.getByTestId('loading-screen'));
+    expect(await screen.findByText('OUTLET_CONTENT')).toBeInTheDocument();
+    expect(screen.queryByTestId('loading-screen')).not.toBeInTheDocument();
+  });
+
+  it('shows the retry screen (not the login page) when there is no token and the restore call fails transiently', async () => {
+    post.mockRejectedValue({ response: { status: 503, data: {} } });
+    renderWithProviders(tree, { route: '/admin/dashboard' });
+
+    expect(await screen.findByText('إعادة المحاولة')).toBeInTheDocument();
+    expect(screen.queryByText('LOGIN_PAGE')).not.toBeInTheDocument();
+    expect(get).not.toHaveBeenCalled();
+  });
+
+  it('still drops a rejected token when the layout unmounted before getMe failed', async () => {
+    authStorage.setAccessToken('t1');
+    let reject: (reason: unknown) => void = () => {};
+    get.mockReturnValue(new Promise((_, r) => { reject = r; }));
+    const { unmount } = renderWithProviders(tree, { route: '/admin/dashboard' });
+    unmount();
+    reject({ response: { status: 401 } });
+    await vi.waitFor(() => expect(authStorage.getAccessToken()).toBeNull());
+    expect(post).not.toHaveBeenCalled();
+  });
+
+  it('shows the retry screen instead of crashing on a malformed profile (no roles)', async () => {
+    authStorage.setAccessToken('t1');
+    get.mockResolvedValue({ data: { status: true, code: 200, message: 'ok', data: { ...user, roles: undefined } } });
+    renderWithProviders(tree, { route: '/admin/dashboard' });
+
+    expect(await screen.findByText('إعادة المحاولة')).toBeInTheDocument();
+    expect(authStorage.getAccessToken()).toBe('t1');
+    expect(screen.queryByText('OUTLET_CONTENT')).not.toBeInTheDocument();
+  });
+
   it('retry_reloads_profile', async () => {
     authStorage.setAccessToken('t1');
     get

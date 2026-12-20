@@ -46,6 +46,15 @@ describe('CategoryPage', () => {
     expect(screen.queryByText('Medical Category')).toBeNull()
   })
 
+  it('asks for the facets of the locked category, not of the whole catalog (or a ?category= in the URL)', async () => {
+    api.getCategory.mockResolvedValue(category())
+    api.listProducts.mockResolvedValue(paged([card(1, 'Panadol')]))
+    renderPage()
+    await screen.findByText('Panadol')
+    await waitFor(() => expect(api.getFacets).toHaveBeenCalledWith(expect.anything(), 'en', 'pain'))
+    expect(api.getFacets).not.toHaveBeenCalledWith(expect.anything(), 'en', 'other')
+  })
+
   it('writes the category head', async () => {
     api.getCategory.mockResolvedValue(category({ description_display: 'Everything for pain' }))
     api.listProducts.mockResolvedValue(paged([card(1, 'Panadol')]))

@@ -26,6 +26,12 @@ final class EgyptianPhone
         return '+20'.substr($clean, -10);
     }
 
+    /** Optional phone fields (staff, profile): null/blank stays null, anything else is stored as E.164. */
+    public static function toE164OrNull(?string $phone): ?string
+    {
+        return $phone === null || trim($phone) === '' ? null : self::toE164($phone);
+    }
+
     /** `+201012345678` becomes `201012345678`, the form `https://wa.me/<digits>` expects. */
     public static function toWhatsAppDigits(string $e164): string
     {

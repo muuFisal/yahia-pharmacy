@@ -59,7 +59,7 @@ describe('OrdersListPage', () => {
   });
 
   it('renders number, customer, phone, items, total, status, date in the business timezone and source', async () => {
-    renderDashboardPage(<OrdersListPage />, { permissions: ALL });
+    renderDashboardPage(<OrdersListPage />, { permissions: ALL, settings: { businessTimezone: 'Africa/Cairo' } });
     const link = await screen.findByRole('link', { name: 'YP-000005' });
     expect(link).toHaveAttribute('href', '/admin/dashboard/orders/5');
     const tr = within(link.closest('tr') as HTMLElement);

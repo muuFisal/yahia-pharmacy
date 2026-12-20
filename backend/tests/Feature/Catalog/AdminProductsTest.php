@@ -224,6 +224,8 @@ class AdminProductsTest extends TestCase
     {
         $admin = $this->superAdmin();
         $this->mock(ProductRepository::class)->shouldReceive('create')->once()->andThrow(new RuntimeException('boom'));
+        // An existing counter (not an empty table) proves the rollback releases the number instead of just never creating a row.
+        DB::table('number_sequences')->insert(['key' => 'product_sku', 'next_value' => 7, 'created_at' => now(), 'updated_at' => now()]);
 
         $this->as($admin)->post(self::BASE, $this->payload() + ['image' => UploadedFile::fake()->image('a.png')], ['Accept' => 'application/json'])
             ->assertStatus(500);
@@ -231,8 +233,8 @@ class AdminProductsTest extends TestCase
         $this->assertSame(0, Product::withTrashed()->count());
         $this->assertSame([], Storage::disk('public')->allFiles());
 
-        // The number issued inside the rolled-back transaction is released: no sequence row is left behind.
-        $this->assertNull(DB::table('number_sequences')->where('key', 'product_sku')->value('next_value'));
+        // The number issued inside the rolled-back transaction is released: the counter is unchanged.
+        $this->assertSame(7, (int) DB::table('number_sequences')->where('key', 'product_sku')->value('next_value'));
     }
 
     public function test_price_validation_rejects_negative_and_three_decimals(): void

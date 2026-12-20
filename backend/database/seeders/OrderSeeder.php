@@ -25,7 +25,8 @@ use RuntimeException;
  * 40 storefront-style orders (40% delivered, 20% confirmed, 25% new, 15% cancelled with reasons), 3 manual phone-in orders
  * and one order whose product was soft-deleted afterwards. The first customer gets nine orders across every status.
  *
- * Idempotent: every seeded order carries the `[seed]` admin-notes marker, and the seeder is a no-op once one exists.
+ * Idempotent: the seeder is a no-op once any demo customer (CustomerSeeder::CUSTOMERS, by immutable customer_phone) has an
+ * order; the `[seed]` admin-notes prefix is only a human-readable label. The whole run is one transaction.
  * Seed-only exception: created_at / confirmed_at / delivered_at / cancelled_at are back-dated with a query-builder
  * update after the services ran, because the services always stamp "now".
  */
@@ -52,10 +53,19 @@ class OrderSeeder extends Seeder
 
     public function run(): void
     {
-        if (Order::query()->where('admin_notes', 'like', self::MARKER.'%')->exists()) {
+        // Idempotency marker: an order of a demo customer. customer_phone is never editable (admin_notes is), and
+        // orders are never deleted, so the marker survives any dashboard edit.
+        $demoPhones = array_column(CustomerSeeder::CUSTOMERS, 'phone');
+        if (Order::query()->whereIn('customer_phone', $demoPhones)->exists()) {
             return;
         }
 
+        // All or nothing: a failure part-way leaves no half-seeded orders (which the marker would then freeze).
+        DB::transaction(fn () => $this->seedOrders());
+    }
+
+    private function seedOrders(): void
+    {
         $admin = Admin::query()->orderBy('id')->first()
             ?? throw new RuntimeException('OrderSeeder needs an admin: run AdminSeeder first.');
         $products = Product::query()->storefrontVisible()->where('in_stock', true)->orderBy('id')->get();

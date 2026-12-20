@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAdminHead } from '@/lib/seo/useAdminHead';
 import { Card } from '@/components/ui/Card/Card';
 import { useBranding } from '@/hooks/useBranding';
+import { BrandMark } from '@/components/shared/BrandMark';
 import ThemeSwitcher from '@/components/layout/Navbar/ThemeSwitcher';
 import LanguageSwitcher from '@/components/layout/Navbar/LanguageSwitcher';
 
@@ -16,7 +17,7 @@ interface AuthShellProps {
 /** Shared frame of every signed-out admin screen: ambient background, header actions, branded card. */
 export const AuthShell: React.FC<AuthShellProps> = ({ title, subtitle, children }) => {
   const { t } = useTranslation('dashboard');
-  const { brandName, settings } = useBranding();
+  const { settings } = useBranding();
   useAdminHead();
 
   return (
@@ -28,13 +29,13 @@ export const AuthShell: React.FC<AuthShellProps> = ({ title, subtitle, children 
       <div className="absolute top-4 inset-x-4 flex items-center justify-between z-10 max-w-5xl mx-auto">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface/80 dark:bg-glass-surface-80 backdrop-blur-md border border-outline-variant/10 text-xs sm:text-sm font-medium text-on-surface-variant hover:text-primary transition-all active:scale-95 shadow-sm"
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface/80 dark:bg-glass-surface-80 backdrop-blur-md border border-outline-variant/10 text-xs sm:text-sm font-medium text-on-surface-variant hover:text-primary transition-all active:scale-95 shadow-xs"
         >
           <span className="material-symbols-outlined text-icon-md">arrow_back</span>
           <span>{t('nav.viewSite')}</span>
         </Link>
 
-        <div className="flex items-center gap-1 sm:gap-2 bg-surface/80 dark:bg-glass-surface-80 backdrop-blur-md p-1 rounded-2xl border border-outline-variant/10 shadow-sm">
+        <div className="flex items-center gap-1 sm:gap-2 bg-surface/80 dark:bg-glass-surface-80 backdrop-blur-md p-1 rounded-2xl border border-outline-variant/10 shadow-xs">
           <LanguageSwitcher />
           <ThemeSwitcher />
         </div>
@@ -43,14 +44,7 @@ export const AuthShell: React.FC<AuthShellProps> = ({ title, subtitle, children 
       <Card className="w-full max-w-md p-8 shadow-2xl border border-outline-variant/10 bg-surface/90 dark:bg-glass-surface-90 backdrop-blur-xl relative z-10 animate-fade-in-up">
         <div className="text-center mb-8">
           <div className="w-16 h-16 rounded-2xl bg-panel-elevated dark:bg-panel-elevated p-2 border border-outline-variant/20 flex items-center justify-center mx-auto mb-4 shadow-lg shadow-primary/15">
-            <img
-              src={settings?.logo || '/logo-icon.png'}
-              alt={brandName}
-              className="w-12 h-12 object-contain"
-              onError={(e) => {
-                (e.target as HTMLImageElement).src = '/logo-icon.png';
-              }}
-            />
+            <BrandMark className="w-12 h-12 object-contain" fallbackClassName="w-12 h-12" />
           </div>
           {settings?.tagline && <p className="text-3xs font-medium text-on-surface-variant mb-1">{settings.tagline}</p>}
           <h1 className="text-2xl font-bold font-primary text-on-surface mb-2">{title}</h1>

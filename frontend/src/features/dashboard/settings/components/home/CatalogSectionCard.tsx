@@ -5,9 +5,12 @@ import { SchemaFields } from './SchemaFields';
 import { SectionCard } from './SectionCard';
 import { type HomeSectionProps } from './sectionProps';
 
+/** The three catalog sections of the home group (also their i18n and 422 key prefix). */
+export type CatalogSectionKey = 'categories_section' | 'offers_section' | 'products_section';
+
 interface CatalogSectionCardProps extends HomeSectionProps {
   /** Settings key of the section (`categories_section`, `offers_section`, `products_section`). */
-  sectionKey: string;
+  sectionKey: CatalogSectionKey;
   /** Shared pill/title/subtitle fields plus the section's own extra field (badge or button label). */
   schema: SectionSchema;
 }

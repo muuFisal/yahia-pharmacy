@@ -1,3 +1,4 @@
+import type { ApiError } from '@/lib/api/errors';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/Input/Input';
@@ -16,7 +17,8 @@ interface Props {
   locales: readonly LocaleInfo[];
   fieldError: (name: string) => string | undefined;
   /** The failed-submit error object; a new identity means a new failed submit. */
-  submitError: unknown;
+  /** The last failed submit: a new error object makes the tabs jump to the first locale with an error. */
+  submitError: ApiError | null;
 }
 
 /** One tab per active locale with that locale's question (single line) and answer (plain text, counted). */
@@ -30,7 +32,7 @@ export const FaqLocaleFields: React.FC<Props> = ({ values, onChange, locales, fi
 
   return (
     <div className="flex flex-col gap-4">
-      <LocaleTabs locales={locales} active={locale.code} onChange={setActive} hasError={hasError} label={t('content.faqs.localeTabs')} />
+      <LocaleTabs locales={locales} active={locale.code} onChange={setActive} hasError={hasError} label={t('content.faqs.localeTabs')}>
       <Input
         key={`question-${locale.code}`}
         label={`${t('content.faqs.form.question')} (${locale.nativeName})`}
@@ -60,6 +62,7 @@ export const FaqLocaleFields: React.FC<Props> = ({ values, onChange, locales, fi
           {t('content.faqs.form.plainTextHint')}
         </p>
       </div>
+      </LocaleTabs>
     </div>
   );
 };

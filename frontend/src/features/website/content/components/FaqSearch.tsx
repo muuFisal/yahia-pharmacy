@@ -23,7 +23,7 @@ export const FaqSearch: React.FC<FaqSearchProps> = ({ value, onChange }) => {
         onChange={(e) => onChange(e.target.value)}
         aria-label={t('faq.searchLabel')}
         placeholder={t('faq.searchPlaceholder')}
-        className="w-full rounded-2xl border border-outline-variant bg-surface py-3.5 pe-12 ps-12 text-sm text-on-surface placeholder:text-on-surface-variant outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20"
+        className="w-full rounded-2xl border border-outline-variant bg-surface py-3.5 pe-12 ps-12 text-sm text-on-surface placeholder:text-on-surface-variant outline-hidden transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20"
       />
       {value !== '' && (
         <button

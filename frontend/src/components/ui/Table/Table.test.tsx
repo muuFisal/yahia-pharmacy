@@ -5,6 +5,19 @@ import { renderWithProviders } from '../../../test/renderWithProviders';
 import { Table, TableCell, TableEmpty, TableHead, TableRow } from './Table';
 
 describe('Table', () => {
+  it('keys headers by position, so two columns with the same label (e.g. two empty action headers) are both kept', () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    renderWithProviders(
+      <Table>
+        <TableHead columns={['Name', '', '']} />
+        <tbody />
+      </Table>,
+    );
+    expect(screen.getAllByRole('columnheader')).toHaveLength(3);
+    expect(errors.mock.calls.some((call) => String(call[0]).includes('same key'))).toBe(false);
+    errors.mockRestore();
+  });
+
   it('renders semantic headers and rows', () => {
     renderWithProviders(
       <Table>

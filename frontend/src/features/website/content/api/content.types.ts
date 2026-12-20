@@ -1,12 +1,5 @@
 /** Public shapes of the storefront content endpoints (mirror the backend resources exactly). */
 
-/** `GET /v1/storefront/pages` item. */
-export interface PageLink {
-  slug: string
-  title_display: string
-  path: string
-}
-
 /** `GET /v1/storefront/pages/{slug}`. `content_display` is sanitized HTML. */
 export interface ContentPageData {
   slug: string

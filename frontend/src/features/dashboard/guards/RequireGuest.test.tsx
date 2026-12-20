@@ -73,7 +73,7 @@ describe('RequireGuest', () => {
 
   it('notice_mode_shows_who_is_signed_in_instead_of_redirecting_and_sign_out_reveals_the_form', async () => {
     authStorage.setAccessToken('live');
-    get.mockResolvedValue({ data: { status: true, code: 200, message: 'ok', data: { name: 'Sara Admin' } } });
+    get.mockResolvedValue({ data: { status: true, code: 200, message: 'ok', data: { name: 'Sara Admin', roles: [], permissions: [] } } });
     post.mockResolvedValue({ data: {} });
     renderWithProviders(notice, { route: '/admin/accept-invitation', language: 'en' });
 

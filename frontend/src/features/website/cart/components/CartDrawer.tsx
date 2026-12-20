@@ -23,7 +23,7 @@ const DrawerPanel: React.FC<{ onClose: () => void; returnFocusRef?: React.RefObj
   const { t } = useTranslation('cart')
   const titleId = useId()
   const { lines, count, setQuantity, remove, acceptCurrentPrices, removeUnavailable, estimatedSubtotal } = useCart()
-  const { money, ordersEnabled } = useCatalogDisplay()
+  const { money, ordersEnabled, ordersUnavailable, estimateNote } = useCatalogDisplay()
   const { refreshing } = useCartRefresh(true)
   const hasOrdersPhone = useOrdersPhone()() !== null
   const panelRef = useRef<HTMLDivElement>(null)
@@ -97,7 +97,7 @@ const DrawerPanel: React.FC<{ onClose: () => void; returnFocusRef?: React.RefObj
     <div className="fixed inset-0 z-[9998]">
       <div
         data-testid="cart-backdrop"
-        className={cn('absolute inset-0 bg-black/40 dark:bg-black/60 backdrop-blur-sm transition-opacity duration-300', entered ? 'opacity-100' : 'opacity-0')}
+        className={cn('absolute inset-0 bg-black/40 dark:bg-black/60 backdrop-blur-xs transition-opacity duration-300', entered ? 'opacity-100' : 'opacity-0')}
         onClick={onClose}
       />
       <div
@@ -107,7 +107,7 @@ const DrawerPanel: React.FC<{ onClose: () => void; returnFocusRef?: React.RefObj
         aria-modal="true"
         aria-labelledby={titleId}
         className={cn(
-          'absolute inset-y-0 end-0 outline-none w-full max-w-md flex flex-col bg-panel dark:bg-panel shadow-2xl border-s border-outline-variant/20 transition-transform duration-300 ease-out',
+          'absolute inset-y-0 end-0 outline-hidden w-full max-w-md flex flex-col bg-panel dark:bg-panel shadow-2xl border-s border-outline-variant/20 transition-transform duration-300 ease-out',
           entered ? 'translate-x-0' : 'ltr:translate-x-full rtl:-translate-x-full',
         )}
       >
@@ -186,8 +186,11 @@ const DrawerPanel: React.FC<{ onClose: () => void; returnFocusRef?: React.RefObj
                 <span className="text-sm font-semibold text-on-surface-variant">{t('estimatedSubtotal')}</span>
                 <span data-testid="cart-subtotal" className="text-xl font-black text-on-surface font-primary">{money(estimatedSubtotal)}</span>
               </div>
-              <p className="text-xs text-on-surface-variant leading-relaxed">{t('estimateNote')}</p>
-              {!ordersEnabled && (
+              {estimateNote && <p className="text-xs text-on-surface-variant leading-relaxed">{estimateNote}</p>}
+              {ordersUnavailable && (
+                <p data-testid="cart-orders-unavailable" role="note" className="text-xs font-semibold text-error">{t('ordersUnavailable')}</p>
+              )}
+              {!ordersEnabled && !ordersUnavailable && (
                 <p data-testid="cart-orders-disabled" role="note" className="text-xs font-semibold text-error">{t('ordersDisabled')}</p>
               )}
               {ordersEnabled && !hasOrdersPhone && (

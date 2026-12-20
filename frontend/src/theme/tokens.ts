@@ -1,9 +1,9 @@
 /**
  * Single source of design tokens.
  *
- * `npm run tokens:generate` turns `colors` into `src/theme/tokens.css`
- * (`:root` = light, `.dark` = dark). tailwind.config.js maps every color key
- * to `var(--color-<kebab-key>)`, so components only use semantic classes.
+ * `npm run tokens:generate` turns `colors` into `src/theme/tokens.css`: the light values become
+ * the `@theme static` block (Tailwind 4 registers every key as a `--color-<kebab-key>` theme
+ * variable, so components only use semantic classes) and `.dark` overrides them.
  *
  * Values reproduce the look the client approved (captured from the running app
  * before the token refactor). Runtime overrides come from the storefront
@@ -26,6 +26,17 @@ const SLATE = {
   800: '#1e293b',
   900: '#0f172a',
   950: '#020617',
+} as const;
+
+/**
+ * Tailwind v3 preflight defaults that v4 dropped. The approved look relied on them, so they are
+ * tokens now: `defaultBorder` is the colour of a bare `border` / `divide-*`, `placeholder` the
+ * colour of an unstyled `::placeholder`, `defaultRing` the colour of a `ring-N` with no ring color
+ * class (all three applied in globals.css).
+ */
+const GRAY = {
+  200: '#e5e7eb',
+  400: '#9ca3af',
 } as const;
 
 /** Social brand colors are identical in both themes. */
@@ -56,14 +67,16 @@ const ACCENTS = {
   ambientAccent: '#4f46e5',
 } as const;
 
+// The nine brand keys match the backend neutral palette (SettingDefinitions::defaultColors(), Branding::DEFAULT_PRIMARY).
+// Client colors come from the identity settings: inlined in the server head for the first paint, then applied at runtime.
 const light = {
   // --- Material-style core (unchanged names; non-alpha in Tailwind) ---
-  primary: '#C8262E', // Pharmacy red (logo)
-  primaryContainer: '#A91F27',
+  primary: '#475569',
+  primaryContainer: '#334155',
   onPrimary: '#ffffff',
   onPrimaryContainer: '#ffffff',
-  secondary: '#173E73', // Yahia navy (logo)
-  secondaryContainer: '#24558F',
+  secondary: '#64748B',
+  secondaryContainer: '#475569',
   onSecondary: '#ffffff',
   onSecondaryContainer: '#ffffff',
   tertiary: '#0d9488',
@@ -71,9 +84,9 @@ const light = {
   onTertiary: '#ffffff',
   onTertiaryContainer: '#ccfbf1',
   background: '#F8FAFC',
-  onBackground: '#172033',
+  onBackground: '#0F172A',
   surface: '#FFFFFF',
-  onSurface: '#172033',
+  onSurface: '#0F172A',
   surfaceVariant: '#f1f5f9',
   onSurfaceVariant: '#475569',
   outline: '#94a3b8',
@@ -103,6 +116,8 @@ const light = {
   onInfo: '#ffffff',
   infoContainer: '#dbeafe',
   onInfoContainer: '#1e40af',
+  // `success*` is the status family (toasts, badges, banners: background + on-colour pairs); `positive` is a
+  // single foreground for "good" numbers and inline states (in-stock text, KPI deltas). Same hue, different job.
   positive: '#16a34a',
   highlight: '#9333ea',
   ...ACCENTS,
@@ -156,6 +171,11 @@ const light = {
   dividerFaintSoft: ref('surface-container'),
   announcementBorder: mix(ref('primary-container'), 20),
   hairline: mix(SLATE[200], 20),
+  defaultBorder: GRAY[200],
+  placeholder: GRAY[400],
+  defaultRing: mix('#3b82f6', 50),
+  dropShadowMd1: mix('#000000', 7),
+  dropShadowMd2: mix('#000000', 6),
 
   // --- Text ---
   textSubtle: ref('on-surface-variant'),
@@ -180,21 +200,21 @@ export type ColorToken = keyof typeof light;
 export type ColorScheme = Record<ColorToken, string>;
 
 const dark: ColorScheme = {
-  primary: '#F0525B',
-  primaryContainer: '#C8262E',
+  primary: '#CBD5E1',
+  primaryContainer: '#475569',
   onPrimary: '#042f2e',
   onPrimaryContainer: '#ccfbf1',
-  secondary: '#6EA1D8',
-  secondaryContainer: '#294F7D',
+  secondary: '#94A3B8',
+  secondaryContainer: '#334155',
   onSecondary: '#082f49',
   onSecondaryContainer: '#e0f2fe',
   tertiary: '#5eead4',
   tertiaryContainer: '#0f766e',
   onTertiary: '#042f2e',
   onTertiaryContainer: '#ccfbf1',
-  background: '#0C1420',
+  background: '#0F172A',
   onBackground: '#F8FAFC',
-  surface: '#131E2B',
+  surface: '#1E293B',
   onSurface: '#F8FAFC',
   surfaceVariant: '#1a2c3a',
   onSurfaceVariant: '#94a3b8',
@@ -274,6 +294,11 @@ const dark: ColorScheme = {
   dividerFaintSoft: mix(SLATE[800], 80),
   announcementBorder: mix(SLATE[700], 40),
   hairline: mix(SLATE[200], 20),
+  defaultBorder: GRAY[200],
+  placeholder: GRAY[400],
+  defaultRing: mix('#3b82f6', 50),
+  dropShadowMd1: mix('#000000', 7),
+  dropShadowMd2: mix('#000000', 6),
 
   textSubtle: SLATE[500],
   destructive: '#e11d48',
@@ -314,6 +339,127 @@ export const ALPHA_CAPABLE_COLORS: readonly ColorToken[] = [
 /** Keys exposed in Tailwind under the `social-` prefix (`bg-social-whatsapp`). */
 export const SOCIAL_COLORS: readonly ColorToken[] = Object.keys(SOCIAL) as ColorToken[];
 
+/**
+ * Classes that produced no visible CSS in Tailwind 3 and must stay dead in Tailwind 4.
+ *
+ * - Opacity modifiers on plain `var()` color tokens (`bg-primary/10`): only the alpha-capable
+ *   tokens supported them in v3, so those classes were never generated, yet they still sit in the
+ *   markup. Every color accepts a modifier in v4, so they would come alive.
+ * - `via-surface`: only used inside two gradients whose `from-*` class is one of the dead ones
+ *   above; v3 dropped the whole gradient, v4 would draw it.
+ *
+ * `renderTokensCss` excludes exactly these classes with `@source not inline(...)`; reviving one
+ * is a design decision (remove it here).
+ *
+ * Revived on purpose (Phase 6, Task 10): the brand-tinted focus rings (`focus:ring-primary/10`,
+ * `focus:ring-primary/20`, `focus-visible:ring-primary/20`, `focus-within:ring-primary/20`, `ring-primary/10`,
+ * `ring-error/10`, `dark:ring-primary-container/10`). Dead, every focused field fell back to the v3 default
+ * blue ring next to a brand-coloured border; alive, focus follows the client's brand colour. `noRawColors.test.ts` fails on any new
+ * `<non-alpha token>/<NN>` usage that is not listed.
+ */
+/**
+ * `<non-alpha token>/<NN>` classes that were dead in Tailwind 3 and are deliberately alive now (see above).
+ * `noRawColors.test.ts` accepts exactly these plus `DEAD_CLASSES`; anything else is a new raw-opacity usage.
+ */
+export const REVIVED_CLASSES: readonly string[] = [
+  'dark:ring-primary-container/10',
+  'focus-visible:ring-primary/20',
+  'focus-within:ring-primary/20',
+  'focus:ring-primary/10',
+  'focus:ring-primary/20',
+  'ring-error/10',
+  'ring-primary/10',
+];
+
+export const DEAD_CLASSES: readonly string[] = [
+  'bg-error/10',
+  'bg-outline-variant/20',
+  'bg-outline-variant/30',
+  'bg-primary-container/20',
+  'bg-primary/0',
+  'bg-primary/10',
+  'bg-primary/15',
+  'bg-primary/4',
+  'bg-primary/40',
+  'bg-primary/5',
+  'bg-primary/70',
+  'bg-primary/8',
+  'bg-secondary/10',
+  'bg-surface-container-high/40',
+  'bg-surface-container-low/40',
+  'bg-surface/60',
+  'bg-surface/80',
+  'bg-surface/90',
+  'bg-surface/95',
+  'border-error/20',
+  'border-outline-variant/10',
+  'border-outline-variant/15',
+  'border-outline-variant/20',
+  'border-outline-variant/30',
+  'border-primary-container/20',
+  'border-primary/10',
+  'border-primary/20',
+  'border-primary/30',
+  'border-secondary/20',
+  'dark:bg-error/20',
+  'dark:bg-primary-container/15',
+  'dark:bg-primary-container/20',
+  'dark:bg-primary/15',
+  'dark:bg-primary/20',
+  'dark:bg-primary/5',
+  'dark:bg-secondary/20',
+  'dark:bg-surface-container/30',
+  'dark:bg-surface/85',
+  'dark:border-primary-container/20',
+  'dark:border-primary/25',
+  'dark:hover:bg-primary-container/25',
+  'dark:hover:border-primary-container/30',
+  'dark:hover:border-primary/30',
+  'dark:hover:border-primary/45',
+  'dark:hover:border-primary/50',
+  'dark:hover:shadow-primary-container/15',
+  'dark:shadow-primary-container/10',
+  'from-primary/10',
+  'from-primary/5',
+  'from-secondary/5',
+  'group-hover:bg-primary/10',
+  'group-hover:shadow-primary/20',
+  'hover:bg-error/10',
+  'hover:bg-error/20',
+  'hover:bg-error/90',
+  'hover:bg-primary/15',
+  'hover:bg-primary/20',
+  'hover:bg-primary/5',
+  'hover:border-primary/20',
+  'hover:border-primary/30',
+  'hover:border-primary/40',
+  'hover:border-primary/45',
+  'hover:border-primary/50',
+  'hover:shadow-primary/10',
+  'hover:shadow-primary/25',
+  'hover:shadow-primary/30',
+  'hover:shadow-primary/35',
+  'hover:shadow-primary/40',
+  'hover:shadow-primary/5',
+  'hover:shadow-secondary/30',
+  'hover:text-on-surface-variant/50',
+  'placeholder:text-on-surface-variant/50',
+  'shadow-error/15',
+  'shadow-error/30',
+  'shadow-primary/10',
+  'shadow-primary/15',
+  'shadow-primary/20',
+  'shadow-primary/25',
+  'shadow-primary/30',
+  'shadow-secondary/20',
+  'text-on-surface-variant/30',
+  'text-on-surface-variant/40',
+  'text-on-surface-variant/60',
+  'to-primary/80',
+  'via-primary/5',
+  'via-surface'
+];
+
 export type FontOption = { id: string; label: string; family: string };
 
 const fonts: FontOption[] = [
@@ -351,9 +497,13 @@ export const colorKebab = (key: string): string =>
     .toLowerCase();
 
 /** `primaryContainer` -> `--color-primary-container` */
-export const colorVarName = (key: string): string => `--color-${colorKebab(key)}`;
+export const colorName = (key: string): string =>
+  SOCIAL_COLORS.includes(key as ColorToken) ? `social-${colorKebab(key)}` : colorKebab(key);
 
-/** `#C8262E` -> `200, 38, 46` (for `rgba(var(--primary-rgb), a)` in CSS). */
+/** `primaryContainer` -> `--color-primary-container`, `whatsapp` -> `--color-social-whatsapp` */
+export const colorVarName = (key: string): string => `--color-${colorName(key)}`;
+
+/** `#475569` -> `71, 85, 105` (for `rgba(var(--primary-rgb), a)` in CSS). */
 export const hexToRgbChannels = (hex: string): string | null => {
   const m = /^#([0-9a-fA-F]{6})$/.exec(hex);
   if (!m) return null;

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FormPageShell, FormSection } from '@/components/shared/FormPageShell';
@@ -37,8 +37,13 @@ export const RoleFormPage: React.FC = () => {
   const roleId = id ? Number(id) : null;
   const { locales } = useActiveLocales();
   const matrix = usePermissionGroups();
-  const { adminProfile } = useDashboard();
+  const { adminProfile, refreshPermissions } = useDashboard();
   const { userPermissions } = usePermissions();
+  // canGrant reads the viewer's permissions from the layout, loaded when the dashboard opened: refresh them
+  // once here so a grant changed meanwhile (by another admin) is reflected before the matrix is used.
+  useEffect(() => {
+    refreshPermissions().catch(() => undefined);
+  }, [refreshPermissions]);
   const [missingPermissions, setMissingPermissions] = useState(false);
   // Only a super admin may grant what they do not hold themselves (the backend answers 403 otherwise).
   const canGrant = (name: string) => adminProfile.is_super_admin || userPermissions.includes(name);
@@ -47,6 +52,9 @@ export const RoleFormPage: React.FC = () => {
     load: roleId === null ? undefined : () => rolesApi.get(roleId).then(toValues),
   });
   const { values, setValue, submitError } = form;
+  // The backend refuses (403) any save whose permission set includes one the viewer does not hold, even an
+  // unchanged one: say so up front and keep Save off instead of letting the admin fill the form for nothing.
+  const lockedCount = values.read_only ? 0 : values.permission_names.filter((name) => !canGrant(name)).length;
 
   const setTranslation = (field: 'display_name' | 'description', code: string, text: string) =>
     setValue(field, { ...values[field], [code]: text });
@@ -87,13 +95,18 @@ export const RoleFormPage: React.FC = () => {
       onSubmit={onSubmit}
       isSubmitting={form.isSubmitting}
       isLoading={form.isLoading}
-      submitDisabled={values.read_only}
+      submitDisabled={values.read_only || lockedCount > 0}
       error={loadMessage ?? describeFormError(t, submitError, ['display_name', 'description', 'permission_names'])}
     >
       <FormSection title={t('dashboard:rolesPage.form.details')} description={t('dashboard:rolesPage.form.detailsDescription')}>
         {values.read_only && (
           <p role="status" className="rounded-xl border border-outline-variant/30 bg-surface-container-low p-3 text-sm text-on-surface-variant">
             {t('dashboard:rolesPage.form.readOnly')}
+          </p>
+        )}
+        {lockedCount > 0 && (
+          <p role="status" className="rounded-xl border border-outline-variant/30 bg-surface-container-low p-3 text-sm text-on-surface-variant">
+            {t('dashboard:rolesPage.form.lockedPermissions', { count: lockedCount })}
           </p>
         )}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

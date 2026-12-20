@@ -64,12 +64,22 @@ export function markSessionStarted(): void {
   redirecting = false
 }
 
+const hardNavigate = (url: string): void => {
+  window.location.href = url
+}
+let navigate: (url: string) => void = hardNavigate
+
 export function redirectToLogin(): void {
   const path = window.location.pathname
   if (!redirecting && path.startsWith('/admin') && path !== '/admin/login') {
     redirecting = true // queued requests failing together must navigate only once
-    window.location.href = '/admin/login'
+    navigate('/admin/login')
   }
+}
+
+/** Test helper: observe hard navigations (jsdom cannot follow `location.href`). Pass null to restore. */
+export function __setNavigateForTests(fn: ((url: string) => void) | null): void {
+  navigate = fn ?? hardNavigate
 }
 
 /** Drops the local session; used when the server says the account is disabled. */
@@ -217,6 +227,7 @@ export async function restoreSession(): Promise<boolean> {
 
 /** Test helper: resets module state. */
 export function __resetSessionForTests(): void {
+  navigate = hardNavigate
   inflight = null
   sessionEnded = false
   redirecting = false

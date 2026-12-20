@@ -67,13 +67,25 @@ function crud<T, B>(E: Endpoints) {
 
 export const faqsApi = {
   ...crud<Faq, FaqBody>(ADMIN_CONTENT_FAQS_ENDPOINTS),
-  /** A category filter loads the whole category (so it can be reordered); otherwise the list is paged. */
-  list: (params: FaqListParams): Promise<PagedResult<Faq>> => {
+  /**
+   * A category filter loads the whole category (so it can be reordered); otherwise the list is paged. A category
+   * too large to load whole (over the reorder cap) falls back to ordinary pages, so every item stays reachable
+   * through the pagination (its `last_page > 1` also marks it as truncated: no reordering).
+   */
+  list: async (params: FaqListParams): Promise<PagedResult<Faq>> => {
     const { category, ...rest } = params;
     const url = ADMIN_CONTENT_FAQS_ENDPOINTS.LIST;
     if (!category) return page<Faq>(url, rest);
-    const filters = { status: rest.status, ...(rest.search ? { search: rest.search } : {}) };
-    return allPages<Faq>(url, { ...filters, faq_category_id: category === UNCATEGORIZED ? UNCATEGORIZED : Number(category) });
+    const filters = {
+      status: rest.status,
+      ...(rest.search ? { search: rest.search } : {}),
+      faq_category_id: category === UNCATEGORIZED ? UNCATEGORIZED : Number(category),
+    };
+    const paged = (pageNumber: number) => page<Faq>(url, { ...filters, page: pageNumber, per_page: rest.per_page });
+    // Page 2+ only exists in the truncated (paged) mode.
+    if ((rest.page ?? 1) > 1) return paged(rest.page ?? 1);
+    const whole = await allPages<Faq>(url, filters);
+    return isTruncated(whole.pagination) ? paged(1) : whole;
   },
 };
 

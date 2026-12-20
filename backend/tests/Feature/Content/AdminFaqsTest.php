@@ -128,6 +128,7 @@ class AdminFaqsTest extends TestCase
         $this->as($admin)->getJson(self::BASE.'?faq_category_id=abc')->assertStatus(422)->assertJsonValidationErrors(['faq_category_id']);
         $this->as($admin)->getJson(self::BASE.'?faq_category_id=99999')->assertStatus(422);
         $this->as($admin)->getJson(self::BASE.'?search=Deliv')->assertJsonPath('pagination.total', 1);
+        $this->as($admin)->getJson(self::BASE.'?search=dELIV')->assertJsonPath('pagination.total', 1);
         $this->as($admin)->getJson(self::BASE.'?search=دفع')->assertJsonPath('pagination.total', 1);
         $this->as($admin)->getJson(self::BASE.'?is_active=0')->assertJsonPath('pagination.total', 1);
         $this->as($admin)->getJson(self::BASE.'?search=%')->assertJsonPath('pagination.total', 0);

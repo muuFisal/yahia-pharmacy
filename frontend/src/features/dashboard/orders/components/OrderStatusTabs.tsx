@@ -48,7 +48,7 @@ export const OrderStatusTabs: React.FC<Props> = ({ value, onChange }) => {
             onClick={() => onChange(tab)}
             className={cn(
               'rounded-xl px-4 py-2 text-sm font-semibold transition-colors',
-              selected ? 'bg-primary text-on-primary shadow-sm' : 'text-on-surface-variant hover:bg-surface-variant',
+              selected ? 'bg-primary text-on-primary shadow-xs' : 'text-on-surface-variant hover:bg-surface-variant',
             )}
           >
             {t(`orders.tabs.${tab || 'all'}`)}

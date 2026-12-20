@@ -5,6 +5,7 @@ import NotFoundPage from '@/pages/errors/NotFoundPage'
 import { Breadcrumb } from '@/components/ui/Breadcrumb/Breadcrumb'
 import { Container } from '@/components/ui/Container/Container'
 import { Skeleton } from '@/components/ui/Skeleton/Skeleton'
+import { useBranding } from '@/hooks/useBranding'
 import { useSeo } from '@/lib/seo/useSeo'
 import { cn } from '@/lib/cn'
 import { useContentResource } from '../../content/hooks/useContentResource'
@@ -40,7 +41,7 @@ const Spec: React.FC<{ label: string; children: React.ReactNode }> = ({ label, c
 
 const ProductView: React.FC<{ product: StorefrontProduct }> = ({ product }) => {
   const { t } = useTranslation('products')
-  const { money } = useCatalogDisplay()
+  const { money, stockLabel } = useCatalogDisplay()
   const badge = badgeLabel(product, t)
 
   return (
@@ -79,7 +80,7 @@ const ProductView: React.FC<{ product: StorefrontProduct }> = ({ product }) => {
           {product.in_stock ? (
             <span className="text-sm text-success dark:text-success font-semibold flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-success-accent inline-block" />
-              {t('inStock')}
+              {stockLabel}
             </span>
           ) : (
             <span className="text-sm text-error font-semibold">{t('outOfStock')}</span>
@@ -137,10 +138,11 @@ export const ProductDetailsPage: React.FC = () => {
   const resource = useContentResource(load)
   const product = resource.status === 'ready' ? resource.data : undefined
   const notFound = resource.status === 'error' && resource.error.status === 404
+  const { settings } = useBranding()
 
   useSeo({
     path: product?.path ?? pathname,
-    ...productSeoOptions(product, window.location.origin),
+    ...productSeoOptions(product, window.location.origin, settings?.currencyCode),
     notFound,
   })
 

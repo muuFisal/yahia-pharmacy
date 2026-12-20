@@ -4,9 +4,9 @@ import { ADMIN_CATALOG_CATEGORIES_ENDPOINTS as E } from '@/lib/api/dashboard.end
 import type { ApiResponse, PagedResult } from '@/types/api';
 import type { Category, CategoryListParams } from './categories.types';
 
-const EMPTY_PAGINATION = { total: 0, per_page: 100, current_page: 1, last_page: 1 };
 /** The backend caps `per_page` at 100; categories are few and reorderable, so one full page is loaded. */
 const PAGE_SIZE = 100;
+const EMPTY_PAGINATION = { total: 0, per_page: PAGE_SIZE, current_page: 1, last_page: 1 };
 const MULTIPART = { headers: { 'Content-Type': 'multipart/form-data' } };
 
 async function call<T>(run: () => Promise<{ data: ApiResponse<T> }>): Promise<T> {

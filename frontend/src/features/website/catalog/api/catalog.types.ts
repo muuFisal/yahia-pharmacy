@@ -58,8 +58,13 @@ export interface StorefrontProduct extends StorefrontProductCard {
   related: StorefrontProductCard[]
 }
 
+/** `GET /storefront/catalog/facets[?category=slug]`: only options at least one visible product has (in that category). */
 export interface CatalogFacets {
   price: { min: string | null; max: string | null }
+  dosage_forms: DosageForm[]
+  target_groups: TargetGroup[]
+  prescription: Array<'otc' | 'rx'>
+  offers: boolean
 }
 
 export interface ProductListQuery {

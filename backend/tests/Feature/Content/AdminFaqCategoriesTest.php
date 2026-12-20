@@ -74,6 +74,7 @@ class AdminFaqCategoriesTest extends TestCase
             ->assertOk()->assertJsonPath('data.translations.name.ar', 'جديد')->assertJsonPath('data.is_active', false)->assertJsonPath('data.faqs_count', 1);
         $this->as($admin)->getJson(self::BASE.'?is_active=0')->assertJsonPath('pagination.total', 1);
         $this->as($admin)->getJson(self::BASE.'?search=New')->assertJsonPath('pagination.total', 1);
+        $this->as($admin)->getJson(self::BASE.'?search=nEW')->assertJsonPath('pagination.total', 1);
     }
 
     public function test_name_is_required_in_the_default_locale(): void

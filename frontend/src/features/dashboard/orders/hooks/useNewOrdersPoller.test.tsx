@@ -117,6 +117,21 @@ describe('useNewOrdersPoller', () => {
     expect(chime).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps no interval timer while the tab is hidden and restarts the 30 s cadence when visible again', async () => {
+    respond(0);
+    renderWithProviders(<Harness />, { language: 'en' });
+    await tick(0);
+    const withTimer = vi.getTimerCount();
+    setVisibility('hidden');
+    expect(vi.getTimerCount()).toBe(withTimer - 1);
+    setVisibility('visible');
+    await tick(0);
+    expect(vi.getTimerCount()).toBe(withTimer);
+    const calls = newCountCalls().length;
+    await tick(30_000);
+    expect(newCountCalls()).toHaveLength(calls + 1);
+  });
+
   it('does not poll when disabled (no orders.list permission)', async () => {
     respond(5);
     renderWithProviders(<Harness enabled={false} />, { language: 'en' });

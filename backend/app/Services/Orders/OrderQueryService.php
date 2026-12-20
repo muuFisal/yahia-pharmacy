@@ -5,6 +5,7 @@ namespace App\Services\Orders;
 use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Repositories\Orders\OrderRepository;
+use App\Support\BusinessClock;
 use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -16,7 +17,7 @@ class OrderQueryService
     /** @param  array{status?: ?string, source?: ?string, search?: ?string, customer_id?: int|string|null, date_from?: ?string, date_to?: ?string}  $filters */
     public function list(array $filters, int $perPage): LengthAwarePaginator
     {
-        $timezone = $this->timezone();
+        $timezone = BusinessClock::timezone();
 
         $filters['created_from'] = filled($filters['date_from'] ?? null)
             ? CarbonImmutable::parse($filters['date_from'], $timezone)->startOfDay()->utc()
@@ -42,7 +43,7 @@ class OrderQueryService
     /** @return array{today_count: int, new_count: int, delivered_this_month: int, delivered_revenue_this_month: string} */
     public function metrics(): array
     {
-        $now = CarbonImmutable::now($this->timezone());
+        $now = BusinessClock::now();
         $today = $now->startOfDay();
         $month = $now->startOfMonth();
 
@@ -52,10 +53,5 @@ class OrderQueryService
             $month->utc(),
             $month->addMonth()->utc(),
         );
-    }
-
-    private function timezone(): string
-    {
-        return (string) config('app.business_timezone', 'Africa/Cairo');
     }
 }

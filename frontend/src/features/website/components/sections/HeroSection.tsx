@@ -1,42 +1,20 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button/Button';
-import { Badge } from '@/components/ui/Badge/Badge';
 import { Container } from '@/components/ui/Container/Container';
 import { WhatsAppIcon } from '@/components/shared/WhatsAppIcon';
 import { useWhatsApp } from '@/hooks/useWhatsApp';
 import { useBranding } from '@/hooks/useBranding';
-import { buildConsultationMessage, buildPrescriptionMessage } from '../../utils/whatsappMessages';
 import { SectionImage } from './SectionImage';
 
 export const HeroSection: React.FC = () => {
   const { t } = useTranslation('home');
-  const { open } = useWhatsApp();
-  const { brandName, settings } = useBranding();
+  const { open, prescriptionMessage, consultationMessage } = useWhatsApp();
+  const { settings } = useBranding();
   const home = settings?.home;
-  // Without the `home` group (API down / older backend) the neutral, brand-free fallback applies.
-  const hero = home?.hero ?? {
-    visible: true,
-    badge: t('fallback.hero.badge'),
-    titleLine1: t('fallback.hero.titleLine1'),
-    titleLine2: t('fallback.hero.titleLine2'),
-    subtitle: t('fallback.hero.subtitle'),
-    ctaPrimaryLabel: t('fallback.hero.ctaPrimary'),
-    ctaSecondaryLabel: t('fallback.hero.ctaSecondary'),
-    highlights: [],
-    cardTitle: t('fallback.hero.cardTitle'),
-    cardDescription: t('fallback.hero.cardDescription'),
-  };
-
-  const handlePrescriptionClick = () => {
-    open(buildPrescriptionMessage(t));
-  };
-
-  const handleConsultationClick = () => {
-    open(buildConsultationMessage(t));
-  };
-
-  if (!hero.visible) return null;
+  // The hero is settings copy only: without the `home` group (API down / older backend) it stays out.
+  const hero = home?.hero;
+  if (!hero || !hero.visible) return null;
 
   return (
     <section className="relative overflow-hidden pt-8 pb-14 md:pt-14 md:pb-20 bg-gradient-to-b from-primary/5 via-surface to-transparent">
@@ -71,10 +49,10 @@ export const HeroSection: React.FC = () => {
 
             {/* Hero Quick CTA Buttons */}
             <div className="flex flex-wrap items-center gap-3.5 pt-2 w-full sm:w-auto">
-              {hero.ctaPrimaryLabel && (
+              {hero.ctaPrimaryLabel && prescriptionMessage && (
               <Button
                 size="lg"
-                onClick={handlePrescriptionClick}
+                onClick={() => open(prescriptionMessage)}
                 className="bg-primary hover:bg-primary-container text-white border-0 shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/35 gap-2.5 font-bold flex-1 sm:flex-initial group"
               >
                 <WhatsAppIcon className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -82,11 +60,11 @@ export const HeroSection: React.FC = () => {
               </Button>
               )}
 
-              {hero.ctaSecondaryLabel && (
+              {hero.ctaSecondaryLabel && consultationMessage && (
               <Button
                 size="lg"
                 variant="outline"
-                onClick={handleConsultationClick}
+                onClick={() => open(consultationMessage)}
                 className="gap-2 font-bold flex-1 sm:flex-initial border-primary/30 text-primary dark:text-primary-container hover:bg-primary/5"
               >
                 <span className="material-symbols-outlined text-icon-lg">support_agent</span>
@@ -120,7 +98,7 @@ export const HeroSection: React.FC = () => {
               <div className="rounded-[32px] overflow-hidden shadow-2xl border-4 border-panel-elevated dark:border-panel-elevated bg-surface relative">
                 <SectionImage
                   src={home?.heroImageUrl}
-                  alt={t('common:a11y.heroImageAlt', { brand: brandName })}
+                  alt={t('common:a11y.heroImageAlt')}
                   className="w-full h-[360px] sm:h-[420px] object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
@@ -136,15 +114,12 @@ export const HeroSection: React.FC = () => {
                       <p className="text-2xs text-on-surface-variant">{hero.cardDescription}</p>
                     </div>
                   </div>
-                  <Badge variant="success" className="text-3xs py-1 px-2.5 shrink-0">
-                    {t('hero.availableNow')}
-                  </Badge>
                 </div>
               </div>
 
               {/* Floating Top Badge */}
               {(hero.trustedValue || hero.trustedLabel) && (
-              <div className="absolute -top-4 -start-4 bg-panel dark:bg-panel border border-outline-variant/30 rounded-2xl p-3 shadow-xl items-center gap-2.5 backdrop-blur-sm hidden sm:flex">
+              <div className="absolute -top-4 -start-4 bg-panel dark:bg-panel border border-outline-variant/30 rounded-2xl p-3 shadow-xl items-center gap-2.5 backdrop-blur-xs hidden sm:flex">
                 <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
                   <span className="material-symbols-outlined text-icon-xl">thumb_up</span>
                 </div>

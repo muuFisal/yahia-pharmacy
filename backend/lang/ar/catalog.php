@@ -16,6 +16,7 @@ return [
     'product_not_trashed' => 'يمكن حذف المنتج نهائيًا من المحذوفات فقط.',
     'compare_at_must_exceed_price' => 'يجب أن يكون السعر قبل الخصم أعلى من السعر الحالي.',
     'gallery_limit' => 'يمكن إضافة 8 صور كحد أقصى لمعرض المنتج.',
+    'gallery_images_uploaded' => 'تم رفع الصور.',
     'gallery_images_deleted' => 'تم حذف الصورة.',
     'gallery_reorder_invalid' => 'يجب أن يشمل الترتيب كل صور معرض هذا المنتج مرة واحدة فقط.',
     'category_trashed' => 'تصنيف هذا المنتج في المحذوفات. استعد التصنيف أولًا.',

@@ -3,7 +3,7 @@ import React from 'react';
 interface ContactLineProps {
   icon: string;
   text: string;
-  /** Already validated external URL (safeExternalUrl); the line becomes a link when present. */
+  /** Already validated external URL (safeHttpsUrl); the line becomes a link when present. */
   href?: string | null;
   /** External links open in a new tab; tel:/mailto: links do not. Default true. */
   external?: boolean;

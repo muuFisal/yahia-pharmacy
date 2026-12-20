@@ -11,7 +11,7 @@ import type { AdminOrder } from '../api/orders.types';
 import { InvoiceA5 } from '../components/InvoiceA5';
 import { InvoiceThermal } from '../components/InvoiceThermal';
 import type { InvoiceBrand } from '../components/InvoiceShared';
-import { formatOrderDate } from '../lib/formatOrderDate';
+import { useOrderDateFormat } from '../lib/formatOrderDate';
 import { formatOrderMoney } from '../lib/formatOrderMoney';
 import { useCatalogDisplay } from '@/hooks/useCatalogDisplay';
 import '../invoice.css';
@@ -20,10 +20,11 @@ type InvoiceSize = 'a5' | 'thermal';
 
 export const INVOICE_SIZE_KEY = 'invoice_size_v1';
 const SIZES: InvoiceSize[] = ['a5', 'thermal'];
-const PAGE_STYLE_ID = 'invoice-page-style';
 const PAGE_RULES: Record<InvoiceSize, string> = {
   a5: '@page{size:A5;margin:10mm}',
-  thermal: '@page{size:80mm auto;margin:3mm}',
+  // Two lengths: a single one would be an 80x80mm square, and `80mm auto` is invalid CSS (Chromium drops it).
+  // Long receipts paginate at 297mm.
+  thermal: '@page{size:80mm 297mm;margin:3mm}',
 };
 
 const readSize = (): InvoiceSize => {
@@ -42,6 +43,7 @@ const clean = (value: string | undefined | null): string | null => {
 
 export const InvoicePage: React.FC = () => {
   const { t } = useTranslation('dashboard');
+  const formatOrderDate = useOrderDateFormat();
   const { id } = useParams();
   const orderId = Number(id);
   const { brandName, settings } = useBranding();
@@ -70,16 +72,17 @@ export const InvoicePage: React.FC = () => {
   }, [orderId, tick]);
 
   // While mounted: a class on <html> for the sheet styles, and one unscoped @page rule for the paper size.
+  // The rule is a constructable stylesheet adopted by the document, not a runtime <style> element: the CSP
+  // (style-src 'self' + a per-request nonce) blocks an injected <style>, but adopted sheets are CSSOM, not markup.
   useEffect(() => {
     const root = document.documentElement;
     root.classList.add(`invoice-${size}`);
-    const style = document.createElement('style');
-    style.id = PAGE_STYLE_ID;
-    style.textContent = PAGE_RULES[size];
-    document.head.appendChild(style);
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(PAGE_RULES[size]);
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
     return () => {
       root.classList.remove(`invoice-${size}`);
-      style.remove();
+      document.adoptedStyleSheets = document.adoptedStyleSheets.filter((adopted) => adopted !== sheet);
     };
   }, [size]);
 

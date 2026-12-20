@@ -58,6 +58,17 @@ export const catalogApi = {
     read<StorefrontCategory[]>(API_ENDPOINTS.STOREFRONT.CATEGORIES, signal, language),
   getCategory: (slug: string, signal?: AbortSignal, language?: string): Promise<StorefrontCategory> =>
     read<StorefrontCategory>(API_ENDPOINTS.STOREFRONT.CATEGORY(slug), signal, language),
-  getFacets: (signal?: AbortSignal, language?: string): Promise<CatalogFacets> =>
-    read<CatalogFacets>(API_ENDPOINTS.STOREFRONT.CATALOG_FACETS, signal, language),
+  /** Filter options, scoped to one category when `category` is set (so no offered option returns nothing). */
+  getFacets: async (signal?: AbortSignal, language?: string, category?: string): Promise<CatalogFacets> => {
+    try {
+      const { data } = await apiClient.get<ApiResponse<CatalogFacets>>(API_ENDPOINTS.STOREFRONT.CATALOG_FACETS, {
+        signal,
+        headers: localeHeaders(language),
+        params: category ? { category } : undefined,
+      })
+      return data.data
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
 }

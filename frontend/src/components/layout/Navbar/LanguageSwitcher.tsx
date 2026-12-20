@@ -30,7 +30,7 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
         border border-outline-variant/30 hover:border-primary/50 
         bg-surface/80 dark:bg-glass-control hover:bg-glass-control-hover dark:hover:bg-glass-control-hover 
         text-on-surface-variant hover:text-primary dark:hover:text-primary-container 
-        transition-all duration-300 shadow-sm hover:shadow-md hover:shadow-primary/10 active:scale-95 select-none ${className}`}
+        transition-all duration-300 shadow-xs hover:shadow-md hover:shadow-primary/10 active:scale-95 select-none ${className}`}
       title={t(`common:language.switchTo.${targetKey}`)}
       aria-label={t('common:language.toggle', { language: targetLanguageLabel })}
     >

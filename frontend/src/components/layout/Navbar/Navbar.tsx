@@ -6,6 +6,7 @@ import NavLinks from './NavLinks';
 import ThemeSwitcher from './ThemeSwitcher';
 import LanguageSwitcher from './LanguageSwitcher';
 import { useBranding } from '../../../hooks/useBranding';
+import { BrandMark } from '../../shared/BrandMark';
 import { CartIcon } from '../../../features/website/cart/components/CartIcon';
 
 export const Navbar: React.FC = () => {
@@ -13,7 +14,6 @@ export const Navbar: React.FC = () => {
   const location = useLocation();
   const { brandName, settings } = useBranding();
 
-  const logoSrc = settings?.logo || '/logo-icon.png';
   const tagline = settings?.tagline;
 
   // The menu is open only for the path it was opened on, so navigating closes it
@@ -42,7 +42,7 @@ export const Navbar: React.FC = () => {
     >
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/40 dark:bg-black/60 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/40 dark:bg-black/60 backdrop-blur-xs"
         onClick={closeMobileMenu}
         onTouchMove={(e) => e.preventDefault()}
       />
@@ -56,14 +56,7 @@ export const Navbar: React.FC = () => {
         {/* Top bar inside drawer */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-outline-variant/10">
           <Link to="/" onClick={closeMobileMenu} title={brandName} className="flex items-center gap-2 max-w-[75%] min-w-0">
-            <img
-              src={logoSrc}
-              alt={brandName}
-              className="h-8 w-auto object-contain shrink-0"
-              onError={(e) => {
-                (e.target as HTMLImageElement).src = '/logo-icon.png';
-              }}
-            />
+            <BrandMark className="h-8 w-auto object-contain shrink-0" fallbackClassName="h-8 w-8" />
             <div className="flex flex-col text-start truncate">
               <span className="text-base font-black text-primary dark:text-primary-container font-primary truncate leading-tight">
                 {brandName}
@@ -112,7 +105,7 @@ export const Navbar: React.FC = () => {
 
   return (
     <>
-      <header className="bg-surface/80 dark:bg-surface/85 backdrop-blur-xl docked full-width z-40 shadow-sm border-b border-outline-variant/10 transition-colors">
+      <header className="bg-surface/80 dark:bg-surface/85 backdrop-blur-xl docked full-width z-40 shadow-xs border-b border-outline-variant/10 transition-colors">
         <nav className="flex justify-between items-center w-full px-4 md:px-margin-desktop py-2.5 md:py-3 max-w-container-max mx-auto gap-2">
           {/* Mobile Menu Button */}
           <button
@@ -129,13 +122,9 @@ export const Navbar: React.FC = () => {
           {/* Brand Logo & Name */}
           <div className="flex items-center gap-2 shrink-0 min-w-0">
             <Link to="/" title={brandName} className="flex items-center gap-2 sm:gap-2.5 min-w-0 group">
-              <img
-                src={logoSrc}
-                alt={brandName}
+              <BrandMark
                 className="h-8 sm:h-9 md:h-10 w-auto object-contain shrink-0 transition-transform duration-300 group-hover:scale-105"
-                onError={(e) => {
-                  (e.target as HTMLImageElement).src = '/logo-icon.png';
-                }}
+                fallbackClassName="h-8 w-8 sm:h-9 sm:w-9 md:h-10 md:w-10"
               />
               <div className="flex flex-col text-start">
                 <span className="text-base sm:text-lg md:text-xl font-black text-primary dark:text-primary-container whitespace-nowrap font-primary leading-tight">

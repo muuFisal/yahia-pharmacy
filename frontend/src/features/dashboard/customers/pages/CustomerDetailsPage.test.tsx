@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { Link } from 'react-router-dom';
 import { renderDashboardPage } from '@/test/renderDashboardPage';
 import { PERMISSIONS } from '@/config/permissions';
 import type { CustomerDetails } from '../api/customers.types';
@@ -43,7 +44,7 @@ const body = (data: CustomerDetails, pagination: object = { total: 2, per_page: 
   data: { status: true, code: 200, message: '', data, pagination },
 });
 const VIEW = [PERMISSIONS.CUSTOMERS.VIEW];
-const show = (permissions = VIEW) => renderDashboardPage(<CustomerDetailsPage />, { permissions, route: '/customers/3', path: '/customers/:id' });
+const show = (permissions = VIEW) => renderDashboardPage(<CustomerDetailsPage />, { permissions, route: '/customers/3', path: '/customers/:id', settings: { businessTimezone: 'Africa/Cairo' } });
 const calls = () => get.mock.calls.filter(([url]) => url === '/v1/admin/customers/3');
 
 describe('CustomerDetailsPage', () => {
@@ -103,5 +104,44 @@ describe('CustomerDetailsPage', () => {
     get.mockImplementation(() => Promise.reject({ isAxiosError: true, response: { status: 403, data: { message: 'x' } } }));
     show();
     expect(await screen.findByRole('alert')).toHaveTextContent('You are not allowed to view this customer');
+  });
+
+  it('answers a non-numeric id with not-found, without a request and without a useless retry', async () => {
+    renderDashboardPage(<CustomerDetailsPage />, { permissions: VIEW, route: '/customers/abc', path: '/customers/:id' });
+    expect(await screen.findByRole('alert')).toHaveTextContent('This customer was not found');
+    expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
+    expect(get).not.toHaveBeenCalled();
+  });
+
+  it('starts fresh when the id changes: no stale customer, back to page 1', async () => {
+    let releaseSecond: () => void = () => {};
+    get.mockImplementation((url: string, config?: { params?: { page?: number } }) => {
+      if (url.endsWith('/customers/4')) {
+        return new Promise((resolve) => {
+          releaseSecond = () => resolve(body(customer({ id: 4, name: 'Omar Said', orders: [] }), { total: 0, per_page: 15, current_page: 1, last_page: 1 }));
+        });
+      }
+      return Promise.resolve(body(customer(), { total: 40, per_page: 15, current_page: config?.params?.page ?? 1, last_page: 3 }));
+    });
+    renderDashboardPage(<><CustomerDetailsPage /><Link to="/customers/4">next-customer</Link></>, { permissions: VIEW, route: '/customers/3', path: '/customers/:id' });
+    await screen.findByRole('heading', { name: 'Mona Adel' });
+    fireEvent.click(screen.getByRole('button', { name: '2' }));
+    await waitFor(() => expect(calls().at(-1)?.[1]?.params).toMatchObject({ page: 2 }));
+
+    fireEvent.click(screen.getByRole('link', { name: 'next-customer' }));
+    expect(screen.queryByRole('heading', { name: 'Mona Adel' })).toBeNull();
+    const second = get.mock.calls.filter(([url]) => url === '/v1/admin/customers/4');
+    expect(second.at(-1)?.[1]?.params).toMatchObject({ page: 1 });
+    releaseSecond();
+    expect(await screen.findByRole('heading', { name: 'Omar Said' })).toBeInTheDocument();
+  });
+
+  it('does not repeat the customer and phone columns in the customer\'s own orders table', async () => {
+    show();
+    await screen.findByRole('link', { name: 'YP-000005' });
+    const headers = screen.getAllByRole('columnheader').map((h) => h.textContent);
+    expect(headers).not.toContain('Customer');
+    expect(headers).not.toContain('Phone');
+    expect(headers).toContain('Total');
   });
 });

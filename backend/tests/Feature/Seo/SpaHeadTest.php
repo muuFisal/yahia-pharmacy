@@ -4,6 +4,7 @@ namespace Tests\Feature\Seo;
 
 use App\Models\Category;
 use App\Models\Faq;
+use App\Models\Language;
 use App\Models\Page;
 use App\Models\Product;
 use App\Models\ProductImage;
@@ -78,6 +79,70 @@ class SpaHeadTest extends TestCase
         $this->assertStringNotContainsString('noindex', $html);
         $this->assertStringNotContainsString('fallback', $html);
         $this->assertStringContainsString('<link rel="stylesheet" href="/assets/app.css" />', $html);
+    }
+
+    public function test_head_inlines_the_identity_colors_for_the_first_paint(): void
+    {
+        $this->setting('identity', 'colors', [
+            'light' => ['primary' => '#C8262E', 'primaryContainer' => '#A91F27', 'onSurface' => '#172033'],
+            'dark' => ['primary' => '#F0525B'],
+        ]);
+
+        $html = $this->get('/')->assertOk()->getContent();
+
+        $this->assertStringContainsString('<style id="brand-colors" nonce="', $html);
+        $this->assertStringContainsString(':root:not(.dark){--color-primary:#C8262E;--primary-rgb:200, 38, 46;--color-primary-container:#A91F27;', $html);
+        $this->assertStringContainsString('--color-on-surface:#172033', $html);
+        $this->assertStringContainsString(':root.dark{--color-primary:#F0525B;--primary-rgb:240, 82, 91', $html);
+    }
+
+    public function test_invalid_identity_colors_are_skipped_and_never_echoed(): void
+    {
+        $this->setting('identity', 'colors', [
+            'light' => [
+                'primary' => 'red;}</style><script>alert(1)</script>',
+                'secondary' => '#12345',
+                'surface' => 'url(x)',
+                'error' => '#DC2626',
+                'unknownKey' => '#111111',
+            ],
+        ]);
+
+        $html = $this->get('/')->assertOk()->getContent();
+
+        $this->assertStringNotContainsString('alert(1)', $html);
+        $this->assertStringNotContainsString('url(x)', $html);
+        $this->assertStringNotContainsString('#12345', $html);
+        $this->assertStringNotContainsString('#111111', $html);
+        $this->assertDoesNotMatchRegularExpression('/:root:not\(\.dark\)\{[^}]*--color-(primary|secondary|surface):/', $html);
+        $this->assertStringContainsString('--color-error:#DC2626', $html);
+    }
+
+    public function test_unseeded_colors_inline_only_the_neutral_palette(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+
+        $this->assertStringNotContainsString('#C8262E', $html);
+        $this->assertStringContainsString('<style id="brand-colors" nonce="', $html);
+        $this->assertStringContainsString(':root:not(.dark){--color-primary:#475569', $html);
+        $this->assertStringContainsString(':root.dark{--color-primary:#CBD5E1', $html);
+    }
+
+    public function test_an_empty_or_absent_dark_set_paints_the_same_dark_palette_the_spa_runtime_applies(): void
+    {
+        // The runtime applies `colors.dark` from the public payload (light only when dark is missing). The first paint
+        // must print exactly that dark set: an empty stored dark set resolves to the neutral dark defaults, never to
+        // the light palette (which would flash light surfaces in dark mode).
+        foreach ([['light' => ['primary' => '#C8262E'], 'dark' => []], ['light' => ['primary' => '#C8262E']]] as $stored) {
+            $this->setting('identity', 'colors', $stored);
+            $payloadDark = $this->getJson('/api/v1/storefront/settings')->assertOk()->json('data.identity.colors.dark');
+            $html = $this->get('/')->assertOk()->getContent();
+
+            $this->assertSame('#CBD5E1', $payloadDark['primary']);
+            $this->assertStringContainsString(':root:not(.dark){--color-primary:#C8262E', $html);
+            $this->assertStringContainsString(':root.dark{--color-primary:'.$payloadDark['primary'], $html);
+            $this->assertStringNotContainsString(':root.dark{--color-primary:#C8262E', $html);
+        }
     }
 
     public function test_content_page_meta_and_article_type(): void
@@ -158,7 +223,7 @@ class SpaHeadTest extends TestCase
     {
         $html = $this->seedFaq('سؤال؟', 'جواب </script><script>alert(1)</script>');
 
-        $this->assertStringContainsString('<script type="application/ld+json">', $html);
+        $this->assertStringContainsString('<script type="application/ld+json" nonce="', $html);
         $this->assertStringContainsString('"@type":"FAQPage"', $html);
         $this->assertStringContainsString('سؤال؟', $html);
     }
@@ -169,7 +234,7 @@ class SpaHeadTest extends TestCase
 
         $this->assertStringNotContainsString('<script>alert(1)', $html);
         $this->assertSame(1, substr_count($html, '<script'));
-        preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $html, $m);
+        preg_match('#<script type="application/ld\+json" nonce="[^"]+">(.*?)</script>#s', $html, $m);
         $this->assertStringNotContainsString('<', $m[1]);
         $this->assertNotNull(json_decode($m[1], true));
     }
@@ -184,7 +249,7 @@ class SpaHeadTest extends TestCase
     /** @return array<string, mixed> */
     private function jsonLdOf(string $html): array
     {
-        $this->assertSame(1, preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $html, $m), 'no JSON-LD block');
+        $this->assertSame(1, preg_match('#<script type="application/ld\+json" nonce="[^"]+">(.*?)</script>#s', $html, $m), 'no JSON-LD block');
         $data = json_decode($m[1], true);
         $this->assertIsArray($data);
 
@@ -194,6 +259,7 @@ class SpaHeadTest extends TestCase
     public function test_product_page_has_product_meta_and_json_ld(): void
     {
         $this->setting('seo', 'title_template', ['ar' => '%s | صيدلية']);
+        $this->setting('platform', 'currency_code', 'EGP');
         $category = Category::factory()->create(['slug' => 'vitamins', 'name' => ['ar' => 'فيتامينات', 'en' => 'Vitamins']]);
         $product = Product::factory()->for($category)->create([
             'slug' => 'vit-c',
@@ -264,6 +330,20 @@ class SpaHeadTest extends TestCase
         $this->assertSame('بشرة', $ld['itemListElement'][2]['name']);
     }
 
+    public function test_breadcrumb_names_are_plain_labels_not_branded_meta_titles(): void
+    {
+        $this->setting('seo', 'pages', [
+            'home' => ['title' => ['ar' => 'الرئيسية | صيدلية يحيى'], 'description' => ['ar' => 'x']],
+            'products' => ['title' => ['ar' => 'كل المنتجات | صيدلية يحيى'], 'description' => ['ar' => 'x']],
+        ]);
+        Category::factory()->create(['slug' => 'skin', 'name' => ['ar' => 'بشرة', 'en' => 'Skin']]);
+
+        $names = array_column($this->jsonLdOf($this->get('/categories/skin')->assertOk()->getContent())['itemListElement'], 'name');
+
+        $this->assertSame([__('seo.breadcrumb_home', [], 'ar'), __('seo.breadcrumb_products', [], 'ar'), 'بشرة'], $names);
+        $this->assertStringNotContainsString('صيدلية', implode(' ', $names));
+    }
+
     public function test_hidden_product_and_category_urls_are_404_noindex(): void
     {
         $inactiveCategory = Category::factory()->inactive()->create(['slug' => 'off-cat']);
@@ -291,7 +371,7 @@ class SpaHeadTest extends TestCase
         $this->assertSame(1, substr_count($html, '<script'));
         $this->assertStringContainsString('&lt;/script&gt;&lt;script&gt;', $html);
         $this->assertSame($evil, $this->jsonLdOf($html)['name']);
-        preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $html, $m);
+        preg_match('#<script type="application/ld\+json" nonce="[^"]+">(.*?)</script>#s', $html, $m);
         $this->assertStringNotContainsString('<', $m[1]);
     }
 
@@ -443,5 +523,66 @@ class SpaHeadTest extends TestCase
         DB::disableQueryLog();
 
         $this->assertLessThanOrEqual(8, $count, "faq head used {$count} queries");
+    }
+
+    private function visibleProduct(): Product
+    {
+        $category = Category::factory()->create(['slug' => 'cat-'.uniqid()]);
+
+        return Product::factory()->for($category)->create(['slug' => 'prod-'.uniqid(), 'price' => '10.00', 'in_stock' => true]);
+    }
+
+    public function test_product_offer_uses_the_currency_setting_and_is_left_out_without_one(): void
+    {
+        $product = $this->visibleProduct();
+
+        $this->setting('platform', 'currency_code', 'USD');
+        $ld = $this->jsonLdOf($this->get('/products/'.$product->slug)->assertOk()->getContent());
+        $this->assertSame('USD', $ld['offers']['priceCurrency']);
+
+        // No invented currency: an offer without one would be invalid structured data, so it is not printed.
+        $this->setting('platform', 'currency_code', null);
+        $html = $this->get('/products/'.$product->slug)->assertOk()->getContent();
+        $ld = $this->jsonLdOf($html);
+        $this->assertSame('Product', $ld['@type']);
+        $this->assertArrayNotHasKey('offers', $ld);
+        $this->assertStringNotContainsString('EGP', $html);
+    }
+
+    public function test_og_locales_come_from_the_languages_table(): void
+    {
+        Language::query()->where('code', 'ar')->update(['og_locale' => 'ar_SA']);
+        Language::query()->where('code', 'en')->update(['og_locale' => 'en_GB']);
+        Language::query()->where('code', 'fr')->update(['og_locale' => 'fr_FR']);
+        Language::clearLocaleCache();
+
+        $html = $this->get('/')->assertOk()->getContent();
+
+        $this->assertStringContainsString('<meta property="og:locale" content="ar_SA" />', $html);
+        $this->assertStringContainsString('<meta property="og:locale:alternate" content="en_GB" />', $html);
+        // Inactive languages are not advertised.
+        $this->assertStringNotContainsString('fr_FR', $html);
+        $this->assertStringNotContainsString('ar_EG', $html);
+    }
+
+    public function test_favicon_and_apple_touch_icon_come_from_settings(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+        $this->assertStringNotContainsString('rel="apple-touch-icon"', $this->seoBlock($html));
+        $this->assertStringNotContainsString('rel="icon"', $this->seoBlock($html));
+
+        $this->setting('identity', 'favicon', 'settings/fav.png');
+        $this->setting('identity', 'logo_icon', 'settings/icon"<x>.png');
+
+        $block = $this->seoBlock($this->get('/')->assertOk()->getContent());
+        $this->assertMatchesRegularExpression('#<link rel="icon" href="[^"]*/storage/settings/fav\.png" />#', $block);
+        $this->assertMatchesRegularExpression('#<link rel="apple-touch-icon" href="[^"]*/storage/settings/icon&quot;&lt;x&gt;\.png" />#', $block);
+    }
+
+    private function seoBlock(string $html): string
+    {
+        preg_match('/<!--seo:start-->.*?<!--seo:end-->/s', $html, $m);
+
+        return $m[0] ?? '';
     }
 }

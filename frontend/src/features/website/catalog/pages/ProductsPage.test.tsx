@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { Link, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { renderWithProviders } from '../../../../test/renderWithProviders'
 import i18n from '../../../../lib/i18n'
@@ -36,7 +37,10 @@ const renderPage = (route = '/products') =>
     {
       language: 'en',
       route,
-      settings: mapStorefrontSettings({ platform: { orders_whatsapp_phone: '201001112223', currency_label_display: 'EGP' } }),
+      settings: mapStorefrontSettings({
+        platform: { orders_whatsapp_phone: '201001112223', currency_label_display: 'EGP' },
+        messaging: { prescription_message_display: 'Prescription for {brand}' },
+      }),
     },
   )
 
@@ -94,16 +98,36 @@ describe('ProductsPage', () => {
     expect(screen.getByTestId('search')).toHaveTextContent('q=pana')
   })
 
-  it('sends the price as a string and clamps it to the facet bounds', async () => {
+  it('sends the price as a string within the facet bounds', async () => {
     api.listProducts.mockResolvedValue(paged([card(1, 'Panadol')]))
     renderPage()
     await screen.findByText('Panadol')
     const max = await screen.findByLabelText('Max Price')
     expect(max).toHaveAttribute('max', '500.00')
+    fireEvent.change(max, { target: { value: '250' } })
+    fireEvent.blur(max)
+    await waitFor(() => expect(lastQuery().maxPrice).toBe('250'))
+    expect(typeof lastQuery().maxPrice).toBe('string')
+  })
+
+  it('treats a price at or beyond the facet bound (or over 7 digits) as no filter, not an active chip', async () => {
+    api.listProducts.mockResolvedValue(paged([card(1, 'Panadol')]))
+    renderPage('/products?max=250')
+    await screen.findByText('Panadol')
+    expect(lastQuery().maxPrice).toBe('250')
+    const max = screen.getByLabelText('Max Price')
     fireEvent.change(max, { target: { value: '9999' } })
     fireEvent.blur(max)
-    await waitFor(() => expect(lastQuery().maxPrice).toBe('500.00'))
-    expect(typeof lastQuery().maxPrice).toBe('string')
+    await waitFor(() => expect(lastQuery().maxPrice).toBeUndefined())
+    expect(screen.getByTestId('search')).not.toHaveTextContent('max=')
+    expect(screen.queryByRole('button', { name: /Max Price/ })).toBeNull()
+
+    const min = screen.getByLabelText('Min Price')
+    fireEvent.change(min, { target: { value: '10' } })
+    fireEvent.blur(min)
+    fireEvent.change(min, { target: { value: '12345678' } })
+    fireEvent.blur(min)
+    expect(screen.getByTestId('search')).not.toHaveTextContent('min=')
   })
 
   it('appends on load more and replaces the list when a filter changes', async () => {
@@ -131,7 +155,12 @@ describe('ProductsPage', () => {
       Promise.resolve(q.offers ? paged([]) : paged([card(1, 'Panadol')])),
     )
     renderPage('/products?offers=1')
+    const results = screen.getByTestId('catalog-results')
+    expect(within(results).getByTestId('catalog-skeleton')).toBeInTheDocument()
     expect(await screen.findByText('No products found')).toBeInTheDocument()
+    // Same region, same height floor before and after: no skeleton -> empty layout jump.
+    expect(screen.getByTestId('catalog-results')).toBe(results)
+    expect(results).toHaveClass('min-h-[41rem]')
     const empty = screen.getByTestId('catalog-empty')
     fireEvent.click(within(empty).getByRole('button', { name: 'Reset Filters' }))
     expect(await screen.findByText('Panadol')).toBeInTheDocument()
@@ -194,7 +223,39 @@ describe('ProductsPage', () => {
     expect(open).toHaveBeenCalledTimes(1)
     const url = decodeURIComponent(String(open.mock.calls[0][0]))
     expect(url).toContain('201001112223')
-    expect(url).toContain(i18n.t('common:whatsapp.prescription'))
+    expect(url).toContain('Prescription for Test Pharmacy')
+  })
+
+  it('takes the heading and intro from the products SEO page, with a neutral heading and no intro otherwise', async () => {
+    api.listProducts.mockResolvedValue(paged([card(1, 'Panadol')]))
+    const view = renderWithProviders(
+      <Routes>
+        <Route path="/products" element={<ProductsPage />} />
+      </Routes>,
+      { language: 'en', route: '/products', settings: mapStorefrontSettings({ seo: { pages_display: { products: { title: 'Acme catalog', description: 'Acme intro' } } } }) },
+    )
+    expect(await screen.findByRole('heading', { level: 1, name: 'Acme catalog' })).toBeInTheDocument()
+    expect(screen.getByText('Acme intro')).toBeInTheDocument()
+    view.unmount()
+    renderWithProviders(
+      <Routes>
+        <Route path="/products" element={<ProductsPage />} />
+      </Routes>,
+      { language: 'en', route: '/products', settings: null },
+    )
+    expect(await screen.findByRole('heading', { level: 1, name: i18n.t('products:title') })).toBeInTheDocument()
+  })
+
+  it('hides the prescription button when the template is missing', async () => {
+    api.listProducts.mockResolvedValue(paged([card(1, 'Panadol')]))
+    renderWithProviders(
+      <Routes>
+        <Route path="/products" element={<ProductsPage />} />
+      </Routes>,
+      { language: 'en', route: '/products', settings: mapStorefrontSettings({ platform: { orders_whatsapp_phone: '201001112223' } }) },
+    )
+    await screen.findByText('Panadol')
+    expect(screen.queryByRole('button', { name: i18n.t('products:prescriptionCta') })).toBeNull()
   })
 
   it('replaces the history entry for search but pushes it for discrete filters', async () => {
@@ -258,6 +319,67 @@ describe('ProductsPage', () => {
     fireEvent.change(dialogSearch, { target: { value: 'quick' } })
     fireEvent.click(screen.getByRole('button', { name: 'Apply Filters' }))
     await waitFor(() => expect(lastQuery().search).toBe('quick'))
+  })
+
+  it('commits a typed search on blur before a filter click, so both land in the URL', async () => {
+    const user = userEvent.setup()
+    api.listProducts.mockResolvedValue(paged([card(1, 'Panadol')]))
+    renderPage()
+    await screen.findByText('Panadol')
+    await user.type(screen.getByLabelText('Search Medicines'), 'ibu')
+    // The click blurs the field first: the pending search is committed, then the filter is applied on top.
+    await user.click(screen.getByRole('checkbox', { name: 'Special Offers Only' }))
+    await waitFor(() => expect(lastQuery()).toMatchObject({ search: 'ibu', offers: true }))
+    expect(screen.getByTestId('search')).toHaveTextContent('q=ibu')
+    expect(screen.getByTestId('search')).toHaveTextContent('offers=1')
+  })
+
+  it('does not replace history or refetch when the committed search would not change', async () => {
+    api.listProducts.mockResolvedValue(paged([card(1, 'Panadol')]))
+    renderPage('/products?q=pana')
+    await screen.findByText('Panadol')
+    const calls = api.listProducts.mock.calls.length
+    const field = screen.getByLabelText('Search Medicines')
+    fireEvent.change(field, { target: { value: 'pana ' } })
+    fireEvent.keyDown(field, { key: 'Enter' })
+    fireEvent.blur(field)
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(api.listProducts.mock.calls.length).toBe(calls)
+    expect(screen.getByTestId('nav-type')).toHaveTextContent('POP')
+  })
+
+  it('scopes the filter options to the picked category: only options with products are offered', async () => {
+    api.listProducts.mockResolvedValue(paged([card(1, 'Panadol')]))
+    api.getFacets.mockImplementation((_signal: AbortSignal, _language: string, category?: string) =>
+      Promise.resolve(
+        category === 'pain'
+          ? { price: { min: '5.00', max: '80.00' }, dosage_forms: ['tablets_capsules'], target_groups: ['adults'], prescription: ['otc'], offers: false }
+          : { price: { min: '10.00', max: '500.00' }, dosage_forms: ['tablets_capsules', 'syrup_liquid'], target_groups: ['adults', 'children'], prescription: ['otc', 'rx'], offers: true },
+      ),
+    )
+    renderPage()
+    await screen.findByText('Panadol')
+    expect(await screen.findByRole('button', { name: 'Syrup & Liquids' })).toBeInTheDocument()
+    expect(api.getFacets).toHaveBeenLastCalledWith(expect.anything(), 'en', undefined)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Pain relief' }))
+    await waitFor(() => expect(api.getFacets).toHaveBeenLastCalledWith(expect.anything(), 'en', 'pain'))
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Syrup & Liquids' })).toBeNull())
+    expect(screen.getByRole('button', { name: 'Tablets & Capsules' })).toBeInTheDocument()
+    expect(screen.queryByRole('checkbox', { name: 'Special Offers Only' })).toBeNull()
+    // One prescription kind only: no "All / OTC / Rx" switch to offer.
+    expect(screen.queryByRole('button', { name: 'Prescription (Rx)' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Over The Counter (OTC)' })).toBeNull()
+    expect(screen.getByLabelText('Max Price')).toHaveAttribute('max', '80.00')
+  })
+
+  it('keeps a selected option visible (so it can be turned off) even when the new scope lacks it', async () => {
+    api.listProducts.mockResolvedValue(paged([card(1, 'Panadol')]))
+    api.getFacets.mockResolvedValue({ price: { min: '1.00', max: '9.00' }, dosage_forms: ['tablets_capsules'], target_groups: [], prescription: [], offers: false })
+    renderPage('/products?dosage=syrup_liquid&offers=1')
+    await screen.findByText('Panadol')
+    expect(await screen.findByRole('button', { name: 'Syrup & Liquids' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('checkbox', { name: 'Special Offers Only' })).toBeChecked()
   })
 
   it('commits the search immediately on Enter', async () => {

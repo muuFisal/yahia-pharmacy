@@ -17,6 +17,7 @@ class LanguageResource extends JsonResource
             'name' => $this->getTranslation('name', app()->getLocale()),
             'native_name' => $this->native_name,
             'direction' => $this->direction,
+            'og_locale' => $this->og_locale,
             'is_default' => $this->is_default,
         ];
     }

@@ -16,6 +16,9 @@ return [
         'platform' => 'المنصة',
         'announcement' => 'شريط الإعلانات',
         'home' => 'الصفحة الرئيسية',
+        'navigation' => 'القوائم',
+        'messaging' => 'رسائل واتساب',
+        'privacy' => 'الخصوصية',
     ],
     'staff_status' => [
         'active' => 'نشط',

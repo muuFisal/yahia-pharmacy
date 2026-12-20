@@ -116,7 +116,7 @@ class FaqCategoryService
                 throw ValidationException::withMessages(['ids' => [__('content.reorder_ids_invalid')]]);
             }
 
-            if ($this->categories->countActive() !== count($ids)) {
+            if ($this->categories->countNotTrashed() !== count($ids)) {
                 throw ValidationException::withMessages(['ids' => [__('content.reorder_incomplete')]]);
             }
 

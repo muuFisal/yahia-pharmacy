@@ -6,6 +6,7 @@ use App\Enums\OtpPurpose;
 use App\Models\Admin;
 use App\Notifications\AdminOtpNotification;
 use App\Repositories\Settings\SettingRepository;
+use App\Support\Branding;
 use App\Support\Duration;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -47,7 +48,7 @@ class AdminOtpMailTest extends TestCase
     {
         $html = $this->render($purpose, $locale);
 
-        $this->assertStringContainsString('#C8262E', $html);
+        $this->assertStringContainsString(Branding::DEFAULT_PRIMARY, $html);
         $this->assertStringNotContainsString('#0f766e', strtolower($html));
         $this->assertStringContainsString(self::CODE, $html);
     }
@@ -60,8 +61,27 @@ class AdminOtpMailTest extends TestCase
         $html = $this->render($purpose, $locale);
 
         $this->assertStringContainsString('#123ABC', $html);
-        $this->assertStringNotContainsString('#C8262E', $html);
+        $this->assertStringNotContainsString(Branding::DEFAULT_PRIMARY, $html);
         $this->assertStringNotContainsString('#0f766e', strtolower($html));
+    }
+
+    /** Automated stand-in for the manual "Herd Mail visual check": the rendered mail is complete in every purpose/locale. */
+    #[DataProvider('matrix')]
+    public function test_rendered_mail_is_complete_directional_and_has_no_raw_keys(OtpPurpose $purpose, string $locale): void
+    {
+        $this->setting('brand_name', ['ar' => 'صيدلية الاختبار', 'en' => 'Test Pharmacy']);
+        $admin = Admin::factory()->make(['email' => 'staff@x.test']);
+        $mail = (new AdminOtpNotification(self::CODE, $purpose, 10, $locale))->toMail($admin);
+        app()->setLocale($locale);
+        $html = (string) $mail->render();
+
+        $this->assertStringContainsString('dir="'.($locale === 'ar' ? 'rtl' : 'ltr').'"', $html);
+        $this->assertStringContainsString($locale === 'ar' ? 'صيدلية الاختبار' : 'Test Pharmacy', $html);
+        $this->assertStringContainsString(self::CODE, $html);
+        $this->assertNotSame('', trim((string) $mail->subject));
+        // No untranslated key or unreplaced placeholder leaks into the subject or body.
+        $this->assertDoesNotMatchRegularExpression('/\b(auth|mail|otp|staff)\.[a-z_]+\b/', $html.' '.$mail->subject);
+        $this->assertDoesNotMatchRegularExpression('/:(code|minutes|brand|expiry|name)\b/', strip_tags($html).' '.$mail->subject);
     }
 
     public function test_invalid_stored_color_falls_back_and_is_never_printed(): void
@@ -70,7 +90,7 @@ class AdminOtpMailTest extends TestCase
 
         $html = $this->render(OtpPurpose::PasswordReset, 'en');
 
-        $this->assertStringContainsString('#C8262E', $html);
+        $this->assertStringContainsString(Branding::DEFAULT_PRIMARY, $html);
         $this->assertStringNotContainsString('<script>', $html);
     }
 
@@ -90,6 +110,19 @@ class AdminOtpMailTest extends TestCase
         $this->setting('logo_light', 'https://cdn.test/logo.png');
 
         $this->assertStringContainsString('src="https://cdn.test/logo.png" alt="Yahia Care"', $this->render(OtpPurpose::PasswordReset, 'en'));
+    }
+
+    public function test_mail_from_name_is_the_identity_brand(): void
+    {
+        config(['mail.from.address' => 'no-reply@example.test', 'mail.from.name' => 'Laravel']);
+        $admin = Admin::factory()->make(['email' => 'staff@x.test']);
+
+        $neutral = (new AdminOtpNotification(self::CODE, OtpPurpose::PasswordReset, 10, 'en'))->toMail($admin);
+        $this->assertSame(['no-reply@example.test', 'Pharmacy'], $neutral->from);
+
+        $this->setting('brand_name', ['en' => 'Care Plus', 'ar' => 'كير بلس']);
+        $branded = (new AdminOtpNotification(self::CODE, OtpPurpose::PasswordReset, 10, 'ar'))->toMail($admin);
+        $this->assertSame(['no-reply@example.test', 'كير بلس'], $branded->from);
     }
 
     public function test_durations_are_humanized_per_locale(): void

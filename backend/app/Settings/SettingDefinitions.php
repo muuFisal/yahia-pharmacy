@@ -2,6 +2,7 @@
 
 namespace App\Settings;
 
+use App\Enums\ProductSort;
 use App\Enums\SettingGroup;
 
 /**
@@ -9,7 +10,11 @@ use App\Enums\SettingGroup;
  *
  * Rule options (`rules`): required, max, min (strings/lists/numbers), nullable.
  * Types: string, translatable, bool, decimal, phone, url, email, color_map, font, image,
- *        string_list, translatable_list, social_map, seo_pages, structured (carries a `schema`, see StructuredSchema).
+ *        string_list, translatable_list, social_map, seo_pages, structured (carries a `schema`, see StructuredSchema),
+ *        timezone (PHP identifier), page_slug (published CMS page), key_order (ordered subset of `options`, completed).
+ * Translatable rule `placeholders`: the only `{name}` tokens the text may contain ([] = no braces at all).
+ *
+ * Backend defaults are neutral: no client copy, currency, timezone or palette lives here (SettingSeeder seeds them).
  */
 final class SettingDefinitions
 {
@@ -20,6 +25,11 @@ final class SettingDefinitions
     public const SEO_PAGES = ['home', 'products', 'about', 'contact', 'faq'];
 
     public const FONTS = ['cairo', 'tajawal', 'inter'];
+
+    /** Home sections the storefront knows how to render, in their default order. */
+    public const HOME_SECTIONS = ['hero', 'categories_section', 'offers_section', 'prescription_banner', 'products_section', 'about', 'trust_features'];
+
+    public const CURRENCY_REGEX = '/^[A-Z]{3}$/';
 
     public const IMAGE_DIRECTORY = 'settings';
 
@@ -41,7 +51,9 @@ final class SettingDefinitions
                 'tagline' => self::def('translatable', ['max' => 80]),
                 'logo_light' => self::def('image'),
                 'logo_dark' => self::def('image'),
+                'logo_icon' => self::def('image'),
                 'favicon' => self::def('image'),
+                'footer_credit' => self::def('translatable', ['max' => 120]),
                 'colors' => self::def('color_map', [], self::defaultColors()),
                 'font' => self::def('font', [], 'cairo'),
                 'roundness' => self::def('string', ['nullable' => true, 'regex' => '/^\d+(\.\d+)?(px|rem)$/'], '0.75rem'),
@@ -53,6 +65,10 @@ final class SettingDefinitions
                 'map_url' => self::def('url', ['max' => 2048]),
                 'working_hours' => self::def('translatable', ['max' => 200]),
                 'social' => self::def('social_map', [], []),
+                'page_title' => self::def('translatable', ['max' => 120]),
+                'page_subtitle' => self::def('translatable', ['max' => 300]),
+                'whatsapp_card_title' => self::def('translatable', ['max' => 120]),
+                'whatsapp_card_subtitle' => self::def('translatable', ['max' => 300]),
             ],
             SettingGroup::Seo->value => [
                 'title_template' => self::def('translatable', ['max' => 120, 'contains' => '%s']),
@@ -68,8 +84,13 @@ final class SettingDefinitions
                 'default_delivery_fee' => self::def('decimal', ['min' => 0, 'max' => 10000], '0.00'),
                 'min_order_amount' => self::def('decimal', ['min' => 0, 'max' => 1000000], '0.00'),
                 'currency_label' => self::def('translatable', ['max' => 20]),
-                'orders_enabled' => self::def('bool', [], true),
+                'orders_enabled' => self::def('bool', [], false), // fail closed until an admin enables it (with a number)
                 'orders_disabled_message' => self::def('translatable', ['max' => 300]),
+                'currency_code' => self::def('string', ['nullable' => true, 'regex' => self::CURRENCY_REGEX, 'max' => 3]),
+                'business_timezone' => self::def('timezone'),
+                'delivery_note' => self::def('translatable', ['max' => 300]),
+                'estimate_note' => self::def('translatable', ['max' => 300]),
+                'stock_label' => self::def('translatable', ['max' => 40]),
             ],
             SettingGroup::Announcement->value => [
                 'enabled' => self::def('bool', [], false),
@@ -83,8 +104,28 @@ final class SettingDefinitions
                 'about' => self::structured(self::aboutSchema()),
                 'about_image' => self::def('image'),
                 'categories_section' => self::structured(self::catalogSectionSchema()),
-                'offers_section' => self::structured(self::catalogSectionSchema(['badge' => ['t', 40]])),
-                'products_section' => self::structured(self::catalogSectionSchema(['cta_label' => ['t', 40]])),
+                'offers_section' => self::structured(self::offersSectionSchema()),
+                'products_section' => self::structured(self::productsSectionSchema()),
+                'sections_order' => self::def('key_order', ['options' => self::HOME_SECTIONS], self::HOME_SECTIONS),
+            ],
+            SettingGroup::Navigation->value => [
+                'header_links' => self::structured(['items' => ['list', 8, self::linkSchema()]]),
+                'footer_columns' => self::structured(['items' => ['list', 4, ['title' => ['t', 40], 'links' => ['list', 8, self::linkSchema()]]]]),
+            ],
+            SettingGroup::Messaging->value => [
+                'prescription_message' => self::def('translatable', ['max' => 1000, 'placeholders' => ['brand']]),
+                'consultation_message' => self::def('translatable', ['max' => 1000, 'placeholders' => ['brand']]),
+                'contact_greeting' => self::def('translatable', ['max' => 500, 'placeholders' => ['brand', 'name']]),
+                'order_greeting' => self::def('translatable', ['max' => 500, 'placeholders' => ['brand', 'number']]),
+                'order_prescription_line' => self::def('translatable', ['max' => 300, 'placeholders' => []]),
+                'floating_label' => self::def('translatable', ['max' => 40, 'placeholders' => []]),
+            ],
+            SettingGroup::Privacy->value => [
+                'consent_enabled' => self::def('bool', [], false),
+                'consent_text' => self::def('translatable', ['max' => 300]),
+                'accept_label' => self::def('translatable', ['max' => 40]),
+                'decline_label' => self::def('translatable', ['max' => 40]),
+                'policy_page' => self::def('page_slug', ['max' => 200]),
             ],
         ];
     }
@@ -95,25 +136,60 @@ final class SettingDefinitions
         return self::all()[$group->value];
     }
 
-    /** @return array<string, array<string, string>> */
+    /**
+     * Neutral slate palette used until a client palette is saved (the client palette is seeded by SettingSeeder).
+     *
+     * @return array<string, array<string, string>>
+     */
     public static function defaultColors(): array
     {
         return [
             'light' => [
-                'primary' => '#C8262E', 'primaryContainer' => '#A91F27',
-                'secondary' => '#173E73', 'secondaryContainer' => '#24558F',
+                'primary' => '#475569', 'primaryContainer' => '#334155',
+                'secondary' => '#64748B', 'secondaryContainer' => '#475569',
                 'background' => '#F8FAFC', 'surface' => '#FFFFFF',
-                'onBackground' => '#172033', 'onSurface' => '#172033',
+                'onBackground' => '#0F172A', 'onSurface' => '#0F172A',
                 'error' => '#DC2626',
             ],
             'dark' => [
-                'primary' => '#F0525B', 'primaryContainer' => '#C8262E',
-                'secondary' => '#6EA1D8', 'secondaryContainer' => '#294F7D',
-                'background' => '#0C1420', 'surface' => '#131E2B',
+                'primary' => '#CBD5E1', 'primaryContainer' => '#475569',
+                'secondary' => '#94A3B8', 'secondaryContainer' => '#334155',
+                'background' => '#0F172A', 'surface' => '#1E293B',
                 'onBackground' => '#F8FAFC', 'onSurface' => '#F8FAFC',
                 'error' => '#F87171',
             ],
         ];
+    }
+
+    /**
+     * One menu link: label + type (route|page|url) + value checked against the type + optional icon (see MenuLink).
+     *
+     * @return array<string, array<int, mixed>>
+     */
+    public static function linkSchema(): array
+    {
+        return [
+            'label' => ['t', 40, true],
+            'type' => ['in', MenuLink::TYPES, true],
+            'value' => ['link', MenuLink::URL_MAX],
+            'icon' => ['icon'],
+        ];
+    }
+
+    /** @return array<string, array<int, mixed>> */
+    public static function offersSectionSchema(): array
+    {
+        return self::catalogSectionSchema(['badge' => ['t', 40], 'limit' => ['int', 4, 24]]);
+    }
+
+    /** @return array<string, array<int, mixed>> */
+    public static function productsSectionSchema(): array
+    {
+        return self::catalogSectionSchema([
+            'cta_label' => ['t', 40],
+            'limit' => ['int', 4, 24],
+            'sort' => ['in', array_column(ProductSort::cases(), 'value')],
+        ]);
     }
 
     /** @return array<string, array<int, mixed>> */

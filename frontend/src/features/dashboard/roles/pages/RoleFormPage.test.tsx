@@ -105,4 +105,28 @@ describe('RoleFormPage', () => {
     expect(await screen.findByText('System roles cannot be edited')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
   });
+
+  it('explains up front that a role holding permissions the viewer lacks cannot be saved by them', async () => {
+    get.mockImplementation((url: string) => {
+      if (url.endsWith('/permissions')) return Promise.resolve(envelope(groups));
+      if (url.endsWith('/roles/2')) {
+        return Promise.resolve(envelope({
+          id: 2, name: 'editor', display_name: 'Editor', description: null,
+          translations: { display_name: { ar: 'محرر', en: 'Editor' }, description: {} },
+          is_system: false, is_super_admin: false, admins_count: 1,
+          permission_names: ['staff.staff.list', 'settings.seo.view', 'staff.staff.view'], created_at: null, deleted_at: null,
+        }));
+      }
+      return Promise.reject({ isAxiosError: true, message: 'offline' });
+    });
+    const refreshPermissions = vi.fn(async () => {});
+    renderDashboardPage(<RoleFormPage />, {
+      permissions: [PERMISSIONS.ROLES.UPDATE, PERMISSIONS.ROLES.VIEW, 'staff.staff.list'], route: '/roles/2/edit', path: '/roles/:id/edit',
+      refreshPermissions,
+    });
+    // canGrant must not rely on permissions loaded when the dashboard opened.
+    expect(refreshPermissions).toHaveBeenCalledTimes(1);
+    expect(await screen.findByText('This role includes 2 permissions you do not hold. Only a super admin can save changes to it.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+  });
 });

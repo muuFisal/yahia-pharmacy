@@ -11,6 +11,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 
 class OrderRepository
 {
@@ -107,18 +108,19 @@ class OrderRepository
      */
     public function metrics(CarbonInterface $todayStart, CarbonInterface $todayEnd, CarbonInterface $monthStart, CarbonInterface $monthEnd): array
     {
-        $row = Order::query()->toBase()->selectRaw(
-            'COALESCE(SUM(CASE WHEN created_at >= ? AND created_at < ? THEN 1 ELSE 0 END), 0) AS today_count,'
-            .' COALESCE(SUM(CASE WHEN status = ? THEN 1 ELSE 0 END), 0) AS new_count,'
-            .' COALESCE(SUM(CASE WHEN status = ? AND delivered_at >= ? AND delivered_at < ? THEN 1 ELSE 0 END), 0) AS delivered_this_month,'
-            .' COALESCE(SUM(CASE WHEN status = ? AND delivered_at >= ? AND delivered_at < ? THEN total ELSE 0 END), 0) AS delivered_revenue_this_month',
-            [
-                $todayStart, $todayEnd,
-                OrderStatus::New->value,
-                OrderStatus::Delivered->value, $monthStart, $monthEnd,
-                OrderStatus::Delivered->value, $monthStart, $monthEnd,
-            ],
-        )->first();
+        // One round trip, one scalar subquery per KPI. Each filters on bare indexed columns (sargable ranges, no
+        // function on a column): created_at → orders_created_at_index, status → orders_status_index,
+        // (status, delivered_at) → orders_status_delivered_at_index. No full-table CASE aggregation.
+        $orders = fn () => Order::query()->toBase();
+        $delivered = fn () => $orders()->where('status', OrderStatus::Delivered->value)
+            ->where('delivered_at', '>=', $monthStart)->where('delivered_at', '<', $monthEnd);
+
+        $row = DB::query()
+            ->selectSub($orders()->where('created_at', '>=', $todayStart)->where('created_at', '<', $todayEnd)->selectRaw('COUNT(*)'), 'today_count')
+            ->selectSub($orders()->where('status', OrderStatus::New->value)->selectRaw('COUNT(*)'), 'new_count')
+            ->selectSub($delivered()->selectRaw('COUNT(*)'), 'delivered_this_month')
+            ->selectSub($delivered()->selectRaw('COALESCE(SUM(total), 0)'), 'delivered_revenue_this_month')
+            ->first();
 
         return [
             'today_count' => (int) ($row->today_count ?? 0),

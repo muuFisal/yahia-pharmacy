@@ -36,9 +36,14 @@ const home = {
   },
   about_image: null, about_image_url: null,
   categories_section: { visible: true, pill: {}, title: tr('الأقسام', 'Shop by category'), subtitle: {} },
-  offers_section: { visible: true, pill: {}, title: {}, subtitle: {}, badge: tr('خصم', 'Discount') },
-  products_section: { visible: true, pill: {}, title: {}, subtitle: {}, cta_label: tr('الكل', 'View all') },
+  offers_section: { visible: true, pill: {}, title: {}, subtitle: {}, badge: tr('خصم', 'Discount'), limit: 8 },
+  products_section: { visible: true, pill: {}, title: {}, subtitle: {}, cta_label: tr('الكل', 'View all'), limit: null, sort: 'best_sellers' },
+  sections_order: ['hero', 'categories_section', 'offers_section', 'prescription_banner', 'products_section', 'about', 'trust_features'],
 };
+const productSorts = [
+  { value: 'best_sellers', label: 'Best sellers' },
+  { value: 'newest', label: 'Newest' },
+];
 const validationError = (errors: Record<string, string[]>) => ({
   isAxiosError: true, message: 'Request failed',
   response: { status: 422, data: { status: false, code: 'VALIDATION_ERROR', message: 'The given data was invalid.', errors } },
@@ -54,8 +59,11 @@ describe('HomeTab', () => {
     get.mockReset();
     post.mockReset();
     resetActiveLocalesCache();
-    get.mockImplementation((url: string) =>
-      Promise.resolve(envelope(url.endsWith('/system/languages') ? languages : home)));
+    get.mockImplementation((url: string) => {
+      if (url.endsWith('/system/languages')) return Promise.resolve(envelope(languages));
+      if (url.endsWith('/system/enums/product_sorts')) return Promise.resolve(envelope(productSorts));
+      return Promise.resolve(envelope(home));
+    });
     post.mockResolvedValue(envelope(home));
     URL.createObjectURL = vi.fn(() => 'blob:preview');
     URL.revokeObjectURL = vi.fn();
@@ -72,6 +80,27 @@ describe('HomeTab', () => {
     open([PERMISSIONS.SETTINGS.HOME_VIEW]);
     expect(await screen.findByDisplayValue('+25,000')).toBeDisabled();
     expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
+  });
+
+  it('loads_a_group_whose_sections_are_null_or_empty_lists_without_crashing', async () => {
+    const empty = Object.fromEntries(Object.keys(home).map((key) => [key, null]));
+    get.mockImplementation((url: string) => {
+      if (url.endsWith('/system/languages')) return Promise.resolve(envelope(languages));
+      if (url.endsWith('/system/enums/product_sorts')) return Promise.resolve(envelope(productSorts));
+      return Promise.resolve(envelope({ ...empty, sections_order: [], trust_features: { visible: true, items: [] } }));
+    });
+    open();
+    // The editor still renders every section and its fields, empty.
+    expect(await screen.findByRole('button', { name: 'Save' })).toBeEnabled();
+    expect(screen.queryByDisplayValue('+25,000')).toBeNull();
+    save();
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+  });
+
+  it('caps every text input at its schema length (maxLength mirrors the backend)', async () => {
+    open();
+    const trusted = await screen.findByDisplayValue('+25,000');
+    expect(trusted).toHaveAttribute('maxLength', '20');
   });
 
   it('sends_a_hidden_section_and_every_section_whole_as_json', async () => {
@@ -106,11 +135,96 @@ describe('HomeTab', () => {
       visible: true, pill: tr('', ''), title: tr('الأقسام', 'Browse'), subtitle: tr('', ''),
     });
     expect(body.offers_section).toEqual({
-      visible: false, pill: tr('', ''), title: tr('', ''), subtitle: tr('', ''), badge: tr('خصم', 'Discount'),
+      visible: false, pill: tr('', ''), title: tr('', ''), subtitle: tr('', ''), badge: tr('خصم', 'Discount'), limit: 8,
     });
     expect(body.products_section).toEqual({
       visible: true, pill: tr('', ''), title: tr('', ''), subtitle: tr('', ''), cta_label: tr('الكل', 'View all'),
+      limit: null, sort: 'best_sellers',
     });
+  });
+
+  it('reorders_the_home_sections_and_sends_the_full_order', async () => {
+    open();
+    await screen.findByDisplayValue('+25,000');
+    const order = screen.getByRole('region', { name: 'Section order' });
+    const rows = within(order).getAllByRole('listitem');
+    expect(rows.map((row) => row.textContent)).toEqual(expect.arrayContaining([expect.stringContaining('Hero')]));
+    expect(within(rows[0]).getByRole('button', { name: 'Move up' })).toBeDisabled();
+    // move "Offers section" (3rd) above "Categories section" (2nd)
+    fireEvent.click(within(rows[2]).getByRole('button', { name: 'Move up' }));
+    expect(within(order).getAllByRole('listitem')[1]).toHaveTextContent('Offers section');
+    save();
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+    const body = post.mock.calls[0][1] as { sections_order: string[] };
+    expect(body.sections_order).toEqual(['hero', 'offers_section', 'categories_section', 'prescription_banner', 'products_section', 'about', 'trust_features']);
+  });
+
+  it('completes_a_partial_stored_order_with_the_missing_sections', async () => {
+    get.mockImplementation((url: string) => {
+      if (url.endsWith('/system/languages')) return Promise.resolve(envelope(languages));
+      if (url.endsWith('/system/enums/product_sorts')) return Promise.resolve(envelope(productSorts));
+      return Promise.resolve(envelope({ ...home, sections_order: ['about', 'bogus', 'hero'] }));
+    });
+    open();
+    await screen.findByDisplayValue('+25,000');
+    save();
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+    expect((post.mock.calls[0][1] as { sections_order: string[] }).sections_order)
+      .toEqual(['about', 'hero', 'categories_section', 'offers_section', 'prescription_banner', 'products_section', 'trust_features']);
+  });
+
+  it('edits_the_offers_limit_and_the_products_limit_and_sort', async () => {
+    open();
+    await screen.findByDisplayValue('+25,000');
+    expand('Offers section');
+    const offers = screen.getByRole('region', { name: 'Offers section' });
+    expect(within(offers).getByLabelText('Number of products')).toHaveValue(8);
+    fireEvent.change(within(offers).getByLabelText('Number of products'), { target: { value: '12' } });
+    expand('Products section');
+    const products = screen.getByRole('region', { name: 'Products section' });
+    fireEvent.change(within(products).getByLabelText('Number of products'), { target: { value: '16' } });
+    const sort = within(products).getByRole('combobox', { name: 'Sort products by' });
+    expect(await within(sort).findByRole('option', { name: 'Newest' })).toBeInTheDocument();
+    fireEvent.change(sort, { target: { value: 'newest' } });
+    save();
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+    const body = post.mock.calls[0][1] as Record<string, Record<string, unknown>>;
+    expect(body.offers_section.limit).toBe(12);
+    expect(body.products_section).toMatchObject({ limit: 16, sort: 'newest' });
+  });
+
+  it('sends_a_non_integer_limit_as_typed_so_the_backend_explains_it', async () => {
+    open();
+    await screen.findByDisplayValue('+25,000');
+    expand('Offers section');
+    fireEvent.change(within(screen.getByRole('region', { name: 'Offers section' })).getByLabelText('Number of products'), { target: { value: '7.5' } });
+    save();
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+    expect((post.mock.calls[0][1] as Record<string, Record<string, unknown>>).offers_section.limit).toBe('7.5');
+  });
+
+  it('shows_every_section_order_422_message', async () => {
+    post.mockRejectedValue(validationError({
+      'sections_order.2': ['The third section is unknown.'],
+      sections_order: ['The section order is invalid.'],
+      'sections_order.4': ['The fifth section is repeated.'],
+    }));
+    open();
+    await screen.findByDisplayValue('+25,000');
+    save();
+    const order = screen.getByRole('region', { name: 'Section order' });
+    await waitFor(() => expect(within(order).getAllByRole('alert').map((el) => el.textContent)).toEqual([
+      'The section order is invalid.', 'The third section is unknown.', 'The fifth section is repeated.',
+    ]));
+  });
+
+  it('shows_a_limit_422_inside_its_section', async () => {
+    post.mockRejectedValue(validationError({ 'offers_section.limit': ['The limit must be between 4 and 24.'] }));
+    open();
+    await screen.findByDisplayValue('+25,000');
+    save();
+    const offers = await screen.findByRole('region', { name: 'Offers section' });
+    expect(await within(offers).findByText('The limit must be between 4 and 24.')).toBeInTheDocument();
   });
 
   it('adds_a_trust_feature_with_an_icon_picked_from_the_curated_list', async () => {

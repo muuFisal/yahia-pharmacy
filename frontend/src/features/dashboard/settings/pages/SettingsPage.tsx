@@ -1,7 +1,6 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ConfirmModal } from '@/components/ui/ConfirmModal/ConfirmModal';
 import { PageHeader } from '@/components/ui/PageHeader/PageHeader';
 import { usePermissions } from '@/hooks/usePermissions';
 import { GROUP_PERMISSIONS, SETTING_GROUPS, isSettingGroup, type SettingGroup } from '../api/settings.types';
@@ -9,7 +8,10 @@ import { AnnouncementTab } from '../components/AnnouncementTab';
 import { ContactTab } from '../components/ContactTab';
 import { HomeTab } from '../components/HomeTab';
 import { IdentityTab } from '../components/IdentityTab';
+import { MessagingTab } from '../components/MessagingTab';
+import { NavigationTab } from '../components/NavigationTab';
 import { PlatformTab } from '../components/PlatformTab';
+import { PrivacyTab } from '../components/PrivacyTab';
 import { SETTINGS_BASE_PATH, SettingsTabs } from '../components/SettingsTabs';
 import { SeoTab } from '../components/SeoTab';
 import type { SettingsTabProps } from '../components/settingsTab.types';
@@ -18,6 +20,9 @@ const TABS: Record<SettingGroup, React.FC<SettingsTabProps>> = {
   identity: IdentityTab,
   contact: ContactTab,
   home: HomeTab,
+  navigation: NavigationTab,
+  messaging: MessagingTab,
+  privacy: PrivacyTab,
   seo: SeoTab,
   platform: PlatformTab,
   announcement: AnnouncementTab,
@@ -31,13 +36,9 @@ export const SettingsPage: React.FC = () => {
   const { hasPermission } = usePermissions();
   // Bumped after each save: remounts the tab so it reloads the stored values (picked files become URLs).
   const [version, setVersion] = useState(0);
-  const dirtyRef = useRef(false);
-  const [pending, setPending] = useState<SettingGroup | null>(null);
-  const onDirtyChange = useCallback((dirty: boolean) => {
-    dirtyRef.current = dirty;
-  }, []);
-  const go = (target: SettingGroup) => navigate(`${SETTINGS_BASE_PATH}/${target}`);
-  const requestTab = (target: SettingGroup) => (dirtyRef.current ? setPending(target) : go(target));
+  // A dirty tab is guarded by the dashboard-wide leave guard (useFormPage registers it): switching tabs is a
+  // navigation like any other, so back/forward and every other link ask the same question.
+  const requestTab = (target: SettingGroup) => navigate(`${SETTINGS_BASE_PATH}/${target}`);
 
   const viewable = SETTING_GROUPS.filter((g) => hasPermission(GROUP_PERMISSIONS[g].view));
   if (viewable.length === 0) return <Navigate to="/admin/dashboard/forbidden" replace />;
@@ -54,22 +55,6 @@ export const SettingsPage: React.FC = () => {
         key={`${group}-${version}`}
         canUpdate={hasPermission(GROUP_PERMISSIONS[group].update)}
         onSaved={() => setVersion((v) => v + 1)}
-        onDirtyChange={onDirtyChange}
-      />
-      <ConfirmModal
-        isOpen={pending !== null}
-        type="warning"
-        title={t('dashboard:settings.discard.title')}
-        message={t('dashboard:settings.discard.message')}
-        confirmText={t('dashboard:settings.discard.confirm')}
-        cancelText={t('dashboard:settings.discard.cancel')}
-        onClose={() => setPending(null)}
-        onConfirm={() => {
-          const target = pending;
-          setPending(null);
-          dirtyRef.current = false;
-          if (target) go(target);
-        }}
       />
     </div>
   );

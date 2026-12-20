@@ -33,7 +33,7 @@ export const QuantityInput: React.FC<Props> = ({ value, name, onChange }) => {
         onChange(clamped);
       }}
       onBlur={() => setDraft(null)}
-      className="w-20 rounded-xl border border-field-border dark:border-field-border bg-input-surface dark:bg-input-surface px-3 py-2 text-on-surface focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10"
+      className="w-20 rounded-xl border border-field-border dark:border-field-border bg-input-surface dark:bg-input-surface px-3 py-2 text-on-surface focus:border-primary focus:outline-hidden focus:ring-4 focus:ring-primary/10"
     />
   );
 };

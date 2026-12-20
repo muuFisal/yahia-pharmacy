@@ -7,6 +7,8 @@ use App\Models\Permission;
 use App\Repositories\Staff\PermissionRepository;
 use App\Repositories\Staff\RoleRepository;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Lang;
+use Illuminate\Support\Str;
 
 class PermissionSyncService
 {
@@ -72,8 +74,8 @@ class PermissionSyncService
             foreach ($definition['actions'] as $action) {
                 $labels = [];
                 foreach ($codes as $code) {
-                    $labels[$code] = __('permissions.actions.'.$action, [], $code)
-                        .' ('.__('permissions.groups.'.$module, [], $code).')';
+                    $labels[$code] = $this->label('permissions.actions.'.$action, $action, $code)
+                        .' ('.$this->label('permissions.groups.'.$module, $module, $code).')';
                 }
 
                 $desired["{$module}.{$action}"] = ['group' => $module, 'display_name' => $labels];
@@ -81,6 +83,12 @@ class PermissionSyncService
         }
 
         return $desired;
+    }
+
+    /** The translation, or a readable headline of the raw name when the key is missing (never the key itself). */
+    private function label(string $key, string $name, string $code): string
+    {
+        return Lang::has($key, $code, false) ? (string) __($key, [], $code) : Str::headline(str_replace('.', ' ', $name));
     }
 
     private function ensureSuperAdminRole(): void

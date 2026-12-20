@@ -13,7 +13,7 @@ const product = (over: Partial<StorefrontProductCard> = {}): StorefrontProductCa
 })
 
 const settings = (platform: Record<string, unknown> = {}) =>
-  mapStorefrontSettings({ platform: { orders_whatsapp_phone: '201001112223', currency_label_display: 'EGP', ...platform } })
+  mapStorefrontSettings({ platform: { orders_enabled: true, orders_whatsapp_phone: '201001112223', currency_label_display: 'EGP', ...platform } })
 
 afterEach(() => vi.restoreAllMocks())
 
@@ -78,7 +78,7 @@ describe('ProductCard', () => {
       language: 'en',
       settings: settings({ orders_enabled: false }),
     })
-    expect(screen.getByRole('button', { name: 'Unavailable' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Ordering paused' })).toBeDisabled()
   })
 
   it('hides the struck price when the product is not an offer', () => {

@@ -5,11 +5,15 @@ namespace Tests\Feature\System;
 use App\Models\Admin;
 use App\Models\AdminRefreshToken;
 use App\Models\AdminResetAuthorization;
+use App\Models\OrderIdempotencyKey;
 use Illuminate\Console\Scheduling\Schedule;
+use Tests\Concerns\BuildsOrders;
 use Tests\TestCase;
 
 class PruningTest extends TestCase
 {
+    use BuildsOrders;
+
     private function token(Admin $admin, string $hash, $expiresAt): AdminRefreshToken
     {
         return AdminRefreshToken::create(['admin_id' => $admin->id, 'family' => 'f', 'token_hash' => $hash, 'expires_at' => $expiresAt]);
@@ -40,6 +44,20 @@ class PruningTest extends TestCase
 
         $this->assertEqualsCanonicalizing([$expired->id, $consumed->id], $ids);
         $this->assertNotContains($live->id, $ids);
+    }
+
+    public function test_the_scheduled_prune_removes_only_idempotency_keys_older_than_48_hours(): void
+    {
+        $order = $this->orderWith([[$this->product(), 1]]);
+        $make = fn (string $key, $at) => OrderIdempotencyKey::create(['key' => $key, 'fingerprint' => str_repeat('a', 64), 'order_id' => $order->id, 'created_at' => $at]);
+        $make('old', now()->subHours(49));
+        $make('recent', now()->subHours(47));
+
+        // The exact command the scheduler runs, executed for real (not a string match on the schedule).
+        $this->artisan('model:prune', ['--model' => [OrderIdempotencyKey::class]])->assertSuccessful();
+
+        $this->assertSame(['recent'], OrderIdempotencyKey::query()->pluck('key')->all());
+        $this->assertSame(1, $order->newQuery()->whereKey($order->id)->count(), 'the order itself is never pruned');
     }
 
     public function test_pruning_commands_are_scheduled(): void

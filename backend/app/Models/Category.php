@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\DisplaysTranslations;
+use App\Models\Concerns\RefreshesStorefrontSettings;
 use App\Traits\Auditable;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,7 +15,7 @@ use Spatie\Translatable\HasTranslations;
 class Category extends Model
 {
     /** @use HasFactory<CategoryFactory> */
-    use Auditable, DisplaysTranslations, HasFactory, HasTranslations, SoftDeletes;
+    use Auditable, DisplaysTranslations, HasFactory, HasTranslations, RefreshesStorefrontSettings, SoftDeletes;
 
     public const SLUG_PATTERN = '/^[a-z0-9]+(?:-[a-z0-9]+)*$/';
 

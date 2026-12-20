@@ -33,6 +33,23 @@ describe('i18n parity', () => {
     const empty = [...Object.entries(ar), ...Object.entries(en)].filter(([, v]) => v.trim() === '')
     expect(empty).toEqual([])
   })
+
+  it.each(files)('%s gives every plural key exactly the CLDR forms of each language', (file) => {
+    const problems: string[] = []
+    for (const lang of ['ar', 'en']) {
+      const required = new Intl.PluralRules(lang).resolvedOptions().pluralCategories.slice().sort()
+      const forms = new Map<string, string[]>()
+      for (const key of Object.keys(load(lang, file))) {
+        const m = /^(.*)_(zero|one|two|few|many|other)$/.exec(key)
+        if (m) forms.set(m[1], [...(forms.get(m[1]) ?? []), m[2]])
+      }
+      for (const [base, got] of forms) {
+        const sorted = got.slice().sort()
+        if (sorted.join() !== required.join()) problems.push(`${lang}:${base} has [${sorted}] needs [${required}]`)
+      }
+    }
+    expect(problems).toEqual([])
+  })
 })
 
 const walk = (dir: string): string[] =>
@@ -68,14 +85,38 @@ describe('source literals', () => {
     expect(hits).toEqual([])
   })
 
-  it('has no literal fallbacks in t() calls', () => {
+  it('has no literal fallbacks in t() calls, even when the call spans lines', () => {
     const hits: string[] = []
+    const fallback = new RegExp(LITERAL_FALLBACK.source, 'g')
     for (const file of sources) {
-      readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
-        if (LITERAL_FALLBACK.test(stripComment(line))) hits.push(`${relative(root, file)}:${i + 1}`)
-      })
+      // Comments are blanked line by line (keeping line numbers), then the whole file is scanned.
+      const text = readFileSync(file, 'utf8').split('\n').map(stripComment).join('\n')
+      for (const m of text.matchAll(fallback)) {
+        hits.push(`${relative(root, file)}:${text.slice(0, m.index).split('\n').length}`)
+      }
     }
     expect(hits).toEqual([])
+    expect(fallback.test("t(\n  'a.b',\n  'Fallback'\n)")).toBe(true)
+  })
+
+  it('has no hard-coded English text between JSX tags', () => {
+    // Text nodes (possibly spanning lines) made only of prose characters. Icon ligatures are single
+    // lower-case snake_case tokens (`arrow_back`), which are not prose and are skipped.
+    const textNode = /(?<!=)>([^<>{}()=;`]+)</g // `=> Promise<void>` is TS, not a text node
+    const LIGATURE = /^[a-z0-9_]+$/
+    const hits: string[] = []
+    for (const file of sources.filter((f) => f.endsWith('.tsx'))) {
+      const text = readFileSync(file, 'utf8').split('\n').map(stripComment).join('\n')
+      for (const m of text.matchAll(textNode)) {
+        const value = m[1].trim()
+        if (!/[A-Za-z]{2,}/.test(value) || LIGATURE.test(value)) continue
+        if (/[&|?:]|=>|\bconst\b|\breturn\b/.test(value)) continue // TS between generics, not JSX text
+        hits.push(`${relative(root, file)}:${text.slice(0, m.index).split('\n').length}: ${value}`)
+      }
+    }
+    expect(hits).toEqual([])
+    const sample = '<p>\n  Hello world\n</p><span>arrow_back</span><X onClick={() => Promise<void>}/>'
+    expect([...sample.matchAll(textNode)].map((m) => m[1].trim()).filter((v) => !LIGATURE.test(v))).toEqual(['Hello world'])
   })
 
   it('has no inline language string choices', () => {

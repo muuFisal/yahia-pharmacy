@@ -10,12 +10,13 @@
   "emptyHint": "Browse the catalog and add what you need.",
   "browse": "Browse products",
   "estimatedSubtotal": "Estimated subtotal",
-  "estimateNote": "Final prices are confirmed when you place the order. Delivery fee is added at checkout.",
   "checkout": "Checkout",
   "viewCart": "View full cart",
   "addToCart": "Add to cart",
   "added": "Added",
   "unavailable": "Unavailable",
+  "ordersOff": "Ordering paused",
+  "ordersUnavailableShort": "Ordering unavailable right now",
   "remove": "Remove {{name}}",
   "quantityOf": "Quantity of {{name}}",
   "increase": "Increase quantity of {{name}}",
@@ -23,7 +24,7 @@
   "lineTotal": "Line total",
   "unitPrice": "Unit price",
   "rxChip": "Rx",
-  "prescriptionNotice": "Some items need a prescription. Have it ready: the pharmacist will ask for it before delivery.",
+  "prescriptionNotice": "Some items need a prescription.",
   "limitReached": "A cart holds at most {{count}} different products.",
   "refreshing": "Checking latest prices and availability...",
   "priceChanged": "Price changed: was {{old}}, now {{current}}",
@@ -33,6 +34,7 @@
     "outOfStock": "Out of stock"
   },
   "ordersDisabled": "Ordering is currently switched off. You can keep your cart, but checkout is unavailable.",
+  "ordersUnavailable": "Ordering is unavailable right now. You can keep your cart and try again in a little while.",
   "noOrdersPhone": "Online ordering is temporarily unavailable, please call us.",
   "removeUnavailable": "Remove unavailable items",
   "page": {
@@ -40,7 +42,6 @@
     "itemsHeading": "Your items",
     "detailsHeading": "Delivery details",
     "summaryHeading": "Order summary",
-    "deliveryNote": "The delivery fee is added by the pharmacy when the order is confirmed.",
     "continueShopping": "Continue shopping"
   },
   "form": {
@@ -80,7 +81,7 @@
   "success": {
     "title": "We received your order",
     "numberLabel": "Order number",
-    "hint": "The pharmacy will confirm your order shortly. Keep your phone nearby.",
+    "hint": "We will contact you shortly to confirm your order.",
     "customerHeading": "Delivery to",
     "itemsHeading": "Items",
     "subtotal": "Subtotal",
@@ -88,10 +89,10 @@
     "total": "Total",
     "openWhatsApp": "Open WhatsApp again",
     "noWhatsApp": "WhatsApp is not available for this order. The pharmacy will call you on the number you gave.",
-    "prescriptionNotice": "Some items need a prescription. Have it ready for the pharmacist."
+    "prescriptionNotice": "Some items need a prescription."
   },
   "message": {
-    "greeting": "Hello, I placed order *{{number}}* on the website:",
+    "orderNumber": "Order number: *{{number}}*",
     "customerName": "Name: {{name}}",
     "customerPhone": "Phone: {{phone}}",
     "customerAddress": "Address: {{address}}",
@@ -102,7 +103,6 @@
     "delivery": "Delivery: {{amount}}",
     "total": "Total: *{{amount}}*",
     "estimatedTotal": "Estimated total (not confirmed): {{amount}}",
-    "prescription": "Some items need a prescription. I will have it ready.",
     "unrecordedWarning": "⚠️ Order NOT recorded in the system",
     "unrecordedDetail": "This order was not recorded on the website because of a technical problem. Please confirm it manually."
   }

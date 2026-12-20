@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\DisplaysTranslations;
+use App\Models\Concerns\RefreshesStorefrontSettings;
 use App\Traits\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -10,7 +11,7 @@ use Spatie\Translatable\HasTranslations;
 
 class Page extends Model
 {
-    use Auditable, DisplaysTranslations, HasTranslations, SoftDeletes;
+    use Auditable, DisplaysTranslations, HasTranslations, RefreshesStorefrontSettings, SoftDeletes;
 
     /** Pages the storefront links to by fixed aliases: they cannot be deleted or renamed. */
     public const SYSTEM_SLUGS = ['about', 'privacy-policy', 'return-policy'];

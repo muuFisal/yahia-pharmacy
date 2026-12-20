@@ -7,10 +7,9 @@ interface ServerErrorPageProps {
 }
 
 export const ServerErrorPage: React.FC<ServerErrorPageProps> = ({ onRetry }) => {
-  const { t, i18n } = useTranslation('common');
+  const { t } = useTranslation('common');
   // The error boundary can sit above the provider: fall back to the neutral default name.
   const brandName = useContext(BrandingContext)?.brandName ?? t('appName');
-  const isRTL = i18n.language === 'ar';
 
   return (
     <div className="min-h-screen w-screen flex flex-col items-center justify-center bg-gradient-to-br from-error-page-from dark:from-error-page-from to-error-page-to dark:to-error-page-to px-6 py-12 relative overflow-hidden transition-colors duration-300">
@@ -23,7 +22,7 @@ export const ServerErrorPage: React.FC<ServerErrorPageProps> = ({ onRetry }) => 
             {t('errors.serverError.code')}
           </div>
           <div className="absolute -top-4 -end-4 w-12 h-12 bg-error-accent/10 text-error dark:text-error rounded-full border border-error-accent/20 flex items-center justify-center shadow-lg">
-            <span className="material-symbols-outlined text-icon-2xl">error</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-icon-2xl">error</span>
           </div>
         </div>
 
@@ -40,7 +39,7 @@ export const ServerErrorPage: React.FC<ServerErrorPageProps> = ({ onRetry }) => 
             onClick={onRetry}
             className="flex-1 flex items-center justify-center gap-2 px-6 py-3.5 bg-gradient-to-r from-primary to-primary-container active:scale-[0.98] text-white font-bold text-sm rounded-2xl shadow-lg shadow-primary/25 cursor-pointer transition-all duration-200"
           >
-            <span className="material-symbols-outlined text-icon-lg">refresh</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-icon-lg">refresh</span>
             {t('errors.serverError.retryButton')}
           </button>
           {/* Plain anchor: this page can render outside the router context */}
@@ -48,9 +47,8 @@ export const ServerErrorPage: React.FC<ServerErrorPageProps> = ({ onRetry }) => 
             href="/"
             className="flex-1 flex items-center justify-center gap-2 px-6 py-3.5 bg-surface-container-high text-on-surface font-bold text-sm rounded-2xl border border-outline-variant/30 hover:bg-surface-container-highest transition-all duration-200"
           >
-            <span className="material-symbols-outlined text-icon-lg">
-              {isRTL ? 'arrow_forward' : 'arrow_back'}
-            </span>
+            {/* One glyph, mirrored by direction (the page's dir), instead of an isRTL ternary. */}
+            <span aria-hidden="true" className="material-symbols-outlined text-icon-lg rtl:-scale-x-100">arrow_back</span>
             {t('errors.notFound.backButton')}
           </a>
         </div>

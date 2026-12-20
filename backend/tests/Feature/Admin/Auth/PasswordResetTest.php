@@ -91,6 +91,17 @@ class PasswordResetTest extends TestCase
         $this->assertSame($known->getContent(), $unknown->getContent());
         $this->assertSame($known->getContent(), $inactive->getContent());
         Notification::assertSentTimes(AdminOtpNotification::class, 1);
+
+        // A soft-deleted admin looks exactly like an unknown e-mail too, body and headers alike.
+        Admin::factory()->create(['email' => 'gone@x.test'])->delete();
+        $trashed = $this->postJson(self::FORGOT, ['email' => 'gone@x.test']);
+        $this->assertSame($known->getStatusCode(), $trashed->getStatusCode());
+        $this->assertSame($known->getContent(), $trashed->getContent());
+        Notification::assertSentTimes(AdminOtpNotification::class, 1);
+
+        $headers = fn ($response): array => collect($response->headers->all())->except(['date', 'x-ratelimit-remaining', 'set-cookie'])->sortKeys()->all();
+        $this->assertSame($headers($known), $headers($unknown));
+        $this->assertSame($headers($known), $headers($trashed));
     }
 
     public function test_verify_returns_single_use_reset_token(): void

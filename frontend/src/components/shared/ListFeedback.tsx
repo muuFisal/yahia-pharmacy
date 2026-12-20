@@ -8,7 +8,8 @@ interface Props {
   error: ApiError;
   forbiddenMessage: string;
   failedMessage: string;
-  onRetry: () => void;
+  /** Omitted when retrying cannot help (e.g. a malformed id): no retry button. */
+  onRetry?: () => void;
 }
 
 /** Error banner of a list page: a 403 shows the permission message, anything else offers a retry. */
@@ -18,7 +19,7 @@ export const ListFeedback: React.FC<Props> = ({ error, forbiddenMessage, failedM
   return (
     <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-error/20 bg-error/10 p-4 text-error">
       <span>{forbidden ? forbiddenMessage : failedMessage}</span>
-      {!forbidden && (
+      {!forbidden && onRetry && (
         <Button type="button" variant="outline" size="sm" onClick={onRetry}>
           {t('retry')}
         </Button>

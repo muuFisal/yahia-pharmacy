@@ -43,7 +43,7 @@ export const Switch: React.FC<SwitchProps> = ({
       disabled={disabled}
       onClick={handleToggle}
       className={cn(
-        'w-12 h-7 rounded-full transition-colors duration-300 relative focus:outline-none shrink-0',
+        'w-12 h-7 rounded-full transition-colors duration-300 relative focus:outline-hidden shrink-0',
         disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
         checked ? 'bg-primary' : 'bg-switch-track dark:bg-switch-track',
         standalone && className
@@ -52,7 +52,7 @@ export const Switch: React.FC<SwitchProps> = ({
       <span
         className={cn(
           // physical on purpose: same side in ar/en (thumb always travels left to right)
-          'absolute top-1 left-1 w-5 h-5 rounded-full bg-white transition-transform duration-300 shadow-sm',
+          'absolute top-1 left-1 w-5 h-5 rounded-full bg-white transition-transform duration-300 shadow-xs',
           checked ? 'translate-x-5' : 'translate-x-0'
         )}
       />

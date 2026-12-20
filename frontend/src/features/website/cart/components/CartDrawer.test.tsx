@@ -12,7 +12,7 @@ import { CartDrawer } from './CartDrawer'
 
 vi.mock('../../catalog/api/catalog.api', () => ({ catalogApi: { getProduct: vi.fn() } }))
 
-const settings = mapStorefrontSettings({ platform: { currency_label_display: 'EGP', orders_whatsapp_phone: '01099999999' } })
+const settings = mapStorefrontSettings({ platform: { currency_label_display: 'EGP', orders_enabled: true, orders_whatsapp_phone: '01099999999' } })
 
 const line = (id: number, name: string, over: Partial<CartLine> = {}): CartLine => ({
   productId: id, slug: `p-${id}`, name, imageUrl: null, requiresPrescription: false, quantity: 1, expectedUnitPrice: '80.00', ...over,
@@ -231,6 +231,17 @@ describe('CartDrawer', () => {
     expect(screen.queryByRole('link', { name: 'Checkout' })).toBeNull()
     expect(screen.getByRole('button', { name: 'Checkout' })).toBeDisabled()
     expect(screen.getByTestId('cart-orders-disabled')).toBeInTheDocument()
+    expect(screen.queryByTestId('cart-orders-unavailable')).toBeNull()
+  })
+
+  it('disables checkout with the neutral "unavailable right now" note when the settings never loaded', () => {
+    seed([line(1, 'Panadol')])
+    renderWithProviders(<CartDrawer open onClose={vi.fn()} />, { language: 'en', settings: null })
+    expect(screen.queryByRole('link', { name: 'Checkout' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Checkout' })).toBeDisabled()
+    expect(screen.getByTestId('cart-orders-unavailable')).toHaveTextContent(/unavailable right now/i)
+    expect(screen.queryByTestId('cart-orders-disabled')).toBeNull()
+    expect(screen.queryByTestId('cart-no-orders-phone')).toBeNull()
   })
 
   it('disables checkout when there is no WhatsApp number to send the order to', () => {

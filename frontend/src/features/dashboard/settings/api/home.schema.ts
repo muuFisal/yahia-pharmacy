@@ -5,6 +5,9 @@ export type FieldSpec =
   | { kind: 't'; max: number }
   | { kind: 's'; max: number }
   | { kind: 'icon' }
+  | { kind: 'int'; min: number; max: number }
+  /** One of a backend enum's values (`/system/enums/{enumName}`); blank = the storefront default. */
+  | { kind: 'in'; enumName: string }
   | { kind: 'list'; max: number; fields: SectionSchema };
 export type SectionSchema = Record<string, FieldSpec>;
 
@@ -12,6 +15,8 @@ const t = (max: number): FieldSpec => ({ kind: 't', max });
 const s = (max: number): FieldSpec => ({ kind: 's', max });
 const icon: FieldSpec = { kind: 'icon' };
 const list = (max: number, fields: SectionSchema): FieldSpec => ({ kind: 'list', max, fields });
+const int = (min: number, max: number): FieldSpec => ({ kind: 'int', min, max });
+const oneOf = (enumName: string): FieldSpec => ({ kind: 'in', enumName });
 
 export const HERO_SCHEMA: SectionSchema = {
   badge: t(60), title_line1: t(80), title_line2: t(80), subtitle: t(300),
@@ -34,8 +39,28 @@ export const ABOUT_SCHEMA: SectionSchema = {
 
 const catalogSection = (extra: SectionSchema = {}): SectionSchema => ({ pill: t(40), title: t(120), subtitle: t(300), ...extra });
 export const CATEGORIES_SECTION_SCHEMA: SectionSchema = catalogSection();
-export const OFFERS_SECTION_SCHEMA: SectionSchema = catalogSection({ badge: t(40) });
-export const PRODUCTS_SECTION_SCHEMA: SectionSchema = catalogSection({ cta_label: t(40) });
+/** How many products a home catalog section shows (`SettingDefinitions`: int 4–24). */
+export const SECTION_LIMIT = { min: 4, max: 24 } as const;
+export const OFFERS_SECTION_SCHEMA: SectionSchema = catalogSection({ badge: t(40), limit: int(SECTION_LIMIT.min, SECTION_LIMIT.max) });
+export const PRODUCTS_SECTION_SCHEMA: SectionSchema = catalogSection({
+  cta_label: t(40), limit: int(SECTION_LIMIT.min, SECTION_LIMIT.max), sort: oneOf('product_sorts'),
+});
+
+/** Mirrors `SettingDefinitions::HOME_SECTIONS` (default storefront order). */
+export const HOME_SECTIONS = [
+  'hero', 'categories_section', 'offers_section', 'prescription_banner', 'products_section', 'about', 'trust_features',
+] as const;
+export type HomeSectionKey = (typeof HOME_SECTIONS)[number];
+
+/** Known keys in their stored order (unknown and repeated keys dropped), then any missing ones in default order. */
+export function normalizeSectionsOrder(raw: unknown): HomeSectionKey[] {
+  const ordered: HomeSectionKey[] = [];
+  for (const key of Array.isArray(raw) ? raw : []) {
+    const known = HOME_SECTIONS.find((section) => section === key);
+    if (known && !ordered.includes(known)) ordered.push(known);
+  }
+  return [...ordered, ...HOME_SECTIONS.filter((key) => !ordered.includes(key))];
+}
 
 /** One section as edited: its `visible` switch plus the schema fields. */
 export interface SectionValues {
@@ -53,6 +78,7 @@ export interface HomeValues {
   categories_section: SectionValues;
   offers_section: SectionValues;
   products_section: SectionValues;
+  sections_order: HomeSectionKey[];
 }
 
 export type HomeResponse = {
@@ -81,6 +107,7 @@ export function normalizeFields(schema: SectionSchema, raw: unknown): Record<str
     const value = source[name];
     if (spec.kind === 't') out[name] = isMap(value) ? value : {};
     else if (spec.kind === 'list') out[name] = Array.isArray(value) ? value.map((item) => normalizeFields(spec.fields, item)) : [];
+    else if (spec.kind === 'int') out[name] = typeof value === 'number' ? String(value) : typeof value === 'string' ? value : '';
     else out[name] = typeof value === 'string' ? value : '';
   }
   return out;
@@ -104,6 +131,10 @@ export function fieldsPayload(
     else if (spec.kind === 'list') {
       const items = Array.isArray(value) ? value : [];
       out[name] = items.map((item) => fieldsPayload(spec.fields, isRecord(item) ? item : {}, translate));
+    } else if (spec.kind === 'int' || spec.kind === 'in') {
+      // blank = unset (null); a non-integer is sent as typed so the backend 422 explains it
+      const raw = typeof value === 'string' ? value.trim() : '';
+      out[name] = raw === '' ? null : spec.kind === 'int' && /^\d+$/.test(raw) ? Number(raw) : raw;
     } else out[name] = typeof value === 'string' ? value.trim() : '';
   }
   return out;

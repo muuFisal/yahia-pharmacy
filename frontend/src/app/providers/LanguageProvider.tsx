@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LANGUAGE_STORAGE_KEY } from '../../lib/i18n';
 import { LanguageContext } from '../context';
@@ -17,16 +17,21 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   );
   const dir: 'rtl' | 'ltr' = language === 'ar' ? 'rtl' : 'ltr';
 
+  // Persist only a real choice: a first visit with nothing stored keeps nothing (the default stays implicit),
+  // while an unsupported stored value ('fr', ...) is overwritten with the language actually in use.
+  const firstRun = useRef(true);
   useEffect(() => {
+    const isFirst = firstRun.current;
+    firstRun.current = false;
+    if (isFirst && localStorage.getItem(LANGUAGE_STORAGE_KEY) === null) return;
     localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
   }, [language]);
 
+  // <html dir/lang> is written by the i18n `languageChanged` listener (lib/i18n.ts), the single writer.
   const setLanguage = useCallback(
     (lang: AppLanguage) => {
       setLanguageState(lang);
       void i18n.changeLanguage(lang);
-      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-      document.documentElement.lang = lang;
       return Promise.resolve(true);
     },
     [i18n],

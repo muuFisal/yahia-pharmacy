@@ -29,6 +29,6 @@ class PaginatedResponseTest extends TestCase
             ['total' => 3, 'per_page' => 2, 'current_page' => 2, 'last_page' => 2],
             $response->json('pagination'),
         );
-        $this->assertSame(['code', 'name', 'native_name', 'direction', 'is_default'], array_keys($response->json('data.0')));
+        $this->assertSame(['code', 'name', 'native_name', 'direction', 'og_locale', 'is_default'], array_keys($response->json('data.0')));
     }
 }

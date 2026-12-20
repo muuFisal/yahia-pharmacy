@@ -11,7 +11,10 @@ describe('cents helpers', () => {
   })
 
   it('rejects amounts that would exceed the safe integer range in cents', () => {
-    expect(parseCents('9999999999999.99')).toBe(999999999999999)
+    // Backend parity: decimal(12,2) allows 10 whole digits, an 11th is refused like the server would.
+    expect(parseCents('9999999999.99')).toBe(999999999999)
+    expect(parseCents('99999999999.99')).toBeNull()
+    expect(parseCents('9999999999999.99')).toBeNull()
     expect(parseCents('10000000000000')).toBeNull()
     expect(parseCents('99999999999999999999')).toBeNull()
   })

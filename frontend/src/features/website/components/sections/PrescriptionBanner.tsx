@@ -1,31 +1,16 @@
 import React from 'react';
-import { useTranslation } from 'react-i18next';
 import { Container } from '@/components/ui/Container/Container';
 import { Button } from '@/components/ui/Button/Button';
 import { WhatsAppIcon } from '@/components/shared/WhatsAppIcon';
 import { useWhatsApp } from '@/hooks/useWhatsApp';
 import { useBranding } from '@/hooks/useBranding';
-import { buildPrescriptionMessage } from '../../utils/whatsappMessages';
 
 export const PrescriptionBanner: React.FC = () => {
-  const { t } = useTranslation('home');
-  const { open } = useWhatsApp();
+  const { open, prescriptionMessage } = useWhatsApp();
   const { settings } = useBranding();
-  // Without the `home` group (API down / older backend) the neutral, brand-free fallback applies.
-  const banner = settings?.home?.prescriptionBanner ?? {
-    visible: true,
-    pill: t('fallback.prescription.pill'),
-    title: t('fallback.prescription.title'),
-    subtitle: t('fallback.prescription.subtitle'),
-    checks: [],
-    ctaLabel: t('fallback.prescription.cta'),
-  };
-
-  const handleSendPrescription = () => {
-    open(buildPrescriptionMessage(t));
-  };
-
-  if (!banner.visible) return null;
+  // Settings copy only: without the `home` group (API down / older backend) the banner stays out.
+  const banner = settings?.home?.prescriptionBanner;
+  if (!banner || !banner.visible) return null;
 
   return (
     <section className="py-8 md:py-12">
@@ -71,10 +56,10 @@ export const PrescriptionBanner: React.FC = () => {
 
             {/* CTA Button (4 cols) */}
             <div className="lg:col-span-4 flex flex-col items-start lg:items-end justify-center">
-              {banner.ctaLabel && (
+              {banner.ctaLabel && prescriptionMessage && (
               <Button
                 size="lg"
-                onClick={handleSendPrescription}
+                onClick={() => open(prescriptionMessage)}
                 className="bg-white hover:bg-banner-cta-hover text-banner-cta-text border-0 shadow-2xl shadow-black/20 hover:scale-105 transition-all duration-300 gap-2.5 font-bold text-base w-full sm:w-auto group"
               >
                 <WhatsAppIcon className="w-6 h-6" />

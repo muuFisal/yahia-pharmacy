@@ -49,6 +49,25 @@ describe('DashboardAuthService', () => {
     expect(DashboardAuthService.isAuthenticated()).toBe(false);
   });
 
+  it('login_rejects_an_empty_token_and_stores_nothing', async () => {
+    post.mockResolvedValue({
+      data: { status: true, code: 200, message: 'ok', data: { access_token: '  ', token_type: 'Bearer', expires_in: 900, admin: user } },
+    });
+    await expect(DashboardAuthService.login({ email: 'real@pharmacy.test', password: 'secret' })).rejects.toMatchObject({
+      code: 'MALFORMED_RESPONSE',
+    });
+    expect(authStorage.getAccessToken()).toBeNull();
+  });
+
+  it('getMe_rejects_a_profile_without_a_name_or_roles', async () => {
+    get.mockResolvedValueOnce({ data: { status: true, code: 200, message: 'ok', data: { ...user, name: null } } });
+    await expect(DashboardAuthService.getMe()).rejects.toMatchObject({ code: 'MALFORMED_RESPONSE', status: 0 });
+    get.mockResolvedValueOnce({ data: { status: true, code: 200, message: 'ok', data: { ...user, roles: 'admin' } } });
+    await expect(DashboardAuthService.getMe()).rejects.toMatchObject({ code: 'MALFORMED_RESPONSE' });
+    get.mockResolvedValueOnce({ data: { status: true, code: 200, message: 'ok', data: user } });
+    await expect(DashboardAuthService.getMe()).resolves.toMatchObject({ name: user.name });
+  });
+
   it('login_stores_token_in_memory_only', async () => {
     post.mockResolvedValue({
       data: { status: true, code: 200, message: 'ok', data: { access_token: 't1', token_type: 'Bearer', expires_in: 900, admin: user } },

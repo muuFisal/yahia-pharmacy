@@ -14,4 +14,7 @@ enum SettingGroup: string
     case Platform = 'platform';
     case Announcement = 'announcement';
     case Home = 'home';
+    case Navigation = 'navigation';
+    case Messaging = 'messaging';
+    case Privacy = 'privacy';
 }

@@ -23,11 +23,13 @@ class Language extends Model
 
     private const CACHE_DIRECTION = 'languages.direction.';
 
+    private const CACHE_OG_LOCALES = 'languages.og_locales';
+
     private const TTL = 86400;
 
     public array $translatable = ['name'];
 
-    protected $fillable = ['code', 'name', 'native_name', 'direction', 'is_active', 'is_default', 'sort_order'];
+    protected $fillable = ['code', 'name', 'native_name', 'direction', 'og_locale', 'is_active', 'is_default', 'sort_order'];
 
     protected function casts(): array
     {
@@ -56,15 +58,9 @@ class Language extends Model
             return $cached;
         }
 
-        $codes = self::fromTable(fn (): array => static::active()->pluck('code')->all()) ?? [];
+        $codes = array_keys(self::loadActive());
 
-        if ($codes === []) {
-            return [self::installLocale()];
-        }
-
-        Cache::put(self::CACHE_ACTIVE, $codes, self::TTL);
-
-        return $codes;
+        return $codes === [] ? [self::installLocale()] : $codes;
     }
 
     public static function getDefaultCode(): string
@@ -96,10 +92,50 @@ class Language extends Model
         });
     }
 
+    /**
+     * Open Graph locale of every active language, in display order (code => og_locale; the code itself when unset).
+     *
+     * @return array<string, string>
+     */
+    public static function ogLocales(): array
+    {
+        $cached = Cache::get(self::CACHE_OG_LOCALES);
+        if (is_array($cached) && $cached !== []) {
+            return $cached;
+        }
+
+        $locales = self::loadActive();
+
+        return $locales === [] ? [self::installLocale() => self::installLocale()] : $locales;
+    }
+
+    /**
+     * One query feeds both the active-codes and the og-locales caches (the SPA head needs both per request).
+     *
+     * @return array<string, string> code => og_locale (the code itself when unset); [] when nothing is readable
+     */
+    private static function loadActive(): array
+    {
+        $rows = self::fromTable(fn (): array => static::active()->get(['code', 'og_locale'])->all()) ?? [];
+        $locales = [];
+        foreach ($rows as $row) {
+            $code = (string) $row->code;
+            $locales[$code] = is_string($row->og_locale) && $row->og_locale !== '' ? $row->og_locale : $code;
+        }
+
+        if ($locales !== []) {
+            Cache::put(self::CACHE_ACTIVE, array_keys($locales), self::TTL);
+            Cache::put(self::CACHE_OG_LOCALES, $locales, self::TTL);
+        }
+
+        return $locales;
+    }
+
     public static function clearLocaleCache(): void
     {
         Cache::forget(self::CACHE_ACTIVE);
         Cache::forget(self::CACHE_DEFAULT);
+        Cache::forget(self::CACHE_OG_LOCALES);
 
         $codes = self::fromTable(fn (): array => static::withTrashed()->pluck('code')->all()) ?? [];
         foreach ($codes as $code) {

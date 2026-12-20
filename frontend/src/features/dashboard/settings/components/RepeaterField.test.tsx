@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { describe, expect, it } from 'vitest';
 import { fireEvent, screen } from '@testing-library/react';
 import { renderWithProviders } from '@/test/renderWithProviders';
+import i18n from '@/lib/i18n';
 import { RepeaterField } from './RepeaterField';
 
 const Harness = ({ max = 3 }: { max?: number }) => {
@@ -46,5 +47,27 @@ describe('RepeaterField', () => {
     expect(values()).toEqual(['b', 'a']);
     fireEvent.click(screen.getByRole('button', { name: 'Move up: Rows 2' }));
     expect(values()).toEqual(['a', 'b']);
+  });
+
+  it('shows_the_blank_rows_note_only_while_a_blank_row_exists', () => {
+    const Rows = () => {
+      const [items, setItems] = useState<{ label: { ar: string; en: string }; visible: boolean }[]>([
+        { label: { ar: 'أ', en: 'A' }, visible: true },
+      ]);
+      return (
+        <RepeaterField label="Rows" items={items} onChange={setItems} maxItems={5}
+          newItem={() => ({ label: { ar: '', en: '' }, visible: true })}
+          renderItem={(item, index, update) => (
+            <input aria-label={`row ${index}`} value={item.label.en} onChange={(e) => update({ ...item, label: { ...item.label, en: e.target.value } })} />
+          )} />
+      );
+    };
+    renderWithProviders(<Rows />, { language: 'en' });
+    const note = () => screen.queryByText(i18n.t('dashboard:settings.repeater.blankDropped'));
+    expect(note()).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /^Add/ }));
+    expect(note()).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('row 1'), { target: { value: 'Filled' } });
+    expect(note()).toBeNull();
   });
 });

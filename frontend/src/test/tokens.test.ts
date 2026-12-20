@@ -17,13 +17,14 @@ describe('design tokens', () => {
     )
   })
 
-  it('defines every baked translucent token in both :root and .dark', () => {
+  it('defines every baked translucent token in both the light @theme block and .dark', () => {
     const css = readFileSync(join(process.cwd(), 'src', 'theme', 'tokens.css'), 'utf8')
     const block = (selector: string): Map<string, string> => {
       const body = css.split(`${selector} {`)[1]?.split('}')[0] ?? ''
       return new Map([...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2]]))
     }
-    const root = block(':root')
+    // Tailwind 4: the light values are the `@theme static` variables, `:root` adds `--primary-rgb`.
+    const root = new Map([...block('@theme static'), ...block(':root')])
     const dark = block('.dark')
     const translucent = [...root, ...dark]
       .filter(([, value]) => value.includes('color-mix('))

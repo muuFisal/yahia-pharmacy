@@ -6,6 +6,7 @@ use App\Models\Admin;
 use App\Models\Category;
 use App\Repositories\Catalog\CategoryRepository;
 use App\Services\Seo\SitemapService;
+use App\Services\Settings\SettingService;
 use App\Utils\ImageManager;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -21,7 +22,7 @@ class CategoryService
 {
     public const IMAGE_DIRECTORY = 'categories';
 
-    public function __construct(private readonly CategoryRepository $categories, private readonly ImageManager $images) {}
+    public function __construct(private readonly CategoryRepository $categories, private readonly ImageManager $images, private readonly SettingService $settings) {}
 
     /** @param  array<string, mixed>  $filters */
     public function list(array $filters, int $perPage): LengthAwarePaginator
@@ -135,7 +136,12 @@ class CategoryService
     public function delete(int $id): void
     {
         DB::transaction(function () use ($id): void {
-            $category = $this->findActive($id);
+            // Lock first: a product create/move into this category waits for (or blocks) this check.
+            $category = $this->categories->lockForWrite($id);
+
+            if ($category === null || $category->trashed()) {
+                throw new ModelNotFoundException;
+            }
 
             if ($this->categories->hasLiveProduct($category->id)) {
                 throw ValidationException::withMessages(['category' => [__('catalog.category_has_products')]]);
@@ -167,7 +173,7 @@ class CategoryService
         $image = null;
 
         DB::transaction(function () use ($id, &$image): void {
-            $category = $this->find($id);
+            $category = $this->categories->lockForWrite($id) ?? throw new ModelNotFoundException;
 
             if (! $category->trashed()) {
                 throw ValidationException::withMessages(['category' => [__('catalog.category_not_trashed')]]);
@@ -208,6 +214,7 @@ class CategoryService
         });
 
         SitemapService::clearCache();
+        $this->settings->clearCache(); // bulk sort update fires no model events (RefreshesStorefrontSettings)
     }
 
     /** @return Collection<int, Category> */

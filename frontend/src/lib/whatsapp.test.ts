@@ -85,3 +85,31 @@ describe('toWhatsAppHref scheme-less', () => {
     expect(toWhatsAppHref('evil.com/201012345678')).toBeNull()
   })
 })
+
+describe('Egyptian landlines and malformed numbers never become a wa.me link (L24 / L29)', () => {
+  it.each(['02 2345 6789', '0223456789', '+20 2 2345 6789', '20 0101 234 5678', '0101234567', '01312345678'])(
+    'refuses %j',
+    (raw) => {
+      expect(normalizeWhatsAppPhone(raw)).toBeNull()
+      expect(extractWhatsAppPhone(raw)).toBeNull()
+      expect(toWhatsAppHref(raw)).toBeNull()
+    },
+  )
+
+  it('keeps Egyptian mobiles in every accepted form and foreign international numbers', () => {
+    for (const raw of ['01012345678', '+201012345678', '00201512345678', '20 112 345 6789']) {
+      expect(normalizeWhatsAppPhone(raw)).toMatch(/^201[0125]\d{8}$/)
+    }
+    expect(normalizeWhatsAppPhone('+966 50 123 4567')).toBe('966501234567')
+  })
+
+  it('aligns toWhatsAppHref with extractWhatsAppPhone for click-to-chat URLs', () => {
+    expect(toWhatsAppHref('https://wa.me/%')).toBeNull()
+    expect(extractWhatsAppPhone('https://wa.me/%')).toBeNull()
+    expect(toWhatsAppHref('https://wa.me/20223456789')).toBeNull()
+    expect(toWhatsAppHref('https://api.whatsapp.com/send?phone=0223456789')).toBeNull()
+    expect(toWhatsAppHref('https://wa.me/201012345678')).toBe('https://wa.me/201012345678')
+    // Not click-to-chat: a channel link has no phone to check and stays.
+    expect(toWhatsAppHref('https://whatsapp.com/channel/abc')).toBe('https://whatsapp.com/channel/abc')
+  })
+})

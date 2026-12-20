@@ -4,10 +4,12 @@ import { SafeHtml } from '@/components/shared/SafeHtml'
 import { cn } from '@/lib/cn'
 import type { ContentPageData } from '../api/content.types'
 
+// The `!` on the h2/h3 sizes: v3 let these variants beat the RTL `h1-h3` line-height rule in
+// globals.css (variants came later in the stylesheet); unlayered CSS beats utilities in v4.
 const PROSE = [
   'text-base leading-8 text-on-surface-variant break-words',
-  '[&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:text-2xl [&_h2]:font-extrabold [&_h2]:text-on-surface',
-  '[&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-on-surface',
+  '[&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:text-2xl! [&_h2]:font-extrabold [&_h2]:text-on-surface',
+  '[&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:text-xl! [&_h3]:font-bold [&_h3]:text-on-surface',
   '[&_h4]:mt-4 [&_h4]:mb-2 [&_h4]:text-lg [&_h4]:font-bold [&_h4]:text-on-surface',
   '[&_p]:mb-4 [&_strong]:text-on-surface',
   '[&_ul]:mb-4 [&_ul]:list-disc [&_ul]:ps-6 [&_ol]:mb-4 [&_ol]:list-decimal [&_ol]:ps-6 [&_li]:mb-1.5',

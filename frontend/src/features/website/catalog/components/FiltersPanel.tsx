@@ -6,6 +6,7 @@ import { cn } from '@/lib/cn'
 import type { DosageForm, ProductListQuery, StorefrontCategory, TargetGroup } from '../api/catalog.types'
 import { DOSAGE_FORMS, TARGET_GROUPS } from '../hooks/useCatalogQuery'
 import type { CatalogQueryState } from '../hooks/useCatalogQuery'
+import type { CatalogFilterOptions } from '../hooks/useCatalogFacets'
 
 export const SEARCH_DEBOUNCE_MS = 350
 
@@ -37,9 +38,16 @@ const SearchField: React.FC<{
   const commitRef = useRef(onCommit)
   const [seen, setSeen] = useState({ value, resetCount })
 
+  // The committed value as of the last render: a commit that would not change it is skipped, so blur / Enter
+  // on an untouched (or whitespace-only changed) field issues no history replace and no refetch.
+  const valueRef = useRef(value)
   useEffect(() => {
     commitRef.current = onCommit
+    valueRef.current = value
   })
+  const commitIfChanged = (next: string): void => {
+    if (next.trim() !== valueRef.current.trim()) commitRef.current(next)
+  }
 
   const cancel = (): void => {
     clearTimeout(timer.current)
@@ -57,7 +65,7 @@ const SearchField: React.FC<{
     if (pending.current === null) return
     const next = pending.current
     cancel()
-    commitRef.current(next)
+    commitIfChanged(next)
     setDraft(null)
   }
   useEffect(() => {
@@ -74,7 +82,7 @@ const SearchField: React.FC<{
     clearTimeout(timer.current)
     timer.current = setTimeout(() => {
       pending.current = null
-      onCommit(next)
+      commitIfChanged(next)
       setDraft(null)
     }, SEARCH_DEBOUNCE_MS)
   }
@@ -90,7 +98,7 @@ const SearchField: React.FC<{
         if (event.key === 'Enter') flush()
       }}
       placeholder={t('searchPlaceholder')}
-      className="text-xs sm:text-sm"
+      className="text-xs sm:text-sm!"
     />
   )
 }
@@ -106,18 +114,24 @@ const PriceRange: React.FC<{
   const [minDraft, setMinDraft] = useState(min ?? '')
   const [maxDraft, setMaxDraft] = useState(max ?? '')
 
-  const clamp = (raw: string): string | undefined => {
+  /**
+   * A price the backend accepts (at most 7 whole digits, 2 decimals). A value at or beyond the facet
+   * bound restricts nothing, so it is dropped instead of being clamped into an "active" filter chip.
+   */
+  const normalise = (raw: string, side: 'min' | 'max'): string | undefined => {
     const value = raw.trim()
-    if (value === '' || !/^\d+(\.\d{1,2})?$/.test(value)) return undefined
+    if (value === '' || !/^\d{1,7}(\.\d{1,2})?$/.test(value)) return undefined
     const number = Number(value)
+    if (side === 'min' && bounds.min !== null && number <= Number(bounds.min)) return undefined
+    if (side === 'max' && bounds.max !== null && number >= Number(bounds.max)) return undefined
     if (bounds.min !== null && number < Number(bounds.min)) return bounds.min
     if (bounds.max !== null && number > Number(bounds.max)) return bounds.max
     return value
   }
 
   const commit = (): void => {
-    const nextMin = clamp(minDraft)
-    const nextMax = clamp(maxDraft)
+    const nextMin = normalise(minDraft, 'min')
+    const nextMax = normalise(maxDraft, 'max')
     if (nextMin !== undefined && nextMax !== undefined && Number(nextMin) > Number(nextMax)) {
       setMinDraft(min ?? '')
       setMaxDraft(max ?? '')
@@ -157,23 +171,31 @@ const PriceRange: React.FC<{
 export interface FiltersPanelProps extends Pick<CatalogQueryState, 'query' | 'setFilter' | 'setFilters' | 'reset' | 'resetCount' | 'activeCount'> {
   categories: StorefrontCategory[]
   priceBounds: { min: string | null; max: string | null } | null
+  /** Options that return products in the current scope; null (unknown) offers every option. */
+  available?: CatalogFilterOptions['available']
   /** The category page fixes the category: its picker is not offered. */
   categoryLocked?: boolean
   /** Filled with a function that commits the pending search text immediately. */
   flushRef?: React.MutableRefObject<(() => void) | null>
 }
 
-export const FiltersPanel: React.FC<FiltersPanelProps> = ({ query, setFilter, setFilters, reset, resetCount, activeCount, categories, priceBounds, categoryLocked, flushRef }) => {
+export const FiltersPanel: React.FC<FiltersPanelProps> = ({ query, setFilter, setFilters, reset, resetCount, activeCount, categories, priceBounds, available = null, categoryLocked, flushRef }) => {
   const { t } = useTranslation('products')
+  // Only options with products in scope; an option already selected stays so it can be turned off again.
+  const dosageForms = DOSAGE_FORMS.filter((form) => !available || available.dosage_forms.includes(form) || query.dosageForms.includes(form))
+  const targetGroups = TARGET_GROUPS.filter((group) => !available || available.target_groups.includes(group) || query.targetGroups.includes(group))
+  const showOffers = !available || available.offers || query.offers
 
   const pill = (active: boolean): string => cn(CHIP, active ? CHIP_ON : CHIP_OFF)
   const toggleDosage = (form: DosageForm): void => setFilter('dosageForms', toggle(query.dosageForms, form))
   const toggleTarget = (group: TargetGroup): void => setFilter('targetGroups', toggle(query.targetGroups, group))
   const prescriptionOptions: Array<{ value: ProductListQuery['prescription']; label: string }> = [
     { value: undefined, label: t('filters.all') },
-    { value: 'otc', label: t('filters.otc') },
-    { value: 'rx', label: t('filters.rx') },
-  ]
+    { value: 'otc' as const, label: t('filters.otc') },
+    { value: 'rx' as const, label: t('filters.rx') },
+  ].filter((option) => option.value === undefined || !available || available.prescription.includes(option.value) || query.prescription === option.value)
+  // "All" plus a single kind is no choice at all: the switch is only offered when both kinds exist (or one is selected).
+  const showPrescription = prescriptionOptions.length > 2 || query.prescription !== undefined
 
   return (
     <div className="flex flex-col gap-5 text-start">
@@ -201,6 +223,7 @@ export const FiltersPanel: React.FC<FiltersPanelProps> = ({ query, setFilter, se
         </div>
       )}
 
+      {showPrescription && (
       <div className={SECTION}>
         <h3 className={HEADING}>{t('filters.prescription')}</h3>
         <div className="grid grid-cols-3 gap-1.5 p-1 bg-surface-container-high/40 rounded-xl">
@@ -212,7 +235,7 @@ export const FiltersPanel: React.FC<FiltersPanelProps> = ({ query, setFilter, se
               onClick={() => setFilter('prescription', option.value)}
               className={cn(
                 'py-1.5 text-xs font-bold rounded-lg transition-all',
-                query.prescription === option.value ? 'bg-surface dark:bg-panel text-primary shadow-sm' : 'text-on-surface-variant hover:text-on-surface',
+                query.prescription === option.value ? 'bg-surface dark:bg-panel text-primary shadow-xs' : 'text-on-surface-variant hover:text-on-surface',
               )}
             >
               {option.label}
@@ -220,29 +243,35 @@ export const FiltersPanel: React.FC<FiltersPanelProps> = ({ query, setFilter, se
           ))}
         </div>
       </div>
+      )}
 
+      {dosageForms.length > 0 && (
       <div className={SECTION}>
         <h3 className={HEADING}>{t('filters.dosageForm')}</h3>
         <div className="flex flex-wrap gap-1.5">
-          {DOSAGE_FORMS.map((form) => (
+          {dosageForms.map((form) => (
             <button key={form} type="button" aria-pressed={query.dosageForms.includes(form)} onClick={() => toggleDosage(form)} className={pill(query.dosageForms.includes(form))}>
               {t(`dosageForms.${form}`)}
             </button>
           ))}
         </div>
       </div>
+      )}
 
+      {targetGroups.length > 0 && (
       <div className={SECTION}>
         <h3 className={HEADING}>{t('filters.targetGroup')}</h3>
         <div className="flex flex-wrap gap-1.5">
-          {TARGET_GROUPS.map((group) => (
+          {targetGroups.map((group) => (
             <button key={group} type="button" aria-pressed={query.targetGroups.includes(group)} onClick={() => toggleTarget(group)} className={pill(query.targetGroups.includes(group))}>
               {t(`targetGroups.${group}`)}
             </button>
           ))}
         </div>
       </div>
+      )}
 
+      {showOffers && (
       <div className="pt-3 border-t border-outline-variant/15">
         <label className="flex items-center gap-2.5 cursor-pointer select-none">
           <input
@@ -257,6 +286,7 @@ export const FiltersPanel: React.FC<FiltersPanelProps> = ({ query, setFilter, se
           </span>
         </label>
       </div>
+      )}
 
       {priceBounds && (priceBounds.min !== null || priceBounds.max !== null) && (
         <div className={SECTION}>

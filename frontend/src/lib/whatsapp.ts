@@ -31,7 +31,13 @@ export function normalizeWhatsAppPhone(raw: string | null | undefined): string |
   if (!raw) return null
   let digits = raw.replace(/\D/g, '')
   if (digits.startsWith('00')) digits = digits.slice(2)
-  if (/^01\d{9}$/.test(digits)) digits = `20${digits.slice(1)}`
+  // Egypt (the market): only mobiles have WhatsApp. A local number must be 01[0125]XXXXXXXX; a landline
+  // (02…, 03…) or a malformed 01… would build a broken wa.me link, so it is no phone at all. Same for +20.
+  if (digits.startsWith('0')) {
+    if (!/^01[0125]\d{8}$/.test(digits)) return null
+    digits = `20${digits.slice(1)}`
+  }
+  if (digits.startsWith('20') && !/^201[0125]\d{8}$/.test(digits)) return null
   return digits.length >= 10 && digits.length <= 15 ? digits : null
 }
 
@@ -79,7 +85,12 @@ export function toWhatsAppHref(value: string | null | undefined): string | null 
   if (!trimmed) return null
   if (looksLikeUrl(trimmed)) {
     const url = parseUrlLike(trimmed)
-    return url && url.protocol === 'https:' && WHATSAPP_HOSTS.has(url.hostname.toLowerCase()) ? url.href : null
+    if (!url || url.protocol !== 'https:' || !WHATSAPP_HOSTS.has(url.hostname.toLowerCase())) return null
+    // A click-to-chat link must carry a usable phone (same rule as extractWhatsAppPhone): `wa.me/%` or a landline
+    // is refused instead of rendering a dead link. Other WhatsApp links (channels, group invites) are kept.
+    const host = url.hostname.toLowerCase()
+    const isClickToChat = host === 'wa.me' || url.pathname.replace(/\/+$/, '') === '/send'
+    return isClickToChat && extractWhatsAppPhone(url.href) === null ? null : url.href
   }
   const phone = extractWhatsAppPhone(trimmed)
   return phone ? buildWhatsAppUrl(phone) : null

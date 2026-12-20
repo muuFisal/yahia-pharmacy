@@ -31,23 +31,37 @@ use App\Http\Controllers\Api\System\LanguageController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
-    Route::get('health', HealthController::class);
+    Route::get('health', HealthController::class)->middleware('throttle:system-read');
 
     Route::prefix('system')->group(function (): void {
-        Route::get('languages', [LanguageController::class, 'index']);
-        Route::get('enums/{name}', [EnumController::class, 'show']);
+        // Read by every storefront load (og:locale / hreflang): same per-IP budget as the other storefront reads
+        // (sized for shared mobile IPs), not the tighter system bucket.
+        Route::get('languages', [LanguageController::class, 'index'])->middleware('throttle:storefront-read');
+        Route::get('enums/{name}', [EnumController::class, 'show'])->middleware('throttle:system-read');
     });
 
-    Route::get('storefront/settings', StorefrontSettingsController::class);
-    Route::get('storefront/faqs', [StorefrontFaqController::class, 'index']);
-    Route::get('storefront/categories', [StorefrontCategoryController::class, 'index']);
-    Route::get('storefront/categories/{slug}', [StorefrontCategoryController::class, 'show'])->where('slug', '[a-z0-9-]+');
-    Route::get('storefront/products', [StorefrontProductController::class, 'index']);
-    Route::get('storefront/products/{slug}', [StorefrontProductController::class, 'show'])->where('slug', '[a-z0-9-]+');
-    Route::get('storefront/catalog/facets', CatalogFacetsController::class);
+    // Public storefront reads, per IP: list/search/content share `storefront-read`; product details (opened one by one
+    // and re-read for every cart line) have the larger `storefront-product` bucket. ETag revalidation on every read:
+    // settings always revalidate, the rest may be reused for 60 s.
+    Route::prefix('storefront')->group(function (): void {
+        Route::get('products/{slug}', [StorefrontProductController::class, 'show'])->where('slug', '[a-z0-9-]+')
+            ->middleware(['throttle:storefront-product', 'storefront.cache:60']);
+
+        Route::middleware('throttle:storefront-read')->group(function (): void {
+            Route::get('settings', StorefrontSettingsController::class)->middleware('storefront.cache:0');
+
+            Route::middleware('storefront.cache:60')->group(function (): void {
+                Route::get('faqs', [StorefrontFaqController::class, 'index']);
+                Route::get('categories', [StorefrontCategoryController::class, 'index']);
+                Route::get('categories/{slug}', [StorefrontCategoryController::class, 'show'])->where('slug', '[a-z0-9-]+');
+                Route::get('products', [StorefrontProductController::class, 'index']);
+                Route::get('catalog/facets', CatalogFacetsController::class);
+                Route::get('pages', [StorefrontPageController::class, 'index']);
+                Route::get('pages/{slug}', [StorefrontPageController::class, 'show'])->where('slug', '[a-z0-9-]+');
+            });
+        });
+    });
     Route::post('storefront/orders', [StorefrontOrderController::class, 'store'])->middleware('throttle:storefront-orders');
-    Route::get('storefront/pages', [StorefrontPageController::class, 'index']);
-    Route::get('storefront/pages/{slug}', [StorefrontPageController::class, 'show'])->where('slug', '[a-z0-9-]+');
 
     // Public admin auth endpoints. Anything else under admin/ MUST live in the group below
     // (enforced by tests/Feature/Admin/RouteSecurityTest).
@@ -65,7 +79,7 @@ Route::prefix('v1')->group(function (): void {
         });
     });
 
-    Route::prefix('admin')->middleware(['auth:admin', 'admin.active'])->group(function (): void {
+    Route::prefix('admin')->middleware(['auth:admin', 'admin.active', 'throttle:admin-api'])->group(function (): void {
         Route::prefix('auth')->group(function (): void {
             Route::get('me', [AuthController::class, 'me']);
             Route::put('profile', [ProfileController::class, 'update']);

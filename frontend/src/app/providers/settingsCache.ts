@@ -1,17 +1,30 @@
 import type { StorefrontSettings } from '../context';
 
-// v2: the payload gained the `home` group; v1 copies lack it and must never be served.
-const SETTINGS_KEY = 'storefront_settings_v2';
-const TIMESTAMP_KEY = 'storefront_settings_timestamp_v2';
-const LEGACY_PREFIXES = ['storefront_settings:', 'storefront_settings_timestamp:'];
-/** Cached storefront settings stay fresh for 24 hours (non-sensitive, public data). */
+// v3: the mapped settings gained `navigation`, `messaging` and the Phase-6 identity/contact/platform keys.
+// v4: they gained `privacy` (consent banner). Older copies lack these groups (no menu, no WhatsApp actions,
+// no consent banner) and must never be served.
+const SETTINGS_KEY = 'storefront_settings_v4';
+const TIMESTAMP_KEY = 'storefront_settings_timestamp_v4';
+const LEGACY_PREFIXES = [
+  'storefront_settings:',
+  'storefront_settings_timestamp:',
+  'storefront_settings_v2:',
+  'storefront_settings_timestamp_v2:',
+  'storefront_settings_v3:',
+  'storefront_settings_timestamp_v3:',
+];
+/**
+ * A cached copy younger than this paints at once while the API revalidates it in the background
+ * (stale-while-revalidate: every load still asks the API). An older copy makes the first paint wait for the
+ * request (bounded by the provider's init timeout); it stays the outage fallback either way.
+ */
 export const SETTINGS_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 
 /** One entry per language: the public payload is locale-resolved (`*_display`). */
 export const settingsKey = (language: string): string => `${SETTINGS_KEY}:${language}`;
 export const timestampKey = (language: string): string => `${TIMESTAMP_KEY}:${language}`;
 
-/** Removes pre-v2 cache entries (one per language). Safe to call repeatedly. */
+/** Removes pre-v3 cache entries (one per language). Safe to call repeatedly. */
 export function purgeLegacySettings(): void {
   try {
     const doomed: string[] = [];
@@ -70,18 +83,8 @@ export function clearCachedSettings(): void {
   doomed.forEach((key) => localStorage.removeItem(key));
 }
 
-/** A hard reload (F5) always bypasses the cache; other navigations reuse it within the TTL. */
-function isReloadNavigation(): boolean {
-  const entry = performance.getEntriesByType?.('navigation')?.[0] as
-    | PerformanceNavigationTiming
-    | undefined;
-  return entry?.type === 'reload';
-}
-
 export function isCacheFresh(language: string, now: number): boolean {
   const cached = localStorage.getItem(settingsKey(language));
   const cachedTime = localStorage.getItem(timestampKey(language));
-  return Boolean(
-    cached && cachedTime && !isReloadNavigation() && now - Number(cachedTime) < SETTINGS_CACHE_TTL_MS,
-  );
+  return Boolean(cached && cachedTime && now - Number(cachedTime) < SETTINGS_CACHE_TTL_MS);
 }

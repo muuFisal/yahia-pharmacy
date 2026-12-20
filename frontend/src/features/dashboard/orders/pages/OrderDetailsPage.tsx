@@ -1,3 +1,4 @@
+import { useUnsavedChangesGuard } from '@/app/leaveGuardContext';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -20,7 +21,7 @@ import { OrderItemsEditor } from '../components/OrderItemsEditor';
 import { OrderStatusBadge } from '../components/OrderStatusBadge';
 import { OrderTimeline } from '../components/OrderTimeline';
 import { OrderTotalsPanel } from '../components/OrderTotalsPanel';
-import { formatOrderDate } from '../lib/formatOrderDate';
+import { useOrderDateFormat } from '../lib/formatOrderDate';
 import { useOrderMoney } from '../lib/formatOrderMoney';
 import { formFromOrder, toUpdateBody, validateEditForm, type FormErrors, type OrderEditForm } from '../lib/orderForm';
 import { describeOrderError, SHOWN_FIELDS, serverFieldMessages } from '../lib/orderErrors';
@@ -32,6 +33,7 @@ type FieldMessages = ReturnType<typeof serverFieldMessages>;
 
 export const OrderDetailsPage: React.FC = () => {
   const { t, i18n } = useTranslation('dashboard');
+  const formatOrderDate = useOrderDateFormat();
   const { id } = useParams();
   const orderId = Number(id);
   const { hasPermission } = usePermissions();
@@ -67,6 +69,8 @@ export const OrderDetailsPage: React.FC = () => {
 
   const baseline = useMemo(() => (order ? JSON.stringify(formFromOrder(order)) : ''), [order]);
   const isDirty = form !== null && JSON.stringify(form) !== baseline;
+  // Same guard as every useFormPage form: beforeunload + the dashboard leave guard while the edits are unsaved.
+  const { release } = useUnsavedChangesGuard(isDirty);
   const preview = useMemo(
     () => (form ? totalsPreview(form.lines, form.discountType, form.discountValue, form.deliveryFee) : null),
     [form],
@@ -99,6 +103,7 @@ export const OrderDetailsPage: React.FC = () => {
     setSaving(true);
     try {
       const saved = await ordersApi.update(order.id, toUpdateBody(form));
+      release(); // saved: step aside now, before the re-baselined form renders
       setOrder(saved);
       setForm(formFromOrder(saved));
       setUnavailableIds([]);

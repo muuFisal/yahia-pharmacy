@@ -6,6 +6,8 @@ use App\Enums\OrderSource;
 use App\Enums\OrderStatus;
 use App\Models\Customer;
 use App\Models\Permission;
+use App\Models\Setting;
+use App\Services\Settings\SettingService;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Concerns\ActsAsStaff;
@@ -109,8 +111,17 @@ class AdminOrdersListTest extends TestCase
         $this->as($this->superAdmin())->getJson(self::BASE.'?search=%25')->assertOk()->assertJsonCount(0, 'data');
     }
 
+    /** The business timezone comes from the platform setting, never from a code default. */
+    private function businessTimezone(?string $zone): void
+    {
+        config(['app.business_timezone' => null]);
+        Setting::query()->updateOrCreate(['group' => 'platform', 'key' => 'business_timezone'], ['value' => $zone]);
+        app(SettingService::class)->clearCache();
+    }
+
     public function test_date_range_uses_the_business_timezone_near_midnight_utc(): void
     {
+        $this->businessTimezone('Africa/Cairo');
         $this->travelTo('2026-12-20 12:00:00');
         $admin = $this->as($this->superAdmin());
         $p = $this->product();
@@ -176,6 +187,7 @@ class AdminOrdersListTest extends TestCase
     public function test_metrics_use_the_business_day_and_month_and_report_revenue_as_a_string(): void
     {
         // Cairo is UTC+2: 2026-12-20 23:30 UTC is already the 21st in Cairo.
+        $this->businessTimezone('Africa/Cairo');
         $this->travelTo('2026-12-20 23:30:00');
         $p = $this->product();
 
@@ -197,6 +209,26 @@ class AdminOrdersListTest extends TestCase
         $this->assertIsString($response->json('data.delivered_revenue_this_month'));
     }
 
+    public function test_kpis_and_filters_follow_a_changed_timezone_setting(): void
+    {
+        // New York is UTC-5 in December: 2026-12-21 03:00 UTC is still the 20th there.
+        $this->travelTo('2026-12-21 03:00:00');
+        $p = $this->product();
+        $order = $this->orderWith([[$p, 1]], ['created_at' => '2026-12-20 06:00:00']); // 20th in both zones
+        $late = $this->orderWith([[$p, 1]], ['created_at' => '2026-12-21 01:00:00']);  // 21st UTC, 20th New York
+        $admin = $this->as($this->superAdmin());
+        $ids = fn (string $query): array => collect($admin->getJson(self::BASE.$query)->assertOk()->json('data'))->pluck('id')->all();
+
+        $this->businessTimezone(null);
+        $this->assertSame([$late->id], $ids('?date_from=2026-12-21&date_to=2026-12-21'));
+        $admin->getJson(self::BASE.'/metrics')->assertOk()->assertJsonPath('data.today_count', 1);
+
+        $this->businessTimezone('America/New_York');
+        $this->assertSame([], $ids('?date_from=2026-12-21&date_to=2026-12-21'));
+        $this->assertEqualsCanonicalizing([$order->id, $late->id], $ids('?date_from=2026-12-20&date_to=2026-12-20'));
+        $admin->getJson(self::BASE.'/metrics')->assertOk()->assertJsonPath('data.today_count', 2);
+    }
+
     public function test_metrics_revenue_is_zero_string_when_nothing_was_delivered_and_runs_a_single_orders_query(): void
     {
         $admin = $this->as($this->superAdmin());
@@ -210,5 +242,27 @@ class AdminOrdersListTest extends TestCase
 
         $response->assertJsonPath('data.delivered_revenue_this_month', '0.00');
         $this->assertSame(1, $orderQueries);
+    }
+
+    public function test_metrics_query_filters_on_bare_indexed_columns_only(): void
+    {
+        $admin = $this->as($this->superAdmin());
+        $this->orderWith([[$this->product(), 1]]);
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $admin->getJson(self::BASE.'/metrics')->assertOk();
+        $metrics = collect(DB::getQueryLog())->first(fn (array $q): bool => str_contains($q['query'], 'from `orders`'));
+        DB::disableQueryLog();
+
+        $this->assertNotNull($metrics);
+        // Every access to `orders` must be able to use an index (no full-table CASE aggregation, no function on a column).
+        $plan = collect(DB::select('EXPLAIN '.$metrics['query'], $metrics['bindings']))
+            ->filter(fn (object $row): bool => ($row->table ?? null) === 'orders');
+        $this->assertGreaterThanOrEqual(3, $plan->count());
+        foreach ($plan as $row) {
+            $this->assertNotNull($row->possible_keys, 'orders access without a usable index: '.$metrics['query']);
+        }
+        $this->assertDoesNotMatchRegularExpression('/\b(date|convert_tz|year|month)\s*\(/i', $metrics['query']);
     }
 }

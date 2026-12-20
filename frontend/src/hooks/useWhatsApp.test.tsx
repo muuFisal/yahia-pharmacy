@@ -76,15 +76,33 @@ describe('useWhatsApp', () => {
     expect(screen.getByRole('button').dataset.phone).toBe('201012345678')
   })
 
-  it('falls_back_to_env', async () => {
+  it('has_no_env_fallback_number', async () => {
     vi.stubEnv('VITE_WHATSAPP_PHONE', '01012345678')
     vi.resetModules()
-    const { env } = await import('../lib/env')
-    expect(env.WHATSAPP_PHONE).toBe('01012345678')
     const { renderWithProviders: render } = await import('../test/renderWithProviders')
     const { useWhatsApp: hook } = await import('./useWhatsApp')
-    const Fresh = (): ReactElement => <span data-testid="p">{hook().phone}</span>
+    const Fresh = (): ReactElement => <span data-testid="p">{hook().phone ?? 'none'}</span>
     render(<Fresh />)
-    expect(screen.getByTestId('p').textContent).toBe('201012345678')
+    expect(screen.getByTestId('p').textContent).toBe('none')
+  })
+
+  it('renders_the_settings_templates_with_the_brand_only', () => {
+    const Messages = (): ReactElement => {
+      const { prescriptionMessage, consultationMessage } = useWhatsApp()
+      return <span data-testid="m">{`${prescriptionMessage}|${consultationMessage}`}</span>
+    }
+    renderWithProviders(<Messages />, {
+      settings: { messaging: { prescription: 'Rx for {brand} {name}', consultation: 'Ask {brand}' } },
+    })
+    expect(screen.getByTestId('m').textContent).toBe('Rx for Test Pharmacy {name}|Ask Test Pharmacy')
+  })
+
+  it('has_no_message_when_the_templates_are_missing', () => {
+    const Messages = (): ReactElement => {
+      const { prescriptionMessage, consultationMessage } = useWhatsApp()
+      return <span data-testid="m">{`${prescriptionMessage}|${consultationMessage}`}</span>
+    }
+    renderWithProviders(<Messages />, { settings: {} })
+    expect(screen.getByTestId('m').textContent).toBe('null|null')
   })
 })

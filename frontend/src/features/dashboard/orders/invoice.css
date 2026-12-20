@@ -96,7 +96,7 @@ html.invoice-thermal,
 }
 
 /*
- * The page size and margin (@page) are injected by InvoicePage as <style id="invoice-page-style">,
+ * The page size and margin (@page) are adopted by InvoicePage as a constructable stylesheet (CSP-safe),
  * because @page cannot be scoped by a selector. Thermal output (80mm auto height) must be checked
  * on the real printer: drivers differ in how they cut and feed the roll.
  */

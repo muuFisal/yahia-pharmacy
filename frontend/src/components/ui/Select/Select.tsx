@@ -79,14 +79,14 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
             className={cn(
               'w-full flex items-center justify-between px-4 py-3 rounded-2xl border text-xs font-bold transition-all duration-300 select-none bg-field-surface dark:bg-field-surface backdrop-blur-md text-on-surface',
               isOpen
-                ? 'border-primary dark:border-primary-container ring-4 ring-primary/10 dark:ring-primary-container/10 shadow-sm'
+                ? 'border-primary dark:border-primary-container ring-4 ring-primary/10 dark:ring-primary-container/10 shadow-xs'
                 : 'border-divider dark:border-divider text-on-surface-variant hover:border-primary/30 dark:hover:border-primary-container/30',
               disabled && 'opacity-50 cursor-not-allowed bg-muted-surface-soft dark:bg-muted-surface-soft',
               error && 'border-error focus:ring-error',
               className
             )}
           >
-            <span className="truncate text-start flex-grow">
+            <span className="truncate text-start grow">
               {selectedOption ? selectedOption.label : ''}
             </span>
             <span
@@ -101,7 +101,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
 
           {/* Premium Dropdown Options Menu */}
           {isOpen && !disabled && (
-            <div className="absolute top-[calc(100%+6px)] inset-x-0 z-50 w-full max-h-60 overflow-y-auto rounded-2xl border border-outline-soft dark:border-outline-soft bg-glass-surface-95 dark:bg-glass-surface-95 shadow-[0_12px_30px_rgba(0,0,0,0.08)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.4)] backdrop-blur-lg py-1.5 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-800 animate-in fade-in duration-200">
+            <div className="absolute top-[calc(100%+6px)] inset-x-0 z-50 w-full max-h-60 overflow-y-auto rounded-2xl border border-outline-soft dark:border-outline-soft bg-glass-surface-95 dark:bg-glass-surface-95 shadow-[0_12px_30px_rgba(0,0,0,0.08)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.4)] backdrop-blur-lg py-1.5 animate-in fade-in duration-200">
               {options.map((opt) => {
                 const isSelected = String(opt.value) === String(value);
                 return (

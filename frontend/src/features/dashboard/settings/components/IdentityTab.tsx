@@ -7,7 +7,7 @@ import { useActiveLocales } from '@/hooks/useActiveLocales';
 import { DESIGN_TOKENS } from '@/theme/tokens';
 import { SETTINGS_COLOR_KEYS, type SettingsColorMode } from '@/lib/settingsColors';
 import { imageFields, toFormData, toImageState, translationPayload } from '../api/settings.payload';
-import type { IdentityResponse, ImageState, TranslationMap } from '../api/settings.types';
+import { asTranslationMap, type IdentityResponse, type ImageState, type TranslationMap } from '../api/settings.types';
 import { useSettingsForm } from '../hooks/useSettingsForm';
 import { ColorPairField } from './ColorPairField';
 import { ImageField } from '@/features/dashboard/components/ImageField';
@@ -19,8 +19,10 @@ interface Values {
   brand_name: TranslationMap;
   short_description: TranslationMap;
   tagline: TranslationMap;
+  footer_credit: TranslationMap;
   logo_light: ImageState;
   logo_dark: ImageState;
+  logo_icon: ImageState;
   favicon: ImageState;
   colors: Record<SettingsColorMode, Record<string, string>>;
   font: string;
@@ -31,15 +33,18 @@ const EMPTY: Values = {
   brand_name: {},
   short_description: {},
   tagline: {},
+  footer_credit: {},
   logo_light: toImageState(null),
   logo_dark: toImageState(null),
+  logo_icon: toImageState(null),
   favicon: toImageState(null),
   colors: { light: {}, dark: {} },
   font: DESIGN_TOKENS.fonts[0].id,
   roundness: '',
 };
 
-const FIELDS = ['brand_name', 'short_description', 'tagline', 'logo_light', 'logo_dark', 'favicon', 'colors', 'font', 'roundness'];
+const FIELDS = ['brand_name', 'short_description', 'tagline', 'footer_credit', 'logo_light', 'logo_dark', 'logo_icon', 'favicon', 'colors', 'font', 'roundness'];
+const FOOTER_CREDIT_MAX = 120;
 const LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/x-icon', 'image/vnd.microsoft.icon'] as const;
 const FAVICON_TYPES = ['image/png', 'image/x-icon', 'image/vnd.microsoft.icon'] as const;
 
@@ -50,15 +55,17 @@ const fromServer = (r: IdentityResponse): Values => ({
   brand_name: r.brand_name,
   short_description: r.short_description,
   tagline: r.tagline ?? {},
+  footer_credit: asTranslationMap(r.footer_credit),
   logo_light: toImageState(r.logo_light_url),
   logo_dark: toImageState(r.logo_dark_url),
+  logo_icon: toImageState(r.logo_icon_url ?? null),
   favicon: toImageState(r.favicon_url),
   colors: { light: pickColors(r.colors.light), dark: pickColors(r.colors.dark) },
   font: r.font,
   roundness: r.roundness ?? '',
 });
 
-export const IdentityTab: React.FC<SettingsTabProps> = ({ canUpdate, onSaved, onDirtyChange }) => {
+export const IdentityTab: React.FC<SettingsTabProps> = ({ canUpdate, onSaved }) => {
   const { t } = useTranslation('dashboard');
   const { locales } = useActiveLocales();
   const codes = locales.map((locale) => locale.code);
@@ -68,17 +75,18 @@ export const IdentityTab: React.FC<SettingsTabProps> = ({ canUpdate, onSaved, on
     fromServer,
     fields: FIELDS,
     onSaved,
-    onDirtyChange,
     toPayload: (v) =>
       toFormData({
         brand_name: translationPayload(v.brand_name, codes),
         short_description: translationPayload(v.short_description, codes),
         tagline: translationPayload(v.tagline, codes),
+        footer_credit: translationPayload(v.footer_credit, codes),
         colors: v.colors,
         font: v.font,
         roundness: v.roundness.trim(),
         ...imageFields('logo_light', v.logo_light),
         ...imageFields('logo_dark', v.logo_dark),
+        ...imageFields('logo_icon', v.logo_icon),
         ...imageFields('favicon', v.favicon),
       }),
   });
@@ -95,12 +103,17 @@ export const IdentityTab: React.FC<SettingsTabProps> = ({ canUpdate, onSaved, on
           value={values.short_description} onChange={(v) => setValue('short_description', v)} locales={locales} fieldError={fieldError} />
         <TranslatableField label={t('settings.identity.tagline')} name="tagline"
           value={values.tagline} onChange={(v) => setValue('tagline', v)} locales={locales} fieldError={fieldError} />
+        <TranslatableField label={t('settings.identity.footerCredit')} name="footer_credit" maxLength={FOOTER_CREDIT_MAX}
+          hint={t('settings.identity.footerCreditHint')} value={values.footer_credit}
+          onChange={(v) => setValue('footer_credit', v)} locales={locales} fieldError={fieldError} />
       </FormSection>
       <FormSection title={t('settings.identity.images')} description={t('settings.identity.imagesDescription')}>
         <ImageField label={t('settings.identity.logoLight')} value={values.logo_light} accept={LOGO_TYPES}
           onChange={(v) => setValue('logo_light', v)} error={fieldError('logo_light')} />
         <ImageField label={t('settings.identity.logoDark')} value={values.logo_dark} accept={LOGO_TYPES}
           onChange={(v) => setValue('logo_dark', v)} error={fieldError('logo_dark')} />
+        <ImageField label={t('settings.identity.logoIcon')} value={values.logo_icon} accept={LOGO_TYPES}
+          onChange={(v) => setValue('logo_icon', v)} error={fieldError('logo_icon')} />
         <ImageField label={t('settings.identity.favicon')} value={values.favicon} accept={FAVICON_TYPES}
           onChange={(v) => setValue('favicon', v)} error={fieldError('favicon')} />
       </FormSection>

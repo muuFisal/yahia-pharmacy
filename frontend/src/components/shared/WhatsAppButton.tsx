@@ -24,10 +24,10 @@ export const WhatsAppButton: React.FC<WhatsAppButtonProps> = ({
   };
 
   const variantClasses = {
-    // Pharmacy Red from Yahia Logo
+    // Brand primary color (from the identity settings)
     primary:
       'bg-primary hover:bg-primary-container text-white border-0 shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30',
-    // Yahia Navy Blue from Yahia Logo
+    // Brand secondary color (from the identity settings)
     secondary:
       'bg-secondary hover:bg-secondary-container text-white border-0 shadow-md shadow-secondary/20 hover:shadow-lg hover:shadow-secondary/30',
     // Surface White / Dark Surface for high contrast (e.g. on colored banners)

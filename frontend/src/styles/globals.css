@@ -1,15 +1,268 @@
+/*
+ * Tailwind CSS 4, CSS-first. Colors come from the generated ../theme/tokens.css (single source:
+ * src/theme/tokens.ts); font sizes, radii, spacing and font families are declared below.
+ * Sources are scanned like the former v3 `content` option: index.html and src scripts only.
+ */
+/*
+ * Fonts (Cairo, Tajawal, Inter, Material Symbols) are imported into the `base` layer. Tailwind 4
+ * utilities live in `@layer utilities`, and any unlayered rule (like Google's
+ * `.material-symbols-outlined { font-size: 24px }`) would beat them, so the icon font rules must
+ * sit below the utilities as they did in Tailwind 3's source order.
+ */
+/*
+ * Layer order caveat: the production build drops this statement, so `base` (first referenced by the
+ * layered font import below) ends up the LOWEST layer, below `theme`/`properties`. That is intended:
+ * `revert-layer` in base then falls back to the UA styles, as v3 did. Old browsers that only get the
+ * `@layer properties` fallback (Safari < 16.4, Firefox < 128) could let it override base parity rules.
+ */
+@layer theme, base, components, utilities;
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600&family=Tajawal:wght@400;700&family=Material+Symbols+Outlined:wght,FILL@400,0..1&display=swap') layer(base);
+@import 'tailwindcss' source(none);
+@source '../../index.html';
+@source '../**/*.{js,ts,jsx,tsx}';
 @import '../theme/tokens.css';
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* Class-based dark mode, same specificity as v3's `.dark .dark\:x`. */
+@custom-variant dark (&:is(.dark *));
 
-:root {
-  /* Dynamic Font Swapping Variables */
-  --font-primary-family: "Cairo", sans-serif;
-  --font-secondary-family: "Inter", sans-serif;
+/* v3 applied `hover:` on touch devices too; v4 only inside (hover: hover). */
+@custom-variant hover (&:hover);
 
-  /* Fonts mapped in Tailwind Config */
+/*
+ * Tailwind 3 -> 4 parity. v4 preflight changed a few defaults the approved look relied on; these
+ * restore the v3 behavior (values are tokens, see src/theme/tokens.ts).
+ */
+@layer base {
+  /* v3: bare `border` / `divide-*` were gray-200; v4: currentColor. */
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-default-border);
+  }
+
+  /* v3 left `outline-style` to the UA (`auto` on :focus-visible); v4's `outline-N` forces `solid`. */
+  *,
+  ::after,
+  ::before,
+  ::backdrop {
+    --tw-outline-style: auto;
+  }
+
+  /* v3: `ring-N` without a ring color was blue-500/50; v4: currentColor. */
+  *,
+  ::after,
+  ::before,
+  ::backdrop {
+    --tw-ring-color: var(--color-default-ring);
+  }
+
+  /* Material Symbols glyph spans (was an inline <style> in index.html). */
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    display: inline-block;
+    line-height: 1;
+  }
+
+  /* v3: gray-400 placeholders; v4: 50% of the text color. */
+  input::placeholder,
+  textarea::placeholder {
+    opacity: 1;
+    color: var(--color-placeholder);
+  }
+
+  /* v3: buttons were pointer; v4: default. */
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  :disabled {
+    cursor: default;
+  }
+
+  /* v3 left the UA background and radius on fields; v4 makes them transparent / square. */
+  input:where(:not([type="button"], [type="reset"], [type="submit"])),
+  select,
+  textarea,
+  optgroup {
+    background-color: revert-layer;
+    border-radius: revert-layer;
+  }
+
+  /* v4 resets `padding` / `margin` on every element; v3 only touched the ones it listed. */
+  th,
+  td,
+  option {
+    padding: revert-layer;
+  }
+
+  dialog {
+    margin: revert-layer;
+  }
+
+  [type="search"] {
+    -webkit-appearance: textfield;
+    appearance: textfield;
+    outline-offset: -2px;
+  }
+
+  /* v4 preflight normalizes the date/time input internals; v3 left the UA metrics alone. */
+  ::-webkit-date-and-time-value {
+    min-height: revert-layer;
+    text-align: revert-layer;
+  }
+
+  ::-webkit-datetime-edit {
+    display: revert-layer;
+    padding-block: revert-layer;
+  }
+
+  ::-webkit-datetime-edit-fields-wrapper {
+    padding: revert-layer;
+  }
+
+  ::-webkit-datetime-edit-year-field,
+  ::-webkit-datetime-edit-month-field,
+  ::-webkit-datetime-edit-day-field,
+  ::-webkit-datetime-edit-hour-field,
+  ::-webkit-datetime-edit-minute-field,
+  ::-webkit-datetime-edit-second-field,
+  ::-webkit-datetime-edit-millisecond-field,
+  ::-webkit-datetime-edit-meridiem-field {
+    padding-block: revert-layer;
+  }
+
+  ::-webkit-calendar-picker-indicator {
+    line-height: revert-layer;
+  }
+}
+
+/*
+ * v3 gradients interpolated in sRGB; v4's `bg-gradient-to-*` / `bg-linear-*` use oklab. Re-declare
+ * the legacy direction utilities with the sRGB color space so every gradient keeps its approved look.
+ */
+@utility bg-gradient-to-t {
+  --tw-gradient-position: to top in srgb;
+  background-image: linear-gradient(var(--tw-gradient-stops));
+}
+@utility bg-gradient-to-tr {
+  --tw-gradient-position: to top right in srgb;
+  background-image: linear-gradient(var(--tw-gradient-stops));
+}
+@utility bg-gradient-to-r {
+  --tw-gradient-position: to right in srgb;
+  background-image: linear-gradient(var(--tw-gradient-stops));
+}
+@utility bg-gradient-to-br {
+  --tw-gradient-position: to bottom right in srgb;
+  background-image: linear-gradient(var(--tw-gradient-stops));
+}
+@utility bg-gradient-to-b {
+  --tw-gradient-position: to bottom in srgb;
+  background-image: linear-gradient(var(--tw-gradient-stops));
+}
+@utility bg-gradient-to-bl {
+  --tw-gradient-position: to bottom left in srgb;
+  background-image: linear-gradient(var(--tw-gradient-stops));
+}
+@utility bg-gradient-to-l {
+  --tw-gradient-position: to left in srgb;
+  background-image: linear-gradient(var(--tw-gradient-stops));
+}
+@utility bg-gradient-to-tl {
+  --tw-gradient-position: to top left in srgb;
+  background-image: linear-gradient(var(--tw-gradient-stops));
+}
+
+/* v3's two-layer drop-shadow-md (colors are tokens); v4's theme variable only holds a single shadow. */
+@utility drop-shadow-md {
+  filter: drop-shadow(0 4px 3px var(--color-drop-shadow-md-1))
+    drop-shadow(0 2px 2px var(--color-drop-shadow-md-2));
+}
+
+/*
+ * v3 `text-*` set a fixed line-height that a `leading-*` class overrode only by coming later in the
+ * stylesheet (so a responsive `md:text-xl` beat `leading-tight`). v4 routes `leading-*` through an
+ * inherited `--tw-leading` that always wins and leaks into children. The built-in scale is reset
+ * (`--text-*: initial` below) and re-declared here with v3's fixed size + line-height pairs.
+ */
+@utility text-xs {
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+@utility text-sm {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+@utility text-base {
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+@utility text-lg {
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+}
+@utility text-xl {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+}
+@utility text-2xl {
+  font-size: 1.5rem;
+  line-height: 2rem;
+}
+@utility text-3xl {
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+}
+@utility text-4xl {
+  font-size: 2.25rem;
+  line-height: 2.5rem;
+}
+@utility text-5xl {
+  font-size: 3rem;
+  line-height: 1;
+}
+@utility text-6xl {
+  font-size: 3.75rem;
+  line-height: 1;
+}
+@utility text-7xl {
+  font-size: 4.5rem;
+  line-height: 1;
+}
+@utility text-8xl {
+  font-size: 6rem;
+  line-height: 1;
+}
+@utility text-9xl {
+  font-size: 8rem;
+  line-height: 1;
+}
+
+@theme static {
+  --text-*: initial;
+
+  /* Font-size only (no line-height), same output as the former text-[Npx] arbitrary values. */
+  --text-2xs: 0.6875rem;
+  --text-3xs: 0.625rem;
+  --text-icon-2xs: 0.875rem;
+  --text-icon-xs: 0.9375rem;
+  --text-icon-sm: 1rem;
+  --text-icon-md: 1.125rem;
+  --text-icon-lg: 1.25rem;
+  --text-icon-xl: 1.375rem;
+  --text-icon-2xl: 1.5rem;
+  --text-icon-3xl: 1.625rem;
+  --text-icon-4xl: 2rem;
+  --text-display-code: 7.5rem;
+
+  /* Tailwind 3 default font stack that v4.3 changed (still used by the markup). */
+  --font-sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol", "Noto Color Emoji";
+
+  /* Dynamic font swapping: FontProvider sets --font-*-family at runtime. */
   --font-primary: var(--font-primary-family);
   --font-secondary: var(--font-secondary-family);
 
@@ -21,19 +274,28 @@
   --spacing-unit: 8px;
   --spacing-container-max: 1280px;
 
-  /* Border Radii */
-  --radius-default: 0.5rem;
+  /* Border radii: applyBranding overrides these on <html> at runtime. */
+  --radius: var(--radius-default);
   --radius-lg: 0.75rem;
   --radius-xl: 1rem;
   --radius-2xl: 1.5rem;
 }
 
-html,
-body {
-  background-color: var(--color-background);
-  color: var(--color-on-background);
-  font-family: var(--font-secondary);
-  transition: background-color 0.3s ease, color 0.3s ease;
+:root {
+  --radius-default: 0.5rem;
+  --font-primary-family: "Cairo", sans-serif;
+  --font-secondary-family: "Inter", sans-serif;
+}
+
+/* Element selectors: utilities must win over them (v3 relied on class > element specificity). */
+@layer base {
+  html,
+  body {
+    background-color: var(--color-background);
+    color: var(--color-on-background);
+    font-family: var(--font-secondary);
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
 }
 
 #root {
@@ -41,13 +303,15 @@ body {
   max-width: 100vw;
 }
 
-/* Prevent horizontal overflow on mobile by clipping main content container */
-main {
-  overflow-x: clip;
-}
+@layer base {
+  /* Prevent horizontal overflow on mobile by clipping main content container */
+  main {
+    overflow-x: clip;
+  }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-primary);
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-primary);
+  }
 }
 
 /* Bi-directional line-height adjustments for Arabic readability */
@@ -56,6 +320,80 @@ h1, h2, h3, h4, h5, h6 {
 }
 [dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3 {
   line-height: 1.35;
+}
+
+/* Full-screen loader (LoadingScreen) */
+@keyframes pulse-glowing {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 15px rgba(var(--primary-rgb), 0.2));
+  }
+  50% {
+    transform: scale(1.05);
+    filter: drop-shadow(0 0 30px rgba(var(--primary-rgb), 0.5));
+  }
+}
+@keyframes orbit-cw {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes orbit-ccw {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(-360deg); }
+}
+@keyframes pulse-text {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+.animate-pulse-glowing {
+  animation: pulse-glowing 2.5s infinite ease-in-out;
+}
+.animate-orbit-cw {
+  animation: orbit-cw 3s infinite linear;
+}
+.animate-orbit-ccw {
+  animation: orbit-ccw 2s infinite linear;
+}
+.animate-pulse-text {
+  animation: pulse-text 1.5s infinite ease-in-out;
+}
+
+@keyframes shine-sweep {
+  0% {
+    left: -100%;
+  }
+  15%, 100% {
+    left: 200%;
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes marquee-rtl {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes marquee-ltr {
+  0% {
+    transform: translateX(100%);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
 }
 
 /* Glassmorphism Cards */
@@ -82,6 +420,11 @@ h1, h2, h3, h4, h5, h6 {
   scrollbar-width: none;
 }
 
+/*
+ * Component classes below are UNLAYERED, so they beat every utility, variants included. In v3 variants
+ * came after them. A `sm:`/`md:`/`hover:`/`dark:` utility that must override a property they set
+ * (font-size, line-height, weight, background, border...) needs the important flag, e.g. `sm:text-sm!`.
+ */
 /* Typography styles matching Stitch definitions */
 .font-display-lg {
   font-size: 48px;
@@ -133,14 +476,6 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* Shimmer Button Flash/Sweep Animation */
-@keyframes shine-sweep {
-  0% {
-    left: -100%;
-  }
-  15%, 100% {
-    left: 200%;
-  }
-}
 
 .shimmer-button {
   position: relative;
@@ -174,44 +509,8 @@ h1, h2, h3, h4, h5, h6 {
   );
 }
 
-/* Glow Pulse Animation */
-@keyframes button-glow-pulse {
-  0%, 100% {
-    box-shadow: 0 0 8px rgba(53, 37, 205, 0.2), 0 10px 15px -3px rgba(53, 37, 205, 0.15);
-  }
-  50% {
-    box-shadow: 0 0 20px rgba(53, 37, 205, 0.45), 0 10px 20px -3px rgba(53, 37, 205, 0.25);
-  }
-}
-
-.glow-pulse-button {
-  animation: button-glow-pulse 3.5s infinite ease-in-out;
-}
-
-.dark .glow-pulse-button {
-  animation: button-glow-pulse-dark 3.5s infinite ease-in-out;
-}
-
-@keyframes button-glow-pulse-dark {
-  0%, 100% {
-    box-shadow: 0 0 8px rgba(195, 192, 255, 0.1), 0 10px 15px -3px rgba(195, 192, 255, 0.05);
-  }
-  50% {
-    box-shadow: 0 0 20px rgba(195, 192, 255, 0.3), 0 10px 20px -3px rgba(195, 192, 255, 0.15);
-  }
-}
 
 /* Staggered Fade In Up for Promo Cards */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 
 .animate-fade-in-up {
   animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -258,23 +557,6 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* Announcement Bar Marquee Animations */
-@keyframes marquee-rtl {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(100%);
-  }
-}
-
-@keyframes marquee-ltr {
-  0% {
-    transform: translateX(100%);
-  }
-  100% {
-    transform: translateX(-100%);
-  }
-}
 
 .animate-marquee-rtl {
   animation: marquee-rtl 28s linear infinite;
@@ -311,53 +593,60 @@ h1, h2, h3, h4, h5, h6 {
   border-bottom-right-radius: 1rem;
 }
 
-/* Fix Tailwind color opacity variables in dark mode */
-.dark .border-outline-variant\/10 {
-  border-color: rgba(71, 85, 105, 0.15);
-}
-.dark .border-x-outline-variant\/10 {
-  border-color: rgba(71, 85, 105, 0.15);
-}
-.dark .border-b-outline-variant\/10 {
-  border-color: rgba(71, 85, 105, 0.15);
-}
-.dark .border-t-outline-variant\/10 {
-  border-color: rgba(71, 85, 105, 0.15);
-}
-.dark .border-outline-variant\/5 {
-  border-color: rgba(71, 85, 105, 0.08);
-}
-.dark .border-b-outline-variant\/5 {
-  border-color: rgba(71, 85, 105, 0.08);
-}
-.dark .border-t-outline-variant\/5 {
-  border-color: rgba(71, 85, 105, 0.08);
-}
-.dark .border-x-outline-variant\/5 {
-  border-color: rgba(71, 85, 105, 0.08);
-}
-.dark .border-outline-variant\/60 {
-  border-color: rgba(71, 85, 105, 0.6);
-}
-.dark .divide-outline-variant\/5 > :not([hidden]) ~ :not([hidden]) {
-  border-color: rgba(71, 85, 105, 0.08);
-}
+/*
+ * Dark-mode colors for the opacity-modifier border classes that generate no utility (see
+ * DEAD_CLASSES in tokens.ts). In v3 these sat before every variant utility, so a `dark:border-*`
+ * on the same element beat them; a layer below `utilities` keeps that order.
+ */
+@layer components {
+  /* Fix Tailwind color opacity variables in dark mode */
+  .dark .border-outline-variant\/10 {
+    border-color: rgba(71, 85, 105, 0.15);
+  }
+  .dark .border-x-outline-variant\/10 {
+    border-color: rgba(71, 85, 105, 0.15);
+  }
+  .dark .border-b-outline-variant\/10 {
+    border-color: rgba(71, 85, 105, 0.15);
+  }
+  .dark .border-t-outline-variant\/10 {
+    border-color: rgba(71, 85, 105, 0.15);
+  }
+  .dark .border-outline-variant\/5 {
+    border-color: rgba(71, 85, 105, 0.08);
+  }
+  .dark .border-b-outline-variant\/5 {
+    border-color: rgba(71, 85, 105, 0.08);
+  }
+  .dark .border-t-outline-variant\/5 {
+    border-color: rgba(71, 85, 105, 0.08);
+  }
+  .dark .border-x-outline-variant\/5 {
+    border-color: rgba(71, 85, 105, 0.08);
+  }
+  .dark .border-outline-variant\/60 {
+    border-color: rgba(71, 85, 105, 0.6);
+  }
+  .dark .divide-outline-variant\/5 > :not([hidden]) ~ :not([hidden]) {
+    border-color: rgba(71, 85, 105, 0.08);
+  }
 
-/* Dynamic primary color borders using --primary-rgb */
-.dark .border-primary\/10 {
-  border-color: rgba(var(--primary-rgb, 195, 192, 255), 0.15);
-}
-.dark .border-primary\/20 {
-  border-color: rgba(var(--primary-rgb, 195, 192, 255), 0.25);
-}
-.dark .border-primary\/30 {
-  border-color: rgba(var(--primary-rgb, 195, 192, 255), 0.35);
-}
-.dark .border-primary\/40 {
-  border-color: rgba(var(--primary-rgb, 195, 192, 255), 0.45);
-}
-.dark .border-primary\/50 {
-  border-color: rgba(var(--primary-rgb, 195, 192, 255), 0.55);
+  /* Dynamic primary color borders using --primary-rgb */
+  .dark .border-primary\/10 {
+    border-color: rgba(var(--primary-rgb), 0.15);
+  }
+  .dark .border-primary\/20 {
+    border-color: rgba(var(--primary-rgb), 0.25);
+  }
+  .dark .border-primary\/30 {
+    border-color: rgba(var(--primary-rgb), 0.35);
+  }
+  .dark .border-primary\/40 {
+    border-color: rgba(var(--primary-rgb), 0.45);
+  }
+  .dark .border-primary\/50 {
+    border-color: rgba(var(--primary-rgb), 0.55);
+  }
 }
 
 /* Custom Date Input Styling */

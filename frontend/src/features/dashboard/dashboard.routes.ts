@@ -8,6 +8,8 @@ export interface DashboardRouteConfig {
   labelKey: string;
   icon: string;
   permission: PermissionKey | PermissionKey[];
+  /** Match the path exactly (the overview is a prefix of every other dashboard path). */
+  end?: boolean;
   /** Optional sidebar group heading (i18n key); consecutive items share one heading. */
   groupKey?: string;
   /** Shows a live count badge on the item (fed by the dashboard's poller). */
@@ -20,6 +22,7 @@ export const DASHBOARD_NAV_ITEMS: DashboardRouteConfig[] = [
     labelKey: 'dashboard:nav.overview',
     icon: 'dashboard',
     permission: PERMISSIONS.DASHBOARD.OVERVIEW_VIEW,
+    end: true,
   },
   {
     path: '/admin/dashboard/staff',
@@ -94,6 +97,9 @@ export const DASHBOARD_NAV_ITEMS: DashboardRouteConfig[] = [
       PERMISSIONS.SETTINGS.SEO_VIEW,
       PERMISSIONS.SETTINGS.PLATFORM_VIEW,
       PERMISSIONS.SETTINGS.ANNOUNCEMENT_VIEW,
+      PERMISSIONS.SETTINGS.NAVIGATION_VIEW,
+      PERMISSIONS.SETTINGS.MESSAGING_VIEW,
+      PERMISSIONS.SETTINGS.PRIVACY_VIEW,
     ],
   },
 ];

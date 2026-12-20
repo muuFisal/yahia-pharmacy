@@ -45,7 +45,7 @@ const fromServer = (r: SeoResponse): Values => ({
   search_console_verification: r.search_console_verification ?? '',
 });
 
-export const SeoTab: React.FC<SettingsTabProps> = ({ canUpdate, onSaved, onDirtyChange }) => {
+export const SeoTab: React.FC<SettingsTabProps> = ({ canUpdate, onSaved }) => {
   const { t } = useTranslation('dashboard');
   const { locales } = useActiveLocales();
   const codes = locales.map((locale) => locale.code);
@@ -55,7 +55,6 @@ export const SeoTab: React.FC<SettingsTabProps> = ({ canUpdate, onSaved, onDirty
     fromServer,
     fields: FIELDS,
     onSaved,
-    onDirtyChange,
     toPayload: (v) =>
       toFormData({
         title_template: translationPayload(v.title_template, codes),

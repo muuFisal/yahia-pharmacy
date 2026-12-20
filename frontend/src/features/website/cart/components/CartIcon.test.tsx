@@ -3,6 +3,7 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '../../../../test/renderWithProviders'
 import { CART_STORAGE_KEY } from '../state/cartStorage'
+import { mapStorefrontSettings } from '../../settings/storefrontSettings.mapper'
 import { CartIcon } from './CartIcon'
 
 vi.mock('../../catalog/api/catalog.api', () => ({ catalogApi: { getProduct: vi.fn().mockRejectedValue(new Error('offline')) } }))
@@ -16,9 +17,17 @@ const seed = (quantity: number): void => {
 
 describe('CartIcon', () => {
   it('shows no badge for an empty cart and has an accessible label', () => {
-    renderWithProviders(<CartIcon />, { language: 'en' })
+    renderWithProviders(<CartIcon />, { language: 'en', settings: mapStorefrontSettings({ platform: { orders_enabled: true } }) })
     expect(screen.getByRole('button', { name: 'Open cart' })).toBeInTheDocument()
     expect(screen.queryByTestId('cart-badge')).toBeNull()
+  })
+
+  it('fails closed: with no orders_enabled flag (or no settings at all) an empty cart shows no cart icon', () => {
+    const { unmount } = renderWithProviders(<CartIcon />, { language: 'en', settings: mapStorefrontSettings({ platform: {} }) })
+    expect(screen.queryByRole('button', { name: 'Open cart' })).toBeNull()
+    unmount()
+    renderWithProviders(<CartIcon />, { language: 'en', settings: null })
+    expect(screen.queryByRole('button', { name: 'Open cart' })).toBeNull()
   })
 
   it('shows the unit count in the label and caps the badge at 99+', () => {

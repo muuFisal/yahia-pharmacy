@@ -52,4 +52,35 @@ describe('ContactPage', () => {
     )
     expect(await screen.findByRole('alert')).toHaveTextContent(i18n.t('common:whatsapp.notConfigured'))
   })
+
+  it('starts the inquiry with the settings greeting (brand and name filled in)', () => {
+    const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null)
+    renderWithProviders(<ContactPage />, {
+      language: 'en',
+      settings: { ordersWhatsappPhone: '01011111111', messaging: { contactGreeting: 'Hello {brand}, I am {name} {number}' } },
+    })
+    fillAndSubmit()
+    const text = decodeURIComponent(String(openSpy.mock.calls[0][0]).split('?text=')[1])
+    expect(text.split('\n')[0]).toBe('Hello Test Pharmacy, I am Ahmed Ali {number}')
+  })
+
+  it('shows the contact copy from the settings and the WhatsApp card only with a consultation template', () => {
+    renderWithProviders(<ContactPage />, {
+      language: 'en',
+      settings: {
+        contactPage: { title: 'Talk to Acme', subtitle: 'Sub from settings', whatsappCardTitle: 'Card title', whatsappCardSubtitle: 'Card sub' },
+        messaging: { consultation: 'Ask {brand}' },
+      },
+    })
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Talk to Acme')
+    expect(screen.getByText('Sub from settings')).toBeInTheDocument()
+    expect(screen.getByText('Card title')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: new RegExp(i18n.t('static:contact.whatsappButton')) })).toBeInTheDocument()
+  })
+
+  it('without settings shows a neutral heading, no subtitle and no WhatsApp card', () => {
+    renderWithProviders(<ContactPage />, { language: 'en', settings: null })
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(i18n.t('static:contact.heading'))
+    expect(screen.queryByRole('button', { name: new RegExp(i18n.t('static:contact.whatsappButton')) })).toBeNull()
+  })
 })

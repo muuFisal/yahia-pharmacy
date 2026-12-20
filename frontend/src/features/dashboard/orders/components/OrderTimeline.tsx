@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AdminOrder, OrderActor } from '../api/orders.types';
-import { formatOrderDate } from '../lib/formatOrderDate';
+import { useOrderDateFormat } from '../lib/formatOrderDate';
 
 type Step = 'created' | 'confirmed' | 'delivered' | 'cancelled';
 
@@ -24,6 +24,7 @@ function entriesOf(order: AdminOrder): Entry[] {
 /** Created / confirmed / delivered or cancelled, each with who and when (business timezone). */
 export const OrderTimeline: React.FC<{ order: AdminOrder }> = ({ order }) => {
   const { t, i18n } = useTranslation('dashboard');
+  const formatOrderDate = useOrderDateFormat();
   return (
     <ol className="flex flex-col gap-4 border-s-2 border-outline-variant/30 ps-4" aria-label={t('orders.timeline.title')}>
       {entriesOf(order).map((entry) => (

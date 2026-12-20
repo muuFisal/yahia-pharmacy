@@ -16,6 +16,7 @@ return [
     'product_not_trashed' => 'Only a trashed product can be deleted permanently.',
     'compare_at_must_exceed_price' => 'The original price must be higher than the current price.',
     'gallery_limit' => 'A product can have at most 8 gallery images.',
+    'gallery_images_uploaded' => 'Images uploaded.',
     'gallery_images_deleted' => 'Image deleted.',
     'gallery_reorder_invalid' => 'The order must include every gallery image of this product, exactly once.',
     'category_trashed' => 'The category of this product is in the trash. Restore the category first.',

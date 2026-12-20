@@ -36,10 +36,10 @@ const fingerprint = (lines: { productId: number; quantity: number; expectedUnitP
 export const CartPage: React.FC = () => {
   const { t } = useTranslation('cart')
   const navigate = useNavigate()
-  const { settings } = useBranding()
+  const { settings, brandName } = useBranding()
   const resolvePhone = useOrdersPhone()
   const { lines, setQuantity, remove, clear, applyServerDiff, acceptCurrentPrices, removeUnavailable, estimatedSubtotal } = useCart()
-  const { money, ordersEnabled, locale, currency } = useCatalogDisplay()
+  const { money, ordersEnabled, ordersUnavailable, locale, currency } = useCatalogDisplay()
   const { refreshing } = useCartRefresh(true)
   useSeo({ path: '/cart', title: t('page.heading'), noindex: true })
 
@@ -59,7 +59,13 @@ export const CartPage: React.FC = () => {
   const hasOrdersPhone = resolvePhone() !== null
   const disabledMessage =
     serverDisabled ??
-    (!ordersEnabled ? settings?.ordersDisabledMessage ?? t('ordersDisabled') : !hasOrdersPhone ? t('noOrdersPhone') : null)
+    (ordersUnavailable
+      ? t('ordersUnavailable')
+      : !ordersEnabled
+        ? settings?.ordersDisabledMessage ?? t('ordersDisabled')
+        : !hasOrdersPhone
+          ? t('noOrdersPhone')
+          : null)
   const canSubmit = disabledMessage === null && !hasPriceChange && !hasUnavailable && !refreshing && !submitting && lines.length > 0
 
   const minimumCents = useMemo(() => {
@@ -152,7 +158,7 @@ export const CartPage: React.FC = () => {
       let waUrl: string | null
       try {
         const phone = resolvePhone(order.orders_whatsapp_phone)
-        waUrl = phone ? buildWhatsAppUrl(phone, buildRegisteredOrderMessage(t, order, locale)) : null
+        waUrl = phone ? buildWhatsAppUrl(phone, buildRegisteredOrderMessage(t, order, locale, { brand: brandName, messaging: settings?.messaging })) : null
       } catch {
         waUrl = null
       }
@@ -195,7 +201,7 @@ export const CartPage: React.FC = () => {
       return
     }
     setMissingPhone(false)
-    const text = buildUnrecordedOrderMessage(t, lines, form, currency, locale)
+    const text = buildUnrecordedOrderMessage(t, lines, form, currency, locale, { brand: brandName, messaging: settings?.messaging })
     openWhatsAppNow(buildWhatsAppUrl(phone, text))
   }
 
@@ -261,7 +267,9 @@ export const CartPage: React.FC = () => {
                 <span className="text-sm font-semibold text-on-surface-variant">{t('estimatedSubtotal')}</span>
                 <span data-testid="cart-subtotal" className="text-xl font-black text-on-surface font-primary">{money(estimatedSubtotal)}</span>
               </div>
-              <p className="text-xs text-on-surface-variant leading-relaxed">{t('page.deliveryNote')}</p>
+              {settings?.deliveryNote && (
+                <p className="text-xs text-on-surface-variant leading-relaxed">{settings.deliveryNote}</p>
+              )}
             </div>
 
             {serverMessage && <p role="alert" className="text-sm font-semibold text-error">{serverMessage}</p>}

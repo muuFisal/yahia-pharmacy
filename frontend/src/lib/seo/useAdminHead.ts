@@ -9,14 +9,14 @@ const ROBOTS = 'meta[name="robots"]'
  * robots tag is removed (the next storefront page writes its own title).
  */
 export function useAdminHead(): void {
-  const { t, i18n } = useTranslation('dashboard')
+  const { t } = useTranslation('dashboard')
   const { brandName } = useBranding()
+  // `t` changes with the language, so the title (the only dependency) already follows a language switch.
   const title = `${t('title')} | ${brandName}`
-  const language = i18n.language
 
   useEffect(() => {
     document.title = title
-  }, [title, language])
+  }, [title])
 
   useEffect(() => {
     let robots = document.head.querySelector<HTMLMetaElement>(ROBOTS)

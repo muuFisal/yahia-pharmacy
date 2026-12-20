@@ -38,6 +38,11 @@ describe('CategoryFormPage', () => {
     fireEvent.click(await screen.findByRole('tab', { name: 'English' }));
     fireEvent.change(screen.getByLabelText(/^Name \(English\)/), { target: { value: 'Baby Care!' } });
     expect(screen.getByLabelText('Slug')).toHaveValue('baby-care');
+    // A hand-typed slug is normalised on blur, like the product form (no 422 round trip).
+    fireEvent.change(screen.getByLabelText('Slug'), { target: { value: ' My Slug_ONE ' } });
+    fireEvent.blur(screen.getByLabelText('Slug'));
+    expect(screen.getByLabelText('Slug')).toHaveValue('my-slug-one');
+    expect(screen.getByLabelText(/^Sort order/)).toHaveAttribute('max', '65535');
     fireEvent.change(screen.getByLabelText('Slug'), { target: { value: 'custom' } });
     fireEvent.change(screen.getByLabelText(/^Name \(English\)/), { target: { value: 'Another' } });
     expect(screen.getByLabelText('Slug')).toHaveValue('custom');

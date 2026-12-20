@@ -7,7 +7,9 @@ use App\Models\Setting;
 use App\Services\Settings\SettingService;
 use App\Support\Branding;
 use Database\Seeders\SettingSeeder;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Tests\Concerns\ActsAsStaff;
 use Tests\TestCase;
 
@@ -21,6 +23,7 @@ class StorefrontSettingsTest extends TestCase
     {
         parent::setUp();
         $this->seedRoles();
+        Storage::fake('public');
         $this->seed(SettingSeeder::class);
     }
 
@@ -33,7 +36,8 @@ class StorefrontSettingsTest extends TestCase
             ->assertJsonCount(4, 'data.announcement.items_display')
             ->assertJsonPath('data.identity.colors.light.primary', '#C8262E')
             ->assertJsonPath('data.identity.font', 'cairo')
-            ->assertJsonPath('data.identity.logo_light_url', null);
+            ->assertJsonPath('data.identity.logo_dark_url', null);
+        $this->assertStringContainsString('/storage/settings/', (string) $en->json('data.identity.logo_light_url'));
 
         $ar = $this->withHeaders(['Accept-Language' => 'ar'])->getJson(self::URL)->assertOk();
         $ar->assertJsonPath('data.identity.brand_name_display', 'صيدلية يحيى');
@@ -44,7 +48,7 @@ class StorefrontSettingsTest extends TestCase
                 $this->assertArrayNotHasKey($mapKey, $section, "{$mapKey} map leaked to the public payload");
             }
         }
-        $this->assertSame(['identity', 'contact', 'seo', 'platform', 'announcement', 'home'], array_keys($data));
+        $this->assertSame(['identity', 'contact', 'seo', 'platform', 'announcement', 'home', 'navigation', 'messaging', 'privacy'], array_keys($data));
         $this->assertSame(['home', 'products', 'about', 'contact', 'faq'], array_keys($data['seo']['pages_display']));
     }
 
@@ -61,7 +65,7 @@ class StorefrontSettingsTest extends TestCase
             ->assertJsonPath('data.home.categories_section.title', 'Pharmacy Categories & Departments')
             ->assertJsonPath('data.home.offers_section.badge', 'Up to 35% OFF')
             ->assertJsonPath('data.home.products_section.cta_label', 'View All Products');
-        $this->assertSame(['hero', 'hero_image_url', 'prescription_banner', 'trust_features', 'about', 'about_image_url', 'categories_section', 'offers_section', 'products_section'], array_keys($en->json('data.home')));
+        $this->assertSame(['hero', 'hero_image_url', 'prescription_banner', 'trust_features', 'about', 'about_image_url', 'categories_section', 'offers_section', 'products_section', 'sections_order'], array_keys($en->json('data.home')));
 
         $this->withHeaders(['Accept-Language' => 'ar'])->getJson(self::URL)
             ->assertJsonPath('data.home.hero.title_line1', 'صحتك وسلامة عائلتك');
@@ -132,7 +136,7 @@ class StorefrontSettingsTest extends TestCase
         $cold = $count();
         $warm = $count();
 
-        $this->assertLessThanOrEqual(4, $cold, "cold settings payload used {$cold} queries");
+        $this->assertLessThanOrEqual(6, $cold, "cold settings payload used {$cold} queries");
         $this->assertSame(0, $warm, "warm settings payload used {$warm} queries");
     }
 
@@ -248,6 +252,22 @@ class StorefrontSettingsTest extends TestCase
     public function test_empty_public_social_map_is_a_json_object(): void
     {
         $this->assertStringContainsString('"social":{}', $this->getJson(self::URL)->getContent());
+    }
+
+    public function test_a_serializing_cache_store_serves_the_same_payload_cold_and_warm(): void
+    {
+        // Production caches in a serializing store (database); the array store used by tests hides unserialize issues.
+        config(['cache.default' => 'database']);
+        Cache::forgetDriver('database');
+        Cache::store('database')->flush();
+
+        $cold = $this->getJson(self::URL)->assertOk();
+        $warm = $this->getJson(self::URL)->assertOk();
+
+        $this->assertStringContainsString('"social":{}', $warm->getContent());
+        $this->assertStringNotContainsString('__PHP_Incomplete_Class', $warm->getContent());
+        $this->assertSame($cold->getContent(), $warm->getContent());
+        $this->assertSame($cold->headers->get('ETag'), $warm->headers->get('ETag'), 'a stable ETag needs a stable body');
     }
 
     public function test_reseeding_keeps_admin_edits(): void

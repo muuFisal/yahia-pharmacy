@@ -37,14 +37,21 @@ describe('AnnouncementBar', () => {
     expect(container.querySelector('.announcement-marquee')).toBeNull()
   })
 
-  it('falls_back_to_translated_texts', () => {
+  it('renders_nothing_without_settings', () => {
     const { container } = renderWithProviders(<AnnouncementBar />, { settings: null })
-    expect(container.textContent).toContain('\u{1F48A}')
+    expect(container.querySelector('.announcement-marquee')).toBeNull()
+    expect(container.querySelectorAll('a')).toHaveLength(0)
+  })
+
+  it('renders_nothing_when_the_backend_did_not_say_enabled', () => {
+    const { container } = renderWithProviders(<AnnouncementBar />, { settings: { announcementItems: ['Offer'] } })
+    expect(container.querySelector('.announcement-marquee')).toBeNull()
+    expect(container.textContent).not.toContain('Offer')
   })
 
   it('drops_javascript_social_link', () => {
     const { container } = renderWithProviders(<AnnouncementBar />, {
-      settings: { socialLinks: { facebook: 'javascript:alert(1)', instagram: 'https://instagram.com/x' } },
+      settings: { announcementEnabled: true, announcementItems: ['Offer'], socialLinks: { facebook: 'javascript:alert(1)', instagram: 'https://instagram.com/x' } },
     })
     const hrefs = Array.from(container.querySelectorAll('a')).map((a) => a.getAttribute('href'))
     expect(hrefs).not.toContain('javascript:alert(1)')
@@ -53,7 +60,7 @@ describe('AnnouncementBar', () => {
 
   it('external_links_have_noopener', () => {
     const { container } = renderWithProviders(<AnnouncementBar />, {
-      settings: { socialLinks: { instagram: 'https://instagram.com/x', whatsapp: '01012345678' } },
+      settings: { announcementEnabled: true, announcementItems: ['Offer'], socialLinks: { instagram: 'https://instagram.com/x', whatsapp: '01012345678' } },
     })
     const anchors = container.querySelectorAll('a')
     expect(anchors.length).toBe(2)

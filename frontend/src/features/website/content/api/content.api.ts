@@ -1,7 +1,7 @@
 import { apiClient, API_ENDPOINTS } from '@/lib/api'
 import { toApiError } from '@/lib/api/errors'
 import type { ApiResponse } from '@/types/api'
-import type { ContentPageData, FaqGroup, PageLink } from './content.types'
+import type { ContentPageData, FaqGroup } from './content.types'
 
 async function read<T>(url: string, signal?: AbortSignal, language?: string): Promise<T> {
   try {
@@ -16,9 +16,7 @@ async function read<T>(url: string, signal?: AbortSignal, language?: string): Pr
 }
 
 export const contentApi = {
-  /** `language` pins the response locale (a footer fetched before a language switch must not be reused). */
-  pageLinks: (signal?: AbortSignal, language?: string): Promise<PageLink[]> =>
-    read<PageLink[]>(API_ENDPOINTS.STOREFRONT.PAGES, signal, language),
+  /** `language` pins the response locale (a response fetched before a language switch must not be reused). */
   page: (slug: string, signal?: AbortSignal, language?: string): Promise<ContentPageData> =>
     read<ContentPageData>(API_ENDPOINTS.STOREFRONT.PAGE(slug), signal, language),
   faqs: (signal?: AbortSignal, language?: string): Promise<FaqGroup[]> =>

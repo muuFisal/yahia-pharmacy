@@ -203,7 +203,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           <button
             type="button"
             onClick={() => executeCommand('undo')}
-            disabled={isHtmlMode}
+            disabled={disabled || isHtmlMode}
             className="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface disabled:opacity-40 disabled:hover:bg-transparent transition-all cursor-pointer"
             title={labels.undo}
           >
@@ -212,7 +212,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           <button
             type="button"
             onClick={() => executeCommand('redo')}
-            disabled={isHtmlMode}
+            disabled={disabled || isHtmlMode}
             className="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface disabled:opacity-40 disabled:hover:bg-transparent transition-all cursor-pointer"
             title={labels.redo}
           >
@@ -224,8 +224,8 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           {/* Heading Dropdown */}
           <select
             onChange={(e) => executeCommand('formatBlock', e.target.value)}
-            disabled={isHtmlMode}
-            className="h-8 px-2 text-xs font-bold rounded-lg border border-outline-variant/20 bg-surface text-on-surface-variant outline-none focus:border-primary disabled:opacity-40 cursor-pointer"
+            disabled={disabled || isHtmlMode}
+            className="h-8 px-2 text-xs font-bold rounded-lg border border-outline-variant/20 bg-surface text-on-surface-variant outline-hidden focus:border-primary disabled:opacity-40 cursor-pointer"
             defaultValue="<p>"
             title={labels.formatting}
           >
@@ -240,7 +240,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           <button
             type="button"
             onClick={() => executeCommand('bold')}
-            disabled={isHtmlMode}
+            disabled={disabled || isHtmlMode}
             className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
               activeStyles.bold 
                 ? 'bg-primary/10 text-primary font-bold' 
@@ -253,7 +253,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           <button
             type="button"
             onClick={() => executeCommand('italic')}
-            disabled={isHtmlMode}
+            disabled={disabled || isHtmlMode}
             className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
               activeStyles.italic 
                 ? 'bg-primary/10 text-primary' 
@@ -266,7 +266,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           <button
             type="button"
             onClick={() => executeCommand('underline')}
-            disabled={isHtmlMode}
+            disabled={disabled || isHtmlMode}
             className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
               activeStyles.underline 
                 ? 'bg-primary/10 text-primary' 
@@ -282,7 +282,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           <button
             type="button"
             onClick={() => executeCommand('insertUnorderedList')}
-            disabled={isHtmlMode}
+            disabled={disabled || isHtmlMode}
             className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
               activeStyles.insertUnorderedList 
                 ? 'bg-primary/10 text-primary' 
@@ -295,7 +295,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           <button
             type="button"
             onClick={() => executeCommand('insertOrderedList')}
-            disabled={isHtmlMode}
+            disabled={disabled || isHtmlMode}
             className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
               activeStyles.insertOrderedList 
                 ? 'bg-primary/10 text-primary' 
@@ -312,7 +312,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           <button
             type="button"
             onClick={openLinkModal}
-            disabled={isHtmlMode}
+            disabled={disabled || isHtmlMode}
             className="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface disabled:opacity-40 transition-all cursor-pointer"
             title={labels.insertLink}
           >
@@ -321,7 +321,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           <button
             type="button"
             onClick={() => executeCommand('unlink')}
-            disabled={isHtmlMode}
+            disabled={disabled || isHtmlMode}
             className="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface disabled:opacity-40 transition-all cursor-pointer"
             title={labels.removeLink}
           >
@@ -332,7 +332,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           <button
             type="button"
             onClick={() => executeCommand('removeFormat')}
-            disabled={isHtmlMode}
+            disabled={disabled || isHtmlMode}
             className="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface disabled:opacity-40 transition-all cursor-pointer"
             title={labels.clearFormat}
           >
@@ -345,6 +345,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           <button
             type="button"
             onClick={toggleHtmlMode}
+            disabled={disabled}
             className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
               isHtmlMode 
                 ? 'bg-primary/15 text-primary' 
@@ -363,7 +364,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
               value={value}
               onChange={handleHtmlChange}
               disabled={disabled}
-              className="w-full min-h-[220px] p-4 outline-none bg-code-surface text-on-code-surface font-mono text-xs leading-relaxed border-0"
+              className="w-full min-h-[220px] p-4 outline-hidden bg-code-surface text-on-code-surface font-mono text-xs leading-relaxed border-0"
               style={{ direction: 'ltr' }}
               placeholder={t('common:editor.rawHtmlPlaceholder')}
             />
@@ -376,7 +377,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
               onKeyUp={updateToolbarStates}
               onMouseUp={updateToolbarStates}
               dir={dir}
-              className={`w-full min-h-[220px] p-4 outline-none text-on-surface text-sm leading-relaxed prose prose-sm max-w-none focus:prose-headings:text-primary dark:prose-invert overflow-y-auto ${
+              className={`w-full min-h-[220px] p-4 outline-hidden text-on-surface text-sm leading-relaxed prose prose-sm max-w-none focus:prose-headings:text-primary dark:prose-invert overflow-y-auto ${
                 disabled ? 'bg-wash-surface-faint dark:bg-wash-surface-faint cursor-not-allowed opacity-80' : ''
               }`}
               style={{

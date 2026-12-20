@@ -186,8 +186,11 @@ class OrderModelTest extends TestCase
         $this->assertSame('نسبة مئوية', DiscountType::Percent->label('ar'));
     }
 
-    public function test_business_timezone_config_defaults_to_cairo(): void
+    public function test_business_timezone_has_no_client_default_in_code(): void
     {
-        $this->assertSame('Africa/Cairo', config('app.business_timezone'));
+        $config = (string) file_get_contents(config_path('app.php'));
+
+        $this->assertStringNotContainsString('Africa/Cairo', $config);
+        $this->assertStringContainsString("env('APP_BUSINESS_TIMEZONE')", $config);
     }
 }

@@ -6,10 +6,12 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
 use RuntimeException;
+use Throwable;
 
 class ImageManager
 {
-    private const ALLOWED_EXTENSIONS = ['png', 'jpg', 'webp', 'ico', 'gif'];
+    /** Mirrors the upload FormRequests (jpg, png, webp; ico for the favicon): nothing else reaches the disk. */
+    private const ALLOWED_EXTENSIONS = ['png', 'jpg', 'webp', 'ico'];
 
     public function upload(string $directory, UploadedFile $file): string
     {
@@ -33,11 +35,18 @@ class ImageManager
         return $path;
     }
 
-    /** Uploads the new file first, then removes the old one. */
+    /** Uploads the new file first, then removes the old one; if the old one cannot be removed, the new one is not orphaned. */
     public function replace(?string $oldPath, string $directory, UploadedFile $file): string
     {
         $new = $this->upload($directory, $file);
-        $this->delete($oldPath);
+
+        try {
+            $this->delete($oldPath);
+        } catch (Throwable $e) {
+            $this->delete($new);
+
+            throw $e;
+        }
 
         return $new;
     }

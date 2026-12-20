@@ -19,6 +19,11 @@ describe('badgeLabel', () => {
     expect(label).toContain('20')
   })
 
+  it('labels an offer whose discount rounds to 0% as an offer (never 0% OFF, never no badge)', () => {
+    expect(badgeLabel(card({ is_offer: true, discount_percent: 0, compare_at_price: '10.04' }), t)).toBe(t('products:badge.offer'))
+    expect(badgeLabel(card({ is_offer: true, discount_percent: null, badge: 'new' }), t)).toBe(t('products:badge.offer'))
+  })
+
   it('prefers best seller over new', () => {
     expect(badgeLabel(card({ badge: 'best_seller' }), t)).toBe(t('products:badge.bestSeller'))
     expect(badgeLabel(card({ badge: 'new' }), t)).toBe(t('products:badge.new'))

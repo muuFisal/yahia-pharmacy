@@ -5,6 +5,7 @@ namespace App\Repositories\Staff;
 use App\Models\Language;
 use App\Models\Permission;
 use App\Models\Role;
+use App\Repositories\Concerns\SearchesTranslations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -12,17 +13,19 @@ use Illuminate\Pagination\LengthAwarePaginator;
 /** Reads eager-load `permissions` and count the (non-trashed) admins, so roles with many permissions stay flat. */
 class RoleRepository
 {
+    use SearchesTranslations;
+
     /** @param  array{search?: string|null, status?: string|null}  $filters */
     public function paginate(array $filters, int $perPage): LengthAwarePaginator
     {
         return $this->query()
             ->when(($filters['status'] ?? 'active') === 'trashed', fn (Builder $q) => $q->onlyTrashed())
             ->when(filled($filters['search'] ?? null), function (Builder $q) use ($filters): void {
-                $term = '%'.addcslashes((string) $filters['search'], '%_\\').'%';
+                $term = self::likeTerm((string) $filters['search']);
                 $q->where(function (Builder $w) use ($term): void {
                     $w->where('name', 'like', $term);
                     foreach (Language::getActiveCodes() as $code) {
-                        $w->orWhere("display_name->{$code}", 'like', $term);
+                        self::orWhereTranslationLike($w, 'display_name', $code, $term);
                     }
                 });
             })

@@ -1,30 +1,27 @@
 import React from 'react';
-import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useBranding } from '../../hooks/useBranding';
-import { safeExternalUrl } from '../../lib/safeUrl';
+import { safeHttpsUrl } from '../../lib/safeUrl';
 import { toWhatsAppHref } from '../../lib/whatsapp';
 
 export const AnnouncementBar: React.FC = () => {
-  const { t } = useTranslation();
   const { language } = useLanguage();
   const isRTL = language === 'ar';
   
   const { settings } = useBranding();
   const socialLinks = settings?.socialLinks;
-  const facebookUrl = safeExternalUrl(socialLinks?.facebook);
+  const facebookUrl = safeHttpsUrl(socialLinks?.facebook);
   const whatsappUrl = toWhatsAppHref(socialLinks?.whatsapp);
-  const instagramUrl = safeExternalUrl(socialLinks?.instagram);
-  const youtubeUrl = safeExternalUrl(socialLinks?.youtube);
-  const tiktokUrl = safeExternalUrl(socialLinks?.tiktok);
-  const xUrl = safeExternalUrl(socialLinks?.xUrl);
-  const linkedinUrl = safeExternalUrl(socialLinks?.linkedin);
+  const instagramUrl = safeHttpsUrl(socialLinks?.instagram);
+  const youtubeUrl = safeHttpsUrl(socialLinks?.youtube);
+  const tiktokUrl = safeHttpsUrl(socialLinks?.tiktok);
+  const xUrl = safeHttpsUrl(socialLinks?.xUrl);
+  const linkedinUrl = safeHttpsUrl(socialLinks?.linkedin);
 
   // Plain text only: announcement items are rendered as text nodes, never as HTML.
-  // Backend says "disabled" -> no bar. Backend silent (offline/older API) -> the built-in defaults.
-  const defaults = t('announcement.texts', { returnObjects: true }) as string[];
-  const items = settings?.announcementEnabled === undefined ? defaults : settings.announcementItems ?? [];
-  if (settings?.announcementEnabled === false || items.length === 0) return null;
+  // Settings copy only: disabled, no items, or no settings (offline/older API) -> no bar.
+  const items = settings?.announcementItems ?? [];
+  if (settings?.announcementEnabled !== true || items.length === 0) return null;
   const marqueeText = items.join('   •   ');
 
   return (

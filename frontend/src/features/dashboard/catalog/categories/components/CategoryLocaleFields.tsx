@@ -1,3 +1,4 @@
+import type { ApiError } from '@/lib/api/errors';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/Input/Input';
@@ -16,7 +17,8 @@ interface Props {
   locales: readonly LocaleInfo[];
   fieldError: (name: string) => string | undefined;
   /** The failed-submit error object; a new identity means a new failed submit. */
-  submitError: unknown;
+  /** The last failed submit: a new error object makes the tabs jump to the first locale with an error. */
+  submitError: ApiError | null;
 }
 
 /** One tab per active locale with that locale's name and plain-text description. */
@@ -28,7 +30,7 @@ export const CategoryLocaleFields: React.FC<Props> = ({ values, onChange, locale
 
   return (
     <div className="flex flex-col gap-4">
-      <LocaleTabs locales={locales} active={locale.code} onChange={setActive} hasError={hasError} label={t('catalog.categories.localeTabs')} />
+      <LocaleTabs locales={locales} active={locale.code} onChange={setActive} hasError={hasError} label={t('catalog.categories.localeTabs')}>
       <Input
         key={`name-${locale.code}`}
         label={`${t('catalog.categories.form.name')} (${locale.nativeName})`}
@@ -50,6 +52,7 @@ export const CategoryLocaleFields: React.FC<Props> = ({ values, onChange, locale
         textarea
         rows={4}
       />
+      </LocaleTabs>
     </div>
   );
 };

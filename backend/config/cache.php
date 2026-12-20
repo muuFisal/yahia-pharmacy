@@ -131,6 +131,8 @@ return [
     |
     */
 
-    'serializable_classes' => false,
+    // stdClass only: the public settings payload keeps empty key=>value maps as JSON objects ({}), and an inert
+    // stdClass carries no gadget-chain risk. Without it a warm cache served "__PHP_Incomplete_Class_Name" keys.
+    'serializable_classes' => [stdClass::class],
 
 ];

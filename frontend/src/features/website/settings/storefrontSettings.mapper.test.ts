@@ -122,4 +122,143 @@ describe('mapStorefrontSettings', () => {
     expect(s.seo?.pages).toEqual({})
     expect(s.defaultDeliveryFee).toBeUndefined()
   })
+
+  it('maps_the_phase6_identity_contact_and_platform_keys', () => {
+    const s = mapStorefrontSettings({
+      identity: { logo_icon_url: 'https://cdn.test/i.png', footer_credit_display: 'Credit' },
+      contact: {
+        page_title_display: 'Title',
+        page_subtitle_display: 'Sub',
+        whatsapp_card_title_display: 'Card',
+        whatsapp_card_subtitle_display: '',
+      },
+      platform: {
+        currency_code: 'EGP',
+        business_timezone: 'Africa/Cairo',
+        delivery_note_display: 'Delivery',
+        estimate_note_display: 'Estimate',
+        stock_label_display: 'Stock',
+      },
+    })
+    expect(s).toMatchObject({
+      logoIcon: 'https://cdn.test/i.png',
+      footerCredit: 'Credit',
+      contactPage: { title: 'Title', subtitle: 'Sub', whatsappCardTitle: 'Card', whatsappCardSubtitle: undefined },
+      currencyCode: 'EGP',
+      businessTimezone: 'Africa/Cairo',
+      deliveryNote: 'Delivery',
+      estimateNote: 'Estimate',
+      stockLabel: 'Stock',
+    })
+    expect(mapStorefrontSettings({ platform: { currency_code: 'egp' } }).currencyCode).toBeUndefined()
+  })
+
+  it('maps_menus_dropping_unsafe_or_incomplete_links_and_empty_columns', () => {
+    const link = (label: string | null, type: string, href: string | null) => ({ label, type, value: href, href, icon: 'home' })
+    const s = mapStorefrontSettings({
+      navigation: {
+        header_links: {
+          visible: true,
+          items: [
+            link('Home', 'route', '/'),
+            link('Out', 'url', 'https://partner.example.org'),
+            link('Http', 'url', 'http://partner.example.org'),
+            link('Js', 'url', 'javascript:alert(1)'),
+            link('Protocol relative', 'route', '//evil.example.org'),
+            link('Odd type', 'mailto', '/x'),
+            link(null, 'route', '/products'),
+            link('No href', 'page', null),
+          ],
+        },
+        footer_columns: {
+          visible: true,
+          items: [
+            { title: 'Help', links: [link('Privacy', 'page', '/privacy')] },
+            { title: 'Dead', links: [link('Js', 'url', 'javascript:x')] },
+            { title: 'Empty', links: [] },
+          ],
+        },
+      },
+    })
+    expect(s.navigation?.headerLinks).toEqual([
+      { label: 'Home', type: 'route', href: '/', icon: 'home' },
+      { label: 'Out', type: 'url', href: 'https://partner.example.org', icon: 'home' },
+    ])
+    expect(s.navigation?.footerColumns).toEqual([
+      { title: 'Help', links: [{ label: 'Privacy', type: 'page', href: '/privacy', icon: 'home' }] },
+    ])
+  })
+
+  it('hides_a_menu_marked_invisible', () => {
+    const s = mapStorefrontSettings({
+      navigation: {
+        header_links: { visible: false, items: [{ label: 'Home', type: 'route', href: '/' }] },
+        footer_columns: { visible: false, items: [{ title: 'Help', links: [{ label: 'FAQ', type: 'route', href: '/faq' }] }] },
+      },
+    })
+    expect(s.navigation).toEqual({ headerLinks: [], footerColumns: [] })
+  })
+
+  it('maps_messaging_templates_and_blank_ones_as_missing', () => {
+    const s = mapStorefrontSettings({
+      messaging: {
+        prescription_message_display: 'Rx {brand}',
+        consultation_message_display: '  ',
+        contact_greeting_display: 'Hi {brand} {name}',
+        order_greeting_display: 'Order {number}',
+        order_prescription_line_display: 'Rx line',
+        floating_label_display: 'Chat',
+      },
+    })
+    expect(s.messaging).toEqual({
+      prescription: 'Rx {brand}',
+      consultation: undefined,
+      contactGreeting: 'Hi {brand} {name}',
+      orderGreeting: 'Order {number}',
+      orderPrescriptionLine: 'Rx line',
+      floatingLabel: 'Chat',
+    })
+    expect(mapStorefrontSettings({}).messaging).toBeUndefined()
+    expect(mapStorefrontSettings({}).navigation).toBeUndefined()
+  })
+
+  it('maps_the_home_order_limits_and_sort', () => {
+    const s = mapStorefrontSettings({
+      home: {
+        sections_order: ['about', 'hero', 'about', 'nope', 7],
+        offers_section: { visible: true, limit: 12 },
+        products_section: { visible: true, limit: 0, sort: 'newest' },
+      },
+    })
+    expect(s.home?.sectionsOrder).toEqual([
+      'about', 'hero', 'categories_section', 'offers_section', 'prescription_banner', 'products_section', 'trust_features',
+    ])
+    expect(s.home?.offersSection?.limit).toBe(12)
+    expect(s.home?.productsSection).toMatchObject({ limit: undefined, sort: 'newest' })
+  })
+
+  it('maps_the_privacy_group', () => {
+    expect(
+      mapStorefrontSettings({
+        privacy: {
+          consent_enabled: true,
+          consent_text_display: ' We measure visits. ',
+          accept_label_display: 'OK',
+          decline_label_display: '',
+          policy_page: 'privacy-policy',
+          policy_path: '/privacy',
+        },
+      }).privacy,
+    ).toEqual({ consentEnabled: true, text: 'We measure visits.', acceptLabel: 'OK', declineLabel: undefined, policyPath: '/privacy' })
+    expect(mapStorefrontSettings({}).privacy).toBeUndefined()
+    expect(mapStorefrontSettings({ privacy: { consent_enabled: 'yes' as unknown as boolean } }).privacy?.consentEnabled).toBe(false)
+  })
+
+  it.each(['//evil.test/x', '/\\evil', 'https://evil.test', 'javascript:alert(1)', null])(
+    'drops_an_unsafe_policy_path %j',
+    (policyPath) => {
+      expect(mapStorefrontSettings({ privacy: { consent_enabled: true, policy_path: policyPath } }).privacy?.policyPath)
+        .toBeUndefined()
+    },
+  )
 })

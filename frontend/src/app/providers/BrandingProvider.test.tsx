@@ -72,12 +72,82 @@ describe('BrandingProvider', () => {
     expect(document.documentElement.style.getPropertyValue('--primary-rgb')).toBe('17, 34, 51')
   })
 
-  it('uses_cache_within_ttl_without_fetch', async () => {
+  it('paints_from_a_fresh_cache_and_still_revalidates_in_the_background', async () => {
     seedCache({ brandName: 'Cached Pharma' }, HOUR)
-    renderBranding()
-    await waitFor(() => expect(screen.getByTestId('brand')).toHaveTextContent('Cached Pharma'))
-    expect(getMock).not.toHaveBeenCalled()
+    apiReturns({ identity: { brand_name_display: 'Cached Pharma' } })
+    const onPendingChange = vi.fn()
+    render(
+      <LanguageProvider>
+        <ThemeProvider>
+          <BrandingProvider onPendingChange={onPendingChange}>
+            <BrandProbe />
+          </BrandingProvider>
+        </ThemeProvider>
+      </LanguageProvider>,
+    )
+    // The cached copy paints on the first render; the revalidation never blocks it.
     expect(screen.getByTestId('brand')).toHaveTextContent('Cached Pharma')
+    expect(onPendingChange).not.toHaveBeenCalledWith(true)
+    await waitFor(() => expect(getMock).toHaveBeenCalledTimes(1))
+    expect(getMock.mock.calls[0][1].headers['Accept-Language']).toBe('ar')
+    expect(screen.getByTestId('brand')).toHaveTextContent('Cached Pharma')
+  })
+
+  it('a_changed_payload_replaces_the_fresh_cached_copy', async () => {
+    seedCache({ brandName: 'Old Pharma' }, HOUR)
+    apiReturns({ identity: { brand_name_display: 'Renamed Pharma' } })
+    renderBranding()
+    expect(screen.getByTestId('brand')).toHaveTextContent('Old Pharma')
+    await waitFor(() => expect(screen.getByTestId('brand')).toHaveTextContent('Renamed Pharma'))
+    expect(JSON.parse(localStorage.getItem(settingsKey('ar')) ?? '{}').brandName).toBe('Renamed Pharma')
+  })
+
+  it('a_failed_revalidation_keeps_the_cached_copy', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    seedCache({ brandName: 'Cached Pharma' }, HOUR)
+    getMock.mockRejectedValue(new Error('network down'))
+    renderBranding()
+    await waitFor(() => expect(getMock).toHaveBeenCalledTimes(1))
+    await act(async () => {})
+    expect(screen.getByTestId('brand')).toHaveTextContent('Cached Pharma')
+    expect(JSON.parse(localStorage.getItem(settingsKey('ar')) ?? '{}').brandName).toBe('Cached Pharma')
+  })
+
+  it('a_late_background_revalidation_never_overwrites_a_newer_refresh', async () => {
+    seedCache({ brandName: 'Cached Pharma' }, HOUR)
+    let releaseMount: (() => void) | null = null
+    const body = (name: string) => ({ data: { status: true, message: '', data: { identity: { brand_name_display: name } } } })
+    getMock
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            releaseMount = () => resolve(body('Before save'))
+          }),
+      )
+      .mockImplementationOnce(() => Promise.resolve(body('After save')))
+    function Refresher() {
+      const { refreshSettings } = useBranding()
+      return <button onClick={() => void refreshSettings()}>refresh</button>
+    }
+    render(
+      <LanguageProvider>
+        <ThemeProvider>
+          <BrandingProvider onPendingChange={() => {}}>
+            <BrandProbe />
+            <Refresher />
+          </BrandingProvider>
+        </ThemeProvider>
+      </LanguageProvider>,
+    )
+    await act(async () => {
+      fireEvent.click(screen.getByText('refresh'))
+    })
+    await waitFor(() => expect(screen.getByTestId('brand')).toHaveTextContent('After save'))
+    await act(async () => {
+      releaseMount?.()
+    })
+    expect(screen.getByTestId('brand')).toHaveTextContent('After save')
+    expect(JSON.parse(localStorage.getItem(settingsKey('ar')) ?? '{}').brandName).toBe('After save')
   })
 
   it('refetches_after_ttl', async () => {
@@ -143,21 +213,33 @@ describe('BrandingProvider', () => {
     expect(JSON.parse(localStorage.getItem(settingsKey('en')) ?? '{}').brandName).toBe('Yahia Pharmacy')
   })
 
-  it('uses_the_cached_copy_of_the_new_language_without_fetching', async () => {
+  it('paints_the_cached_copy_of_the_new_language_and_revalidates_it', async () => {
     seedCache({ brandName: 'Cached AR' }, HOUR, 'ar')
     seedCache({ brandName: 'Cached EN' }, HOUR, 'en')
+    getMock.mockImplementation((_url: string, config?: { headers?: Record<string, string> }) =>
+      Promise.resolve({
+        data: {
+          status: true,
+          message: '',
+          data: { identity: { brand_name_display: config?.headers?.['Accept-Language'] === 'en' ? 'Cached EN' : 'Cached AR' } },
+        },
+      }),
+    )
     renderBranding()
     expect(screen.getByTestId('brand')).toHaveTextContent('Cached AR')
     await act(async () => {
       fireEvent.click(screen.getByText('to-en'))
     })
-    await waitFor(() => expect(screen.getByTestId('brand')).toHaveTextContent('Cached EN'))
-    expect(getMock).not.toHaveBeenCalled()
+    expect(screen.getByTestId('brand')).toHaveTextContent('Cached EN')
+    await waitFor(() => expect(getMock).toHaveBeenCalledTimes(2))
+    expect(getMock.mock.calls[1][1].headers['Accept-Language']).toBe('en')
   })
 
   it('refreshSettings_drops_the_cache_and_applies_the_new_values', async () => {
     seedCache({ brandName: 'Old Pharma' }, HOUR)
-    apiReturns({ identity: { brand_name_display: 'New Pharma' } })
+    getMock
+      .mockResolvedValueOnce({ data: { success: true, message: '', data: { identity: { brand_name_display: 'Old Pharma' } } } })
+      .mockResolvedValue({ data: { success: true, message: '', data: { identity: { brand_name_display: 'New Pharma' } } } })
     function Refresher() {
       const { refreshSettings } = useBranding()
       return <button onClick={() => void refreshSettings()}>refresh</button>
@@ -173,11 +255,63 @@ describe('BrandingProvider', () => {
       </LanguageProvider>,
     )
     expect(screen.getByTestId('brand')).toHaveTextContent('Old Pharma')
-    expect(getMock).not.toHaveBeenCalled()
+    await waitFor(() => expect(getMock).toHaveBeenCalledTimes(1))
+    expect(screen.getByTestId('brand')).toHaveTextContent('Old Pharma')
     await act(async () => {
       fireEvent.click(screen.getByText('refresh'))
     })
     await waitFor(() => expect(screen.getByTestId('brand')).toHaveTextContent('New Pharma'))
-    expect(getMock).toHaveBeenCalledTimes(1)
+    expect(getMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('refreshSettings_drops_the_other_language_in_memory_copy_so_a_switch_never_shows_pre_save_values', async () => {
+    let releaseAr: (() => void) | null = null
+    let arCalls = 0
+    getMock.mockImplementation((_url: string, config?: { headers?: Record<string, string> }) => {
+      const lng = config?.headers?.['Accept-Language']
+      const body = (name: string) => ({ data: { status: true, message: '', data: { identity: { brand_name_display: name } } } })
+      if (lng === 'en') return Promise.resolve(body('EN saved'))
+      arCalls += 1
+      if (arCalls === 1) return Promise.resolve(body('AR before save'))
+      return new Promise((resolve) => {
+        releaseAr = () => resolve(body('AR after save'))
+      })
+    })
+    function Controls() {
+      const { refreshSettings } = useBranding()
+      const { setLanguage } = useLanguage()
+      return (
+        <>
+          <button onClick={() => void refreshSettings()}>refresh</button>
+          <button onClick={() => setLanguage('ar')}>to-ar</button>
+        </>
+      )
+    }
+    render(
+      <LanguageProvider>
+        <ThemeProvider>
+          <BrandingProvider onPendingChange={() => {}}>
+            <BrandProbe />
+            <Controls />
+          </BrandingProvider>
+        </ThemeProvider>
+      </LanguageProvider>,
+    )
+    await waitFor(() => expect(screen.getByTestId('brand')).toHaveTextContent('AR before save'))
+    await act(async () => {
+      fireEvent.click(screen.getByText('to-en'))
+    })
+    await waitFor(() => expect(screen.getByTestId('brand')).toHaveTextContent('EN saved'))
+    await act(async () => {
+      fireEvent.click(screen.getByText('refresh'))
+    })
+    await act(async () => {
+      fireEvent.click(screen.getByText('to-ar'))
+    })
+    expect(screen.getByTestId('brand')).not.toHaveTextContent('AR before save')
+    await act(async () => {
+      releaseAr?.()
+    })
+    await waitFor(() => expect(screen.getByTestId('brand')).toHaveTextContent('AR after save'))
   })
 })

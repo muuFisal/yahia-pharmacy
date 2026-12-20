@@ -9,7 +9,7 @@ import { useDebounce } from '@/hooks/useDebounce';
 import { useRecordList } from '@/hooks/useRecordList';
 import { useOrderMoney } from '@/features/dashboard/orders/lib/formatOrderMoney';
 import { customersApi } from '../api/customers.api';
-import type { CustomerListItem, CustomerSortKey, SortDirection } from '../api/customers.types';
+import { DESC_FIRST_SORT_KEYS, type CustomerListItem, type CustomerSortKey, type SortDirection } from '../api/customers.types';
 import { CustomersTable } from '../components/CustomersTable';
 
 export const CustomersListPage: React.FC = () => {
@@ -23,9 +23,12 @@ export const CustomersListPage: React.FC = () => {
   // Customers have no trash: the hook's active/trashed scope is unused. Changing search or sort returns to page 1.
   const list = useRecordList<CustomerListItem, typeof query>(({ page, status: _scope, ...filters }) => customersApi.list({ page, filters }), query);
 
-  // First click on a column sorts ascending; clicking the active column flips the direction.
+  // First click: text columns ascending, numeric / date columns descending. Clicking the active column flips it.
   const onSort = (key: CustomerSortKey): void =>
-    setSort((current) => ({ key, direction: current.key === key && current.direction === 'asc' ? 'desc' : 'asc' }));
+    setSort((current) => {
+      if (current.key === key) return { key, direction: current.direction === 'asc' ? 'desc' : 'asc' };
+      return { key, direction: DESC_FIRST_SORT_KEYS.includes(key) ? 'desc' : 'asc' };
+    });
 
   return (
     <div className="flex flex-col gap-4">

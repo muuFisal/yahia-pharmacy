@@ -1,7 +1,8 @@
 import { normalizeDigits } from '../digits'
 
-// At most 13 whole digits keeps cents below Number.MAX_SAFE_INTEGER (9.007e15).
-const DECIMAL = /^\d{1,13}(\.\d{1,2})?$/
+// Parity with the backend money columns: decimal(12,2) on orders = at most 10 whole digits (products use
+// decimal(10,2), already within this). It also keeps cents far below Number.MAX_SAFE_INTEGER.
+const DECIMAL = /^\d{1,10}(\.\d{1,2})?$/
 
 /** Arabic-Indic (U+0660-0669) and Persian (U+06F0-06F9) digits plus the Arabic decimal separator (U+066B) become plain ASCII. */
 export function normalizeAmount(amount: string): string {

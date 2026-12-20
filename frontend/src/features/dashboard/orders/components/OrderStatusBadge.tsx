@@ -16,7 +16,7 @@ export const OrderStatusBadge: React.FC<{ status: OrderStatusValue; className?: 
   return (
     <span
       data-testid={`order-status-${status}`}
-      className={cn('inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold shadow-sm', TONES[status], className)}
+      className={cn('inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold shadow-xs', TONES[status], className)}
     >
       {t(`orders.status.${status}`)}
     </span>

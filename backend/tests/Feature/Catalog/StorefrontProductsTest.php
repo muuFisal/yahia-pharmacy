@@ -290,6 +290,103 @@ class StorefrontProductsTest extends TestCase
         $this->assertStringContainsString('"min":"45.50"', $response->getContent());
     }
 
+    /** Two categories with different products, plus hidden rows that must never count. */
+    private function facetCatalog(): void
+    {
+        $skin = Category::factory()->create(['slug' => 'skin']);
+        $kids = Category::factory()->create(['slug' => 'kids']);
+        $hidden = Category::factory()->create(['slug' => 'hidden', 'is_active' => false]);
+        $this->product(['price' => '40.00', 'dosage_form' => DosageForm::CreamOintment, 'target_group' => TargetGroup::Women, 'requires_prescription' => false], $skin);
+        $this->product(['price' => '90.50', 'compare_at_price' => '120.00', 'dosage_form' => DosageForm::CreamOintment, 'target_group' => TargetGroup::Everyone, 'requires_prescription' => false], $skin);
+        $this->product(['price' => '15.00', 'dosage_form' => DosageForm::SyrupLiquid, 'target_group' => TargetGroup::Children, 'requires_prescription' => true], $kids);
+        // Hidden: an inactive product in skin and any product of an inactive category.
+        $this->product(['price' => '1.00', 'dosage_form' => DosageForm::TabletsCapsules, 'target_group' => TargetGroup::Adults, 'requires_prescription' => true, 'is_active' => false], $skin);
+        $this->product(['price' => '999.00', 'dosage_form' => DosageForm::Supplements, 'target_group' => TargetGroup::Adults], $hidden);
+    }
+
+    public function test_facets_are_scoped_to_the_category_and_ignore_hidden_products(): void
+    {
+        $this->facetCatalog();
+
+        $this->getJson(self::FACETS.'?category=skin')->assertOk()
+            ->assertJsonPath('data.price', ['min' => '40.00', 'max' => '90.50'])
+            ->assertJsonPath('data.dosage_forms', [DosageForm::CreamOintment->value])
+            // Enum order, not insertion order.
+            ->assertJsonPath('data.target_groups', [TargetGroup::Everyone->value, TargetGroup::Women->value])
+            ->assertJsonPath('data.prescription', ['otc'])
+            ->assertJsonPath('data.offers', true);
+
+        $this->getJson(self::FACETS.'?category=kids')->assertOk()
+            ->assertJsonPath('data.dosage_forms', [DosageForm::SyrupLiquid->value])
+            ->assertJsonPath('data.prescription', ['rx'])
+            ->assertJsonPath('data.offers', false);
+
+        $all = $this->getJson(self::FACETS)->assertOk()->json('data');
+        $this->assertSame(['min' => '15.00', 'max' => '90.50'], $all['price']);
+        $this->assertNotContains(DosageForm::TabletsCapsules->value, $all['dosage_forms']);
+        $this->assertNotContains(DosageForm::Supplements->value, $all['dosage_forms']);
+        $this->assertSame(['otc', 'rx'], $all['prescription']);
+    }
+
+    public function test_no_offered_facet_option_yields_an_empty_product_list(): void
+    {
+        $this->facetCatalog();
+
+        foreach (['', 'skin', 'kids'] as $category) {
+            $scope = $category === '' ? '' : 'category='.$category.'&';
+            $facets = $this->getJson(self::FACETS.($category === '' ? '' : '?category='.$category))->assertOk()->json('data');
+            $queries = [];
+            foreach ($facets['dosage_forms'] as $form) {
+                $queries[] = 'dosage_form[]='.$form;
+            }
+            foreach ($facets['target_groups'] as $group) {
+                $queries[] = 'target_group[]='.$group;
+            }
+            foreach ($facets['prescription'] as $kind) {
+                $queries[] = 'prescription='.$kind;
+            }
+            if ($facets['offers']) {
+                $queries[] = 'offers=1';
+            }
+            $queries[] = 'min_price='.$facets['price']['min'].'&max_price='.$facets['price']['max'];
+            $this->assertNotEmpty($queries);
+            foreach ($queries as $query) {
+                $this->assertNotSame([], $this->slugs('?'.$scope.$query), "empty list for [{$category}] {$query}");
+            }
+        }
+    }
+
+    public function test_facets_for_an_unknown_category_offer_nothing_and_a_bad_scope_is_rejected(): void
+    {
+        $this->facetCatalog();
+
+        $this->getJson(self::FACETS.'?category=nope')->assertOk()
+            ->assertJsonPath('data.price', ['min' => null, 'max' => null])
+            ->assertJsonPath('data.dosage_forms', [])
+            ->assertJsonPath('data.target_groups', [])
+            ->assertJsonPath('data.prescription', [])
+            ->assertJsonPath('data.offers', false);
+        // The inactive category is not a scope either: nothing of it leaks.
+        $this->getJson(self::FACETS.'?category=hidden')->assertOk()->assertJsonPath('data.dosage_forms', []);
+        $this->getJson(self::FACETS.'?category='.str_repeat('a', 121))->assertStatus(422);
+        $this->getJson(self::FACETS.'?category[]=skin')->assertStatus(422);
+    }
+
+    public function test_facets_query_count_is_constant(): void
+    {
+        $this->facetCatalog();
+        $this->getJson(self::FACETS.'?category=skin');
+        [, $few] = $this->countQueries(fn () => $this->getJson(self::FACETS.'?category=skin')->assertOk());
+
+        $skin = Category::query()->where('slug', 'skin')->firstOrFail();
+        Product::factory()->count(30)->for($skin)->create(['dosage_form' => DosageForm::SyrupLiquid]);
+        [, $many] = $this->countQueries(fn () => $this->getJson(self::FACETS.'?category=skin')->assertOk());
+
+        $this->assertSame($few, $many);
+        // One aggregate row + one DISTINCT per enum column.
+        $this->assertLessThanOrEqual(3, $many);
+    }
+
     public function test_list_query_count_is_constant(): void
     {
         Product::factory()->count(14)->for(Category::factory())->create();

@@ -2,24 +2,18 @@
 <html lang="ar" dir="rtl" class="light">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="shortcut icon" href="/favicon.ico" />
-    <link rel="apple-touch-icon" href="/logo-icon.png" />
+    <!-- Neutral generic icon; the client favicon and touch icon are injected from the settings by the server head. -->
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Pre-paint theme (dark first frame). External + render-blocking so a strict CSP needs only script-src 'self'. -->
+    <script src="/theme-init.js"></script>
     <!--seo:start-->
-    <meta name="description" content="رعاية صيدلانية متكاملة وتوصيل سريع للأدوية والمستلزمات الطبية | Complete pharmaceutical care and fast delivery" />
     <title>صيدلية | Pharmacy</title>
     <!--seo:end-->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600&family=Tajawal:wght@400;700&family=Material+Symbols+Outlined:wght,FILL@400,0..1&display=swap" rel="stylesheet" />
-    <style>
-      .material-symbols-outlined {
-        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-        display: inline-block;
-        line-height: 1;
-      }
-    </style>
+    <!-- Same URL as the @import in src/styles/globals.css: starts the fetch in parallel with the app CSS. -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600&family=Tajawal:wght@400;700&family=Material+Symbols+Outlined:wght,FILL@400,0..1&display=swap">
   </head>
   <body class="bg-background text-on-background font-body-md">
     <div id="root"></div>

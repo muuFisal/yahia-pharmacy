@@ -1,7 +1,8 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
+import { useBranding } from '../../../hooks/useBranding';
 import { cn } from '../../../lib/cn';
+import { MenuLinkAnchor } from '../MenuLinkAnchor';
 
 interface NavLinksProps {
   className?: string;
@@ -9,51 +10,56 @@ interface NavLinksProps {
   isMobile?: boolean;
 }
 
-export const NavLinks: React.FC<NavLinksProps> = ({ className, onLinkClick, isMobile }) => {
-  const { t } = useTranslation();
+const MOBILE_LINK = 'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200';
+const MOBILE_ACTIVE = 'bg-primary/10 text-primary font-bold dark:bg-primary/15';
+const MOBILE_IDLE = 'text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container hover:text-on-surface';
+const DESKTOP_LINK = 'font-body-md text-body-md transition-colors pb-1 border-b-2 border-transparent hover:text-primary';
+const DESKTOP_ACTIVE = 'text-primary font-bold border-primary';
+const DESKTOP_IDLE = 'text-on-surface-variant';
 
-  const links = [
-    { to: '/', label: t('common:nav.home'), icon: 'home' },
-    { to: '/products', label: t('common:nav.products'), icon: 'medication' },
-    { to: '/about', label: t('common:nav.about'), icon: 'info' },
-    { to: '/contact', label: t('common:nav.contact'), icon: 'mail' },
-  ];
+/** The header menu from `navigation.header_links`; no links (or no settings) renders nothing. */
+export const NavLinks: React.FC<NavLinksProps> = ({ className, onLinkClick, isMobile }) => {
+  const { settings } = useBranding();
+  const links = settings?.navigation?.headerLinks ?? [];
+  if (links.length === 0) return null;
+
+  const linkClass = (isActive: boolean): string =>
+    isMobile
+      ? cn(MOBILE_LINK, isActive ? MOBILE_ACTIVE : MOBILE_IDLE)
+      : cn(DESKTOP_LINK, isActive ? DESKTOP_ACTIVE : DESKTOP_IDLE);
 
   return (
     <div className={cn('flex items-center gap-8', className)}>
-      {links.map((link) => (
-        <NavLink
-          key={link.to}
-          to={link.to}
-          end={link.to === '/'}
-          onClick={onLinkClick}
-          className={({ isActive }) =>
-            isMobile
-              ? cn(
-                  'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200',
-                  isActive
-                    ? 'bg-primary/10 text-primary font-bold dark:bg-primary/15'
-                    : 'text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container hover:text-on-surface'
-                )
-              : cn(
-                  'font-body-md text-body-md transition-colors pb-1 border-b-2 border-transparent hover:text-primary',
-                  isActive
-                    ? 'text-primary font-bold border-primary'
-                    : 'text-on-surface-variant'
-                )
-          }
-        >
-          {isMobile && (
-            <span
-              className="material-symbols-outlined text-icon-lg"
-              style={{ fontVariationSettings: "'FILL' 0" }}
-            >
-              {link.icon}
-            </span>
-          )}
-          {link.label}
-        </NavLink>
-      ))}
+      {links.map((link, index) => {
+        const content = (
+          <>
+            {isMobile && link.icon && (
+              <span aria-hidden="true" className="material-symbols-outlined text-icon-lg" style={{ fontVariationSettings: "'FILL' 0" }}>
+                {link.icon}
+              </span>
+            )}
+            {link.label}
+          </>
+        );
+        if (link.type === 'url') {
+          return (
+            <MenuLinkAnchor key={`${index}:${link.href}`} link={link} onClick={onLinkClick} className={linkClass(false)}>
+              {content}
+            </MenuLinkAnchor>
+          );
+        }
+        return (
+          <NavLink
+            key={`${index}:${link.href}`}
+            to={link.href}
+            end={link.href === '/'}
+            onClick={onLinkClick}
+            className={({ isActive }) => linkClass(isActive)}
+          >
+            {content}
+          </NavLink>
+        );
+      })}
     </div>
   );
 };

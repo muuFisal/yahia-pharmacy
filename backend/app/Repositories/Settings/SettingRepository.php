@@ -13,6 +13,17 @@ class SettingRepository
         return Setting::query()->where('group', $group)->get()->keyBy('key');
     }
 
+    /**
+     * The group's rows locked FOR UPDATE until the transaction ends, so concurrent saves of one group serialize and
+     * every check (stale images, orders switch) runs on current values.
+     *
+     * @return Collection<string, Setting> keyed by setting key
+     */
+    public function forGroupForUpdate(string $group): Collection
+    {
+        return Setting::query()->where('group', $group)->lockForUpdate()->get()->keyBy('key');
+    }
+
     /** @return Collection<string, Collection<string, Setting>> group => (key => row) */
     public function all(): Collection
     {
@@ -32,6 +43,8 @@ class SettingRepository
             return $existing;
         }
 
-        return Setting::query()->create(['group' => $group, 'key' => $key, 'value' => $value, 'updated_by' => $adminId]);
+        // A concurrent request may have inserted the row since it was read: insert-or-update on the (group, key) unique
+        // key instead of failing with a constraint violation (Eloquent createOrFirst runs it in a savepoint).
+        return Setting::query()->updateOrCreate(['group' => $group, 'key' => $key], ['value' => $value, 'updated_by' => $adminId]);
     }
 }

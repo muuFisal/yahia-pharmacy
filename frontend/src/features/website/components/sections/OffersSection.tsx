@@ -12,21 +12,25 @@ import { OfferCard } from '../../catalog/components/OfferCard'
 import { CatalogSectionSkeleton } from '../../catalog/components/CatalogSectionSkeleton'
 import { useContentResource } from '../../content/hooks/useContentResource'
 
-const OFFERS_QUERY: ProductListQuery = {
+/** Neutral page size when the settings carry no `offers_section.limit`. */
+const DEFAULT_LIMIT = 8
+
+const offersQuery = (limit: number): ProductListQuery => ({
   dosageForms: [],
   targetGroups: [],
   offers: true,
   sort: 'discount',
   page: 1,
-  perPage: 8,
-}
+  perPage: limit,
+})
 
 const OffersContent: React.FC<{ section: HomeCatalogSectionContent }> = ({ section }) => {
   const { t, i18n } = useTranslation('home')
   const language = i18n.language
+  const limit = section.limit ?? DEFAULT_LIMIT
   const load = useCallback(
-    async (signal: AbortSignal) => (await catalogApi.listProducts(OFFERS_QUERY, signal, language)).items,
-    [language],
+    async (signal: AbortSignal) => (await catalogApi.listProducts(offersQuery(limit), signal, language)).items,
+    [language, limit],
   )
   const resource = useContentResource(load)
 
@@ -34,15 +38,15 @@ const OffersContent: React.FC<{ section: HomeCatalogSectionContent }> = ({ secti
   if (resource.status === 'error' || resource.data.length === 0) return null
 
   return (
-    <section className="py-12 md:py-18 bg-gradient-to-b from-secondary/5 via-surface to-transparent border-y border-outline-variant/15">
+    <section className="py-12 bg-gradient-to-b from-secondary/5 via-surface to-transparent border-y border-outline-variant/15">
       <Container>
         <SectionHeader
           eyebrow={section.pill}
-          title={section.title ?? t('fallback.offers.title')}
+          title={section.title ?? t('headings.offers')}
           subtitle={section.subtitle}
           action={
             section.badge ? (
-              <Badge variant="secondary" className="px-3 py-1 text-xs font-black shadow-sm animate-pulse">
+              <Badge variant="secondary" className="px-3 py-1 text-xs font-black shadow-xs animate-pulse">
                 {section.badge}
               </Badge>
             ) : undefined

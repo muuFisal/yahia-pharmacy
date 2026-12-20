@@ -2,15 +2,47 @@
 
 namespace Database\Seeders;
 
+use App\Enums\SettingGroup;
 use App\Models\Setting;
 use App\Services\Settings\SettingService;
 use App\Settings\SettingDefinitions;
 use App\Settings\StructuredSchema;
+use App\Utils\ImageManager;
 use Illuminate\Database\Seeder;
+use Illuminate\Http\UploadedFile;
 
-/** Current Yahia values. Only missing keys are created: re-seeding never overwrites admin edits. */
+/**
+ * Current Yahia values: the client copy, palette, currency, timezone, menus, templates and images live here,
+ * never in backend code defaults. Only missing keys are created: re-seeding never overwrites admin edits.
+ */
 class SettingSeeder extends Seeder
 {
+    /** Bundled client images (database/seeders/assets) => identity image key. A missing file is skipped. */
+    private const IMAGES = [
+        'logo_light' => 'logo.png',
+        'logo_dark' => 'logo-dark.png',
+        'logo_icon' => 'logo-icon.png',
+        'favicon' => 'favicon.png',
+    ];
+
+    /** The Yahia palette (the backend default palette is neutral). */
+    private const COLORS = [
+        'light' => [
+            'primary' => '#C8262E', 'primaryContainer' => '#A91F27',
+            'secondary' => '#173E73', 'secondaryContainer' => '#24558F',
+            'background' => '#F8FAFC', 'surface' => '#FFFFFF',
+            'onBackground' => '#172033', 'onSurface' => '#172033',
+            'error' => '#DC2626',
+        ],
+        'dark' => [
+            'primary' => '#F0525B', 'primaryContainer' => '#C8262E',
+            'secondary' => '#6EA1D8', 'secondaryContainer' => '#294F7D',
+            'background' => '#0C1420', 'surface' => '#131E2B',
+            'onBackground' => '#F8FAFC', 'onSurface' => '#F8FAFC',
+            'error' => '#F87171',
+        ],
+    ];
+
     public function run(): void
     {
         $phone = (string) config('seeding.orders_whatsapp_phone');
@@ -24,14 +56,25 @@ class SettingSeeder extends Seeder
                 'brand_name' => ['ar' => 'صيدلية يحيى', 'en' => 'Yahia Pharmacy'],
                 'short_description' => ['ar' => 'صيدلية متكاملة في خدمتكم', 'en' => 'Your complete neighbourhood pharmacy'],
                 'tagline' => ['ar' => 'د/ يوسف يحيى', 'en' => 'Dr. Youssef Yahia'],
-                'colors' => SettingDefinitions::defaultColors(),
+                'colors' => self::COLORS,
                 'font' => 'cairo',
                 'roundness' => '0.75rem',
+                'footer_credit' => ['ar' => 'تم التطوير بواسطة فريق صيدلية يحيى', 'en' => 'Developed by Yahia Pharmacy Team'],
             ],
             'contact' => [
                 'email' => 'dr.youssif.yahia@gmail.com',
                 'phones' => [],
                 'social' => [],
+                'page_title' => ['ar' => 'تواصل مع صيدلية يحيى', 'en' => 'Contact Yahia Pharmacy'],
+                'page_subtitle' => [
+                    'ar' => 'فريقنا الصيدلي مستعد دائماً للإجابة على استفساراتكم الطبية وتحضير طلباتكم طوال 24 ساعة.',
+                    'en' => 'Our pharmacy team is always ready to answer your medical inquiries and prepare your prescriptions 24/7.',
+                ],
+                'whatsapp_card_title' => ['ar' => 'تواصل فوري ومباشر عبر واتساب', 'en' => 'Direct & Instant WhatsApp Chat'],
+                'whatsapp_card_subtitle' => [
+                    'ar' => 'تحدث فوراً مع الصيدلي المناوب للحصول على استشارة طبية أو لطلب الأدوية والروشتات مباشرة بدون انتظار.',
+                    'en' => 'Chat directly with our on-duty pharmacist for immediate medical advice or to order medications without delay.',
+                ],
             ],
             'platform' => [
                 'orders_whatsapp_phone' => $phone !== '' ? $phone : null,
@@ -39,6 +82,14 @@ class SettingSeeder extends Seeder
                 'min_order_amount' => '0.00',
                 'currency_label' => ['ar' => 'ج.م', 'en' => 'EGP'],
                 'orders_enabled' => $phone !== '',
+                'currency_code' => 'EGP',
+                'business_timezone' => 'Africa/Cairo',
+                'delivery_note' => ['ar' => 'تضيف الصيدلية رسوم التوصيل عند تأكيد الطلب.', 'en' => 'The delivery fee is added by the pharmacy when the order is confirmed.'],
+                'estimate_note' => [
+                    'ar' => 'الأسعار النهائية تُؤكَّد عند إرسال الطلب، وتُضاف رسوم التوصيل في صفحة إتمام الطلب.',
+                    'en' => 'Final prices are confirmed when you place the order. Delivery fee is added at checkout.',
+                ],
+                'stock_label' => ['ar' => 'متوفر للتوصيل', 'en' => 'In Stock for Delivery'],
             ],
             'announcement' => [
                 'enabled' => true,
@@ -53,8 +104,13 @@ class SettingSeeder extends Seeder
 
         $values['home'] = $this->homeValues();
         $values['seo'] = $this->seoValues();
+        $values['navigation'] = $this->navigationValues();
+        $values['messaging'] = $this->messagingValues();
+        $values['privacy'] = $this->privacyValues();
 
         foreach ($values as $group => $keys) {
+            $definitions = SettingDefinitions::group(SettingGroup::from($group));
+
             foreach ($keys as $key => $value) {
                 $row = Setting::query()->firstOrCreate(['group' => $group, 'key' => $key], ['value' => $value]);
 
@@ -62,10 +118,131 @@ class SettingSeeder extends Seeder
                 if (($group === 'seo' || ($group === 'identity' && $key === 'tagline')) && $this->isEmpty($row->value)) {
                     $row->update(['value' => $value]);
                 }
+
+                // A structured row saved before a field existed gains that field; fields already present are left alone.
+                if (($definitions[$key]['type'] ?? null) === 'structured' && is_array($row->value) && is_array($value)) {
+                    $missing = array_diff_key($value, $row->value);
+                    if ($missing !== []) {
+                        $row->update(['value' => $row->value + $missing]);
+                    }
+                }
             }
         }
 
+        $this->seedImages();
+
         app(SettingService::class)->clearCache();
+    }
+
+    /**
+     * Uploads each bundled client image through ImageManager into an identity image that has never been set.
+     * Any existing row is left alone, including a null one: that is an admin who removed the image on purpose.
+     */
+    private function seedImages(): void
+    {
+        $images = app(ImageManager::class);
+
+        foreach (self::IMAGES as $key => $file) {
+            $source = database_path('seeders/assets/'.$file);
+            $row = Setting::query()->where('group', 'identity')->where('key', $key)->first();
+
+            if (! is_file($source) || $row !== null) {
+                continue;
+            }
+
+            // Test mode: the bundled file is read, never moved.
+            $path = $images->upload(SettingDefinitions::IMAGE_DIRECTORY, new UploadedFile($source, $file, null, null, true));
+            Setting::query()->create(['group' => 'identity', 'key' => $key, 'value' => $path]);
+        }
+    }
+
+    /**
+     * Header menu and footer columns (the footer used to be hard-coded; the admin login link is gone for good).
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private function navigationValues(): array
+    {
+        $link = fn (string $ar, string $en, string $type, string $value, ?string $icon = null): array => array_filter(
+            ['label' => ['ar' => $ar, 'en' => $en], 'type' => $type, 'value' => $value, 'icon' => $icon],
+            fn (mixed $v): bool => $v !== null,
+        );
+
+        $header = ['items' => [
+            $link('الرئيسية', 'Home', 'route', '/', 'home'),
+            $link('الأدوية والمنتجات', 'Medicines & Products', 'route', '/products', 'medication'),
+            $link('من نحن', 'About Us', 'route', '/about', 'info'),
+            $link('تواصل معنا', 'Contact Us', 'route', '/contact', 'mail'),
+        ]];
+
+        $footer = ['items' => [
+            ['title' => ['ar' => 'روابط سريعة', 'en' => 'Quick Links'], 'links' => [
+                $link('الرئيسية', 'Home', 'route', '/'),
+                $link('الأدوية والمنتجات', 'Medicines & Products', 'route', '/products'),
+                $link('من نحن', 'About Us', 'route', '/about'),
+                $link('تواصل معنا', 'Contact Us', 'route', '/contact'),
+            ]],
+            ['title' => ['ar' => 'الدعم والمساعدة', 'en' => 'Support & Help'], 'links' => [
+                $link('سياسة الخصوصية', 'Privacy policy', 'page', 'privacy-policy'),
+                $link('سياسة الاستبدال والاسترجاع', 'Returns policy', 'page', 'return-policy'),
+                $link('الأسئلة الشائعة', 'FAQ', 'route', '/faq'),
+                $link('مركز المساعدة', 'Help Center', 'route', '/contact'),
+            ]],
+        ]];
+
+        $schema = SettingDefinitions::group(SettingGroup::Navigation);
+
+        return [
+            'header_links' => StructuredSchema::normalize($schema['header_links']['schema'], $header),
+            'footer_columns' => StructuredSchema::normalize($schema['footer_columns']['schema'], $footer),
+        ];
+    }
+
+    /**
+     * WhatsApp templates; `{brand}`, `{name}` and `{number}` are the only placeholders (per-key allow-list).
+     *
+     * @return array<string, array<string, string>>
+     */
+    private function messagingValues(): array
+    {
+        return [
+            'prescription_message' => [
+                'ar' => "السلام عليكم، أود إرسال صورة الروشتة الطبية 📋 لتحضير الأدوية وتوصيلها إلى العنوان.\n\n(مرفق صورة الروشتة في الرسالة التالية)",
+                'en' => "Hello, I would like to send my medical prescription 📋 for preparation and delivery to my address.\n\n(Prescription photo attached in next message)",
+            ],
+            'consultation_message' => [
+                'ar' => 'السلام عليكم، أود استشارة الصيدلي بخصوص استفسار طبي أو دواء 🩺',
+                'en' => 'Hello, I would like to consult the pharmacist regarding a medical inquiry or medication 🩺',
+            ],
+            'contact_greeting' => [
+                'ar' => 'السلام عليكم، لدي استفسار من خلال صفحة التواصل في موقع {brand} 💊:',
+                'en' => 'Hello, I have an inquiry from the {brand} website contact page 💊:',
+            ],
+            'order_greeting' => [
+                'ar' => 'مرحبًا، لقد أرسلت الطلب رقم *{number}* من الموقع:',
+                'en' => 'Hello, I placed order *{number}* on the website:',
+            ],
+            'order_prescription_line' => [
+                'ar' => 'بعض المنتجات تحتاج إلى روشتة وسأجهّزها.',
+                'en' => 'Some items need a prescription. I will have it ready.',
+            ],
+            'floating_label' => ['ar' => 'تحدث مع الصيدلي', 'en' => 'Chat with Pharmacist'],
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function privacyValues(): array
+    {
+        return [
+            'consent_enabled' => true,
+            'consent_text' => [
+                'ar' => 'نستخدم ملفات تعريف الارتباط لقياس استخدام الموقع وتحسين تجربتك، ولا نفعّلها إلا بعد موافقتك.',
+                'en' => 'We use cookies to measure how the site is used and improve your experience, only after you agree.',
+            ],
+            'accept_label' => ['ar' => 'موافق', 'en' => 'Accept'],
+            'decline_label' => ['ar' => 'رفض', 'en' => 'Decline'],
+            'policy_page' => 'privacy-policy',
+        ];
     }
 
     /** Null, '', [] and a translation map whose values are all blank count as empty. */
@@ -212,8 +389,9 @@ class SettingSeeder extends Seeder
 
         return [
             'categories_section' => StructuredSchema::normalize(SettingDefinitions::catalogSectionSchema(), $categories),
-            'offers_section' => StructuredSchema::normalize(SettingDefinitions::catalogSectionSchema(['badge' => ['t', 40]]), $offers),
-            'products_section' => StructuredSchema::normalize(SettingDefinitions::catalogSectionSchema(['cta_label' => ['t', 40]]), $products),
+            'offers_section' => StructuredSchema::normalize(SettingDefinitions::offersSectionSchema(), $offers + ['limit' => 8]),
+            'products_section' => StructuredSchema::normalize(SettingDefinitions::productsSectionSchema(), $products + ['limit' => 8, 'sort' => 'best_sellers']),
+            'sections_order' => SettingDefinitions::HOME_SECTIONS,
             'hero' => StructuredSchema::normalize(SettingDefinitions::heroSchema(), $hero),
             'prescription_banner' => StructuredSchema::normalize(SettingDefinitions::prescriptionSchema(), $prescription),
             'trust_features' => StructuredSchema::normalize(SettingDefinitions::trustSchema(), $trust),

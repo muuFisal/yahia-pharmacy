@@ -3,6 +3,7 @@ import { NavLink, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useDashboard } from '../context/DashboardContext';
 import { useBranding } from '@/hooks/useBranding';
+import { BrandMark } from '@/components/shared/BrandMark';
 import { cn } from '@/lib/cn';
 import { usePermissions } from '@/hooks/usePermissions';
 import { DASHBOARD_NAV_ITEMS } from '../dashboard.routes';
@@ -13,19 +14,15 @@ const MAX_BADGE = 99;
 export const DashboardSidebar: React.FC = () => {
   const { t } = useTranslation();
   const { isCollapsed, setIsCollapsed, isMobileOpen, setIsMobileOpen } = useDashboard();
-  const { brandName, settings } = useBranding();
-  const { hasPermission, hasAnyPermission } = usePermissions();
+  const { brandName } = useBranding();
+  const { isAllowed } = usePermissions();
   const { count: newOrders } = useNewOrders();
 
-  const navItems = DASHBOARD_NAV_ITEMS.filter((item) =>
-    Array.isArray(item.permission)
-      ? hasAnyPermission(item.permission)
-      : hasPermission(item.permission),
-  ).map((item) => ({
+  const navItems = DASHBOARD_NAV_ITEMS.filter((item) => isAllowed(item.permission)).map((item) => ({
     to: item.path,
     label: t(item.labelKey),
     icon: item.icon,
-    end: item.path === '/admin/dashboard',
+    end: item.end === true,
     groupKey: item.groupKey ?? null,
     group: item.groupKey ? t(item.groupKey) : null,
     badge: item.badge === 'newOrders' ? newOrders : 0,
@@ -36,14 +33,7 @@ export const DashboardSidebar: React.FC = () => {
       {/* Brand Header */}
       <div className="h-16 flex items-center justify-between px-4 border-b border-outline-variant/10">
         <Link to="/admin/dashboard" className="flex items-center gap-2 min-w-0">
-          <img
-            src={settings?.logo || '/logo-icon.png'}
-            alt={brandName}
-            className="h-8 w-auto object-contain shrink-0"
-            onError={(e) => {
-              (e.target as HTMLImageElement).src = '/logo-icon.png';
-            }}
-          />
+          <BrandMark className="h-8 w-auto object-contain shrink-0" fallbackClassName="h-8 w-8" />
           {!isCollapsed && (
             <span className="font-bold text-on-surface truncate text-base">
               {brandName}
@@ -54,8 +44,9 @@ export const DashboardSidebar: React.FC = () => {
           onClick={() => setIsCollapsed(!isCollapsed)}
           className="hidden lg:flex w-8 h-8 rounded-lg hover:bg-surface-container-high dark:hover:bg-surface-hover items-center justify-center text-on-surface-variant transition-colors"
           title={isCollapsed ? t('common:a11y.expandSidebar') : t('common:a11y.collapseSidebar')}
+          aria-label={isCollapsed ? t('common:a11y.expandSidebar') : t('common:a11y.collapseSidebar')}
         >
-          <span className="material-symbols-outlined text-icon-lg">
+          <span aria-hidden="true" className="material-symbols-outlined text-icon-lg">
             {isCollapsed ? 'menu_open' : 'menu'}
           </span>
         </button>
@@ -69,7 +60,7 @@ export const DashboardSidebar: React.FC = () => {
               item.group && !isCollapsed ? (
                 <p className="px-3 pb-1 pt-4 text-xs font-semibold text-on-surface-variant">{item.group}</p>
               ) : (
-                <hr role="separator" className="my-2 border-outline-variant/20" />
+                <hr role="separator" className="border-outline-variant/20" />
               )
             )}
             {index === 0 && item.group && !isCollapsed && (
@@ -113,10 +104,12 @@ export const DashboardSidebar: React.FC = () => {
       <div className="p-3 border-t border-outline-variant/10">
         <Link
           to="/"
+          title={isCollapsed ? t('dashboard:nav.viewSite') : undefined}
           className="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-hover hover:text-primary transition-colors"
         >
-          <span className="material-symbols-outlined text-icon-md">storefront</span>
-          {!isCollapsed && <span>{t('dashboard:nav.viewSite')}</span>}
+          <span aria-hidden="true" className="material-symbols-outlined text-icon-md">storefront</span>
+          {/* Collapsed: the label stays for assistive tech, so the link is never named by the icon ligature. */}
+          <span className={isCollapsed ? 'sr-only' : undefined}>{t('dashboard:nav.viewSite')}</span>
         </Link>
       </div>
     </div>
@@ -138,7 +131,7 @@ export const DashboardSidebar: React.FC = () => {
       {isMobileOpen && (
         <div className="lg:hidden fixed inset-0 z-50 flex">
           <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/50 backdrop-blur-xs"
             onClick={() => setIsMobileOpen(false)}
           />
           <div className="relative w-64 max-w-[80vw] h-full shadow-2xl z-10 animate-slide-in">

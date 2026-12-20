@@ -1,9 +1,24 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ReactElement } from 'react'
+import { waitFor } from '@testing-library/react'
 import { renderWithProviders } from '../../test/renderWithProviders'
+import { resetActiveLocalesCache } from '../../hooks/useActiveLocales'
 import type { StorefrontSettings } from '../../app/context'
 import { useSeo, type UseSeoOptions } from './useSeo'
 import { serializeJsonLd } from './jsonLd'
+
+const system = vi.hoisted(() => ({ languages: vi.fn(), enumOptions: vi.fn() }))
+vi.mock('../../features/dashboard/api/system.api', () => ({ systemApi: system }))
+
+const language = (code: string, ogLocale: string | null, isDefault = false) => ({
+  code, name: code, native_name: code, direction: code === 'ar' ? 'rtl' : 'ltr', is_default: isDefault, og_locale: ogLocale,
+})
+
+beforeEach(() => {
+  resetActiveLocalesCache()
+  system.languages.mockReset()
+  system.languages.mockResolvedValue([language('ar', 'ar_EG', true), language('en', 'en_US'), language('fr', 'fr_FR')])
+})
 
 const Probe = (props: UseSeoOptions): ReactElement | null => {
   useSeo(props)
@@ -28,7 +43,9 @@ const meta = (selector: string) => document.head.querySelectorAll(selector)
 const content = (selector: string) => meta(selector)[0]?.getAttribute('content')
 
 afterEach(() => {
-  document.head.querySelectorAll('meta, link[rel="canonical"], script[type="application/ld+json"]').forEach((el) => el.remove())
+  document.head
+    .querySelectorAll('meta, link[rel="canonical"], link[rel="alternate"], script[type="application/ld+json"]')
+    .forEach((el) => el.remove())
   document.title = ''
 })
 
@@ -115,10 +132,57 @@ describe('useSeo hreflang and locale', () => {
     expect(meta('link[rel="alternate"][hreflang="en"]')).toHaveLength(0)
   })
 
-  it('matches the server og:locale values whatever the visitor language', () => {
+  it('takes og:locale and its alternates from the languages table, whatever the visitor language', async () => {
     renderWithProviders(<Probe path="/" />, { settings, language: 'en' })
+    await waitFor(() => expect(content('meta[property="og:locale"]')).toBe('ar_EG'))
+    expect(Array.from(meta('meta[property="og:locale:alternate"]')).map((m) => m.getAttribute('content'))).toEqual([
+      'en_US',
+      'fr_FR',
+    ])
+  })
+
+  it('uses the default language of the table for hreflang', async () => {
+    system.languages.mockResolvedValue([language('en', 'en_US', true), language('ar', 'ar_EG')])
+    renderWithProviders(<Probe path="/" />, { settings })
+    await waitFor(() => expect(meta('link[rel="alternate"][hreflang="en"]')).toHaveLength(1))
+    expect(meta('link[rel="alternate"][hreflang="ar"]')).toHaveLength(0)
+    expect(content('meta[property="og:locale"]')).toBe('en_US')
+  })
+
+  it('invents no og:locale when the languages are unreachable', async () => {
+    system.languages.mockRejectedValue(new Error('offline'))
+    renderWithProviders(<Probe path="/" />, { settings })
+    await waitFor(() => expect(system.languages).toHaveBeenCalled())
+    expect(meta('meta[property="og:locale"]')).toHaveLength(0)
+    expect(meta('meta[property="og:locale:alternate"]')).toHaveLength(0)
+  })
+
+  it('keeps the server-rendered og:locale tags when the languages request fails (e.g. a 429)', async () => {
+    const serverTag = (property: string, value: string) => {
+      const el = document.createElement('meta')
+      el.setAttribute('property', property)
+      el.setAttribute('content', value)
+      document.head.appendChild(el)
+    }
+    serverTag('og:locale', 'ar_EG')
+    serverTag('og:locale:alternate', 'en_US')
+    system.languages.mockRejectedValue(Object.assign(new Error('Too Many Requests'), { status: 429 }))
+    renderWithProviders(<Probe path="/" />, { settings })
+    await waitFor(() => expect(system.languages).toHaveBeenCalled())
+    await waitFor(() => expect(document.title).toBe('Acme home'))
     expect(content('meta[property="og:locale"]')).toBe('ar_EG')
-    expect(content('meta[property="og:locale:alternate"]')).toBe('en_US')
+    expect(Array.from(meta('meta[property="og:locale:alternate"]')).map((m) => m.getAttribute('content'))).toEqual(['en_US'])
+  })
+
+  it('keeps the server-rendered og:locale while the languages request is still pending', () => {
+    const el = document.createElement('meta')
+    el.setAttribute('property', 'og:locale')
+    el.setAttribute('content', 'ar_EG')
+    document.head.appendChild(el)
+    system.languages.mockReturnValue(new Promise(() => {}))
+    renderWithProviders(<Probe path="/" />, { settings })
+    expect(document.title).toBe('Acme home')
+    expect(content('meta[property="og:locale"]')).toBe('ar_EG')
   })
 
   it('describes an unknown content page with the bare default title, its own path and noindex', () => {
@@ -127,6 +191,13 @@ describe('useSeo hreflang and locale', () => {
     expect(content('meta[name="description"]')).toBe('Default description')
     expect(content('meta[name="robots"]')).toBe('noindex')
     expect(meta('link[rel="canonical"]')[0].getAttribute('href')).toBe(`${window.location.origin}/pages/nope`)
+  })
+
+  it('lets a not-found page set its own complete tab title while staying noindex', () => {
+    renderWithProviders(<Probe path="/pages/nope" notFound fullTitle="Page not found | Acme" />, { settings })
+    expect(document.title).toBe('Page not found | Acme')
+    expect(content('meta[property="og:title"]')).toBe('Page not found | Acme')
+    expect(content('meta[name="robots"]')).toBe('noindex')
   })
 })
 

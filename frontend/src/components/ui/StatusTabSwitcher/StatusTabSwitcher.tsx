@@ -52,7 +52,7 @@ export const StatusTabSwitcher: React.FC<StatusTabSwitcherProps> = ({ value, onC
             onClick={() => onChange(tab)}
             className={cn(
               'px-4 py-2 rounded-xl text-sm font-semibold transition-colors',
-              selected ? 'bg-primary text-on-primary shadow-sm' : 'text-on-surface-variant hover:bg-surface-variant',
+              selected ? 'bg-primary text-on-primary shadow-xs' : 'text-on-surface-variant hover:bg-surface-variant',
             )}
           >
             {t(`ui.tabs.${tab}`)}

@@ -187,6 +187,55 @@ class HomeSettingsTest extends TestCase
         Storage::disk('public')->assertMissing($new);
     }
 
+    public function test_sections_order_limits_and_sort_round_trip_and_reach_the_public_payload(): void
+    {
+        $super = $this->superAdmin();
+
+        $this->as($super)->postJson(self::URL, [
+            'sections_order' => ['about', 'hero', 'products_section'],
+            'offers_section' => ['title' => ['ar' => 'عروض'], 'limit' => 12],
+            'products_section' => ['title' => ['ar' => 'منتجات'], 'limit' => '4', 'sort' => 'newest'],
+        ])->assertOk()
+            ->assertJsonPath('data.sections_order', ['about', 'hero', 'products_section', 'categories_section', 'offers_section', 'prescription_banner', 'trust_features'])
+            ->assertJsonPath('data.offers_section.limit', 12)
+            ->assertJsonPath('data.products_section.limit', 4)
+            ->assertJsonPath('data.products_section.sort', 'newest');
+
+        $this->getJson('/api/v1/storefront/settings')->assertOk()
+            ->assertJsonPath('data.home.sections_order.0', 'about')
+            ->assertJsonCount(7, 'data.home.sections_order')
+            ->assertJsonPath('data.home.offers_section.limit', 12)
+            ->assertJsonPath('data.home.products_section.sort', 'newest');
+    }
+
+    public function test_sections_order_limits_and_sort_are_validated(): void
+    {
+        $super = $this->superAdmin();
+
+        $this->as($super)->postJson(self::URL, ['sections_order' => ['hero', 'unknown']])
+            ->assertStatus(422)->assertJsonValidationErrors(['sections_order.1'], 'errors');
+        $this->as($super)->postJson(self::URL, ['sections_order' => ['hero', 'hero']])
+            ->assertStatus(422)->assertJsonValidationErrors(['sections_order.0'], 'errors');
+        $this->as($super)->postJson(self::URL, ['sections_order' => 'hero'])
+            ->assertStatus(422)->assertJsonValidationErrors(['sections_order'], 'errors');
+        foreach ([3, 25, 'many', 4.5] as $limit) {
+            $this->as($super)->postJson(self::URL, ['offers_section' => ['limit' => $limit]])
+                ->assertStatus(422)->assertJsonValidationErrors(['offers_section.limit'], 'errors');
+        }
+        $this->as($super)->postJson(self::URL, ['products_section' => ['sort' => 'rating']])
+            ->assertStatus(422)->assertJsonValidationErrors(['products_section.sort'], 'errors');
+
+        $this->assertDatabaseCount('settings', 0);
+    }
+
+    public function test_sections_order_defaults_to_every_known_section(): void
+    {
+        $this->getJson('/api/v1/storefront/settings')->assertOk()
+            ->assertJsonPath('data.home.sections_order', ['hero', 'categories_section', 'offers_section', 'prescription_banner', 'products_section', 'about', 'trust_features'])
+            ->assertJsonPath('data.home.offers_section.limit', null)
+            ->assertJsonPath('data.home.products_section.sort', null);
+    }
+
     public function test_settings_home_permission_is_enforced(): void
     {
         $admin = Admin::factory()->create();

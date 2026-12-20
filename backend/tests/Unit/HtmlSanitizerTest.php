@@ -90,6 +90,16 @@ class HtmlSanitizerTest extends TestCase
         $this->assertStringContainsString('src="/storage/pages/a.png"', $out);
     }
 
+    public function test_relative_images_are_refused_when_the_media_prefix_collapses_to_the_site_root(): void
+    {
+        // A disk served from the host root would make every same-host path (`/api/...`) look like media.
+        config(['filesystems.disks.public.url' => 'http://yahia-pharmacy.test']);
+
+        $this->assertStringNotContainsString('<img', HtmlSanitizer::clean('<img src="/api/v1/admin/x.png" alt="x">'));
+        $this->assertStringNotContainsString('<img', HtmlSanitizer::clean('<img src="/a.png" alt="x">'));
+        $this->assertStringContainsString('href="/contact"', HtmlSanitizer::clean('<a href="/contact">c</a>'));
+    }
+
     public function test_media_path_traversal_and_non_media_paths_are_refused(): void
     {
         $vectors = [

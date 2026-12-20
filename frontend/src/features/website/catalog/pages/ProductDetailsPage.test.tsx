@@ -19,7 +19,7 @@ vi.mock('../api/catalog.api', () => ({ catalogApi: api }))
 import ProductDetailsPage from './ProductDetailsPage'
 
 const settings = (platform: Record<string, unknown> = {}) =>
-  mapStorefrontSettings({ platform: { orders_whatsapp_phone: '201001112223', currency_label_display: 'EGP', ...platform } })
+  mapStorefrontSettings({ platform: { orders_enabled: true, orders_whatsapp_phone: '201001112223', currency_label_display: 'EGP', ...platform } })
 
 const renderPage = (platform: Record<string, unknown> = {}) =>
   renderWithProviders(
@@ -96,7 +96,7 @@ describe('ProductDetailsPage', () => {
 
   it('writes the same head values as the server', async () => {
     api.getProduct.mockResolvedValue(product())
-    renderPage()
+    renderPage({ currency_code: 'EGP' })
     await screen.findByRole('heading', { level: 1 })
     await waitFor(() => expect(document.title).toContain('Panadol Extra'))
     expect(document.head.querySelector('meta[name="description"]')).toHaveAttribute('content', 'Fast relief. Take with water.')
@@ -107,6 +107,23 @@ describe('ProductDetailsPage', () => {
     expect(ld.sku).toBe('P-000007')
     expect(ld.offers.price).toBe('80.00')
     expect(ld.offers.availability).toBe('https://schema.org/InStock')
+    expect(ld.offers.priceCurrency).toBe('EGP')
+  })
+
+  it('leaves the JSON-LD offer out when no currency code is set (no invented currency)', async () => {
+    api.getProduct.mockResolvedValue(product())
+    renderPage()
+    await waitFor(() => expect(document.head.querySelector('script[type="application/ld+json"]')).not.toBeNull())
+    const ld = JSON.parse(document.head.querySelector('script[type="application/ld+json"]')?.textContent ?? '{}')
+    expect(ld['@type']).toBe('Product')
+    expect(ld.offers).toBeUndefined()
+  })
+
+  it('shows the stock wording from the settings', async () => {
+    api.getProduct.mockResolvedValue(product())
+    renderPage({ stock_label_display: 'Ready to ship' })
+    expect((await screen.findAllByText('Ready to ship')).length).toBeGreaterThan(0)
+    expect(screen.queryByText(i18n.t('products:inStock'))).toBeNull()
   })
 
   it('renders the themed not-found page for an API 404', async () => {

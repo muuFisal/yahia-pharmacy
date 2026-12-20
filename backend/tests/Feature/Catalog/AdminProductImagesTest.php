@@ -39,7 +39,7 @@ class AdminProductImagesTest extends TestCase
         $product = Product::factory()->create();
 
         $response = $this->as($admin)->post(self::BASE."/{$product->id}/images", ['images' => $this->files(3)], ['Accept' => 'application/json'])
-            ->assertCreated()->assertJsonCount(3, 'data');
+            ->assertCreated()->assertJsonCount(3, 'data')->assertJsonPath('message', __('catalog.gallery_images_uploaded'));
 
         $this->assertSame([1, 2, 3], array_column($response->json('data'), 'sort_order'));
         foreach ($response->json('data') as $row) {
@@ -165,7 +165,7 @@ class AdminProductImagesTest extends TestCase
         $stale();
         $before = $version();
         $this->as($admin)->post(self::BASE."/{$product->id}/images", ['images' => $this->files(2)], ['Accept' => 'application/json'])->assertCreated();
-        $this->assertTrue($product->fresh()->updated_at->isToday());
+        $this->assertTrue($product->fresh()->updated_at->gt(now()->subHour()), 'touched (midnight-safe: the stale stamp is a day old)');
         $this->assertNotSame($before, $version());
 
         $ids = ProductImage::query()->where('product_id', $product->id)->orderBy('id')->pluck('id')->all();
@@ -173,13 +173,13 @@ class AdminProductImagesTest extends TestCase
         $stale();
         $before = $version();
         $this->as($admin)->postJson(self::BASE."/{$product->id}/images/reorder", ['ids' => array_reverse($ids)])->assertOk();
-        $this->assertTrue($product->fresh()->updated_at->isToday());
+        $this->assertTrue($product->fresh()->updated_at->gt(now()->subHour()), 'touched (midnight-safe: the stale stamp is a day old)');
         $this->assertNotSame($before, $version());
 
         $stale();
         $before = $version();
         $this->as($admin)->deleteJson(self::BASE."/{$product->id}/images/{$ids[0]}")->assertOk();
-        $this->assertTrue($product->fresh()->updated_at->isToday());
+        $this->assertTrue($product->fresh()->updated_at->gt(now()->subHour()), 'touched (midnight-safe: the stale stamp is a day old)');
         $this->assertNotSame($before, $version());
     }
 }

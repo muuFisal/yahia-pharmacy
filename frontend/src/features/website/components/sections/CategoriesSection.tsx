@@ -27,17 +27,17 @@ const CategoriesContent: React.FC<{ section: HomeCatalogSectionContent }> = ({ s
       <Container>
         <SectionHeader
           eyebrow={section.pill}
-          title={section.title ?? t('fallback.categories.title')}
+          title={section.title ?? t('headings.categories')}
           subtitle={section.subtitle}
           action={
             <Link to="/products">
               <Button
                 variant="outline"
                 size="sm"
-                className="gap-2 text-xs sm:text-sm font-bold hover:border-primary hover:text-primary dark:hover:border-primary"
+                className="gap-2 text-xs sm:text-sm! font-bold hover:border-primary hover:text-primary dark:hover:border-primary"
               >
                 <span>{t('categories.allCategories')}</span>
-                <span className="material-symbols-outlined text-icon-md rtl:rotate-180">arrow_forward</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-icon-md rtl:rotate-180">arrow_forward</span>
               </Button>
             </Link>
           }

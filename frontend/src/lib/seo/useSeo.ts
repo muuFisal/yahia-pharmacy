@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useBranding } from '@/hooks/useBranding'
+import { useActiveLocales, type LocaleInfo } from '@/hooks/useActiveLocales'
 import type { StorefrontSettings } from '@/app/context'
 import { serializeJsonLd } from './jsonLd'
 
@@ -14,16 +15,15 @@ export interface UseSeoOptions {
   path: string
   type?: 'website' | 'article' | 'product'
   noindex?: boolean
-  /** Unknown content page: bare default title/description, the requested path as canonical, and noindex. */
+  /**
+   * Unknown content page: bare default title/description, the requested path as canonical, and noindex.
+   * A `fullTitle` (e.g. the localized "page not found" tab title) still wins over the bare default title.
+   */
   notFound?: boolean
   jsonLd?: object | null
 }
 
 const PAGE_KEYS: Record<string, string> = { '/': 'home', '/products': 'products', '/about': 'about', '/contact': 'contact', '/faq': 'faq' }
-// Like the server head: the page is always described in the default language (ar), with en as the alternate.
-const DEFAULT_HREFLANG = 'ar'
-const OG_LOCALE = 'ar_EG'
-const OG_LOCALE_ALTERNATE = 'en_US'
 const JSON_LD_ATTR = 'data-seo-json-ld'
 
 const filled = (value: string | null | undefined): string | undefined =>
@@ -59,10 +59,10 @@ export function resolveSeo(
 
   let title: string
   const fullTitle = filled(options.fullTitle)
-  if (options.notFound) {
-    title = defaultTitle
-  } else if (fullTitle) {
+  if (fullTitle) {
     title = fullTitle
+  } else if (options.notFound) {
+    title = defaultTitle
   } else {
     const plain = filled(options.title) ?? filled(entry.title) ?? defaultTitle
     // Home keeps its own title verbatim; every other page is wrapped by the template.
@@ -111,10 +111,37 @@ function setMeta(kind: 'name' | 'property', name: string, content: string | unde
   )
 }
 
-/** `hreflang` alternates: ar and x-default point at the canonical URL; any other alternate is removed. */
-function setHreflang(canonical: string): void {
-  removeTag(`link[rel="alternate"][hreflang]:not([hreflang="${DEFAULT_HREFLANG}"]):not([hreflang="x-default"])`)
-  for (const hreflang of [DEFAULT_HREFLANG, 'x-default']) {
+/**
+ * Like the server head: the page is described in the default language of the languages table, and its
+ * `og:locale` / alternates come from that table. Unknown values are left out, never invented.
+ */
+export function resolveLocaleTags(locales: LocaleInfo[]): { hreflang: string; ogLocale?: string; ogAlternates: string[] } {
+  const primary = locales.find((locale) => locale.isDefault) ?? locales[0]
+  return {
+    hreflang: primary?.code ?? 'x-default',
+    ogLocale: primary?.ogLocale,
+    ogAlternates: locales
+      .filter((locale) => locale !== primary)
+      .map((locale) => locale.ogLocale)
+      .filter((value): value is string => Boolean(value)),
+  }
+}
+
+function setOgLocales(ogLocale: string | undefined, alternates: string[]): void {
+  setMeta('property', 'og:locale', ogLocale)
+  removeTag('meta[property="og:locale:alternate"]')
+  for (const alternate of alternates) {
+    const el = document.createElement('meta')
+    el.setAttribute('property', 'og:locale:alternate')
+    el.setAttribute('content', alternate)
+    document.head.appendChild(el)
+  }
+}
+
+/** `hreflang` alternates: the default language and x-default point at the canonical URL; any other alternate is removed. */
+function setHreflang(canonical: string, defaultHreflang: string): void {
+  removeTag(`link[rel="alternate"][hreflang]:not([hreflang="${defaultHreflang}"]):not([hreflang="x-default"])`)
+  for (const hreflang of [...new Set([defaultHreflang, 'x-default'])]) {
     upsertTag(
       `link[rel="alternate"][hreflang="${hreflang}"]`,
       () => {
@@ -132,6 +159,10 @@ function setHreflang(canonical: string): void {
 /** Writes the document head for a storefront page: title, description, canonical, Open Graph, Twitter, robots and JSON-LD. */
 export function useSeo(options: UseSeoOptions): void {
   const { settings, brandName } = useBranding()
+  const { locales } = useActiveLocales()
+  const localeTags = resolveLocaleTags(locales)
+  const { hreflang, ogLocale } = localeTags
+  const ogAlternates = localeTags.ogAlternates.join('|')
   const { title, fullTitle, description, image, path, type = 'website', notFound = false, jsonLd = null } = options
   const noindex = options.noindex === true || notFound
   const jsonLdText = jsonLd ? serializeJsonLd(jsonLd) : null
@@ -157,14 +188,15 @@ export function useSeo(options: UseSeoOptions): void {
     setMeta('property', 'og:url', resolved.canonical)
     setMeta('property', 'og:image', resolved.image)
     setMeta('property', 'og:site_name', brandName)
-    setMeta('property', 'og:locale', OG_LOCALE)
-    setMeta('property', 'og:locale:alternate', OG_LOCALE_ALTERNATE)
-    setHreflang(resolved.canonical)
+    // Only a known og:locale (from the languages table) replaces the server-rendered tags. While the languages
+    // request is pending, or when it failed (offline, a 429 on a shared mobile IP), the server's tags stay.
+    if (ogLocale) setOgLocales(ogLocale, ogAlternates ? ogAlternates.split('|') : [])
+    setHreflang(resolved.canonical, hreflang)
     setMeta('name', 'twitter:card', resolved.image ? 'summary_large_image' : 'summary')
     setMeta('name', 'twitter:title', resolved.title)
     setMeta('name', 'twitter:description', resolved.description)
     setMeta('name', 'twitter:image', resolved.image)
-  }, [settings, brandName, title, fullTitle, description, image, path, type, noindex, notFound])
+  }, [settings, brandName, title, fullTitle, description, image, path, type, noindex, notFound, hreflang, ogLocale, ogAlternates])
 
   useEffect(() => {
     // The server-rendered JSON-LD (if any) is replaced by ours so the page never carries two.

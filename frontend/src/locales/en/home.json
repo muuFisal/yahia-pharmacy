@@ -1,43 +1,11 @@
 {
-  "hero": {
-    "availableNow": "Available Now"
-  },
   "categories": {
     "allCategories": "All Categories"
   },
-  "fallback": {
-    "hero": {
-      "badge": "Trusted pharmacy care",
-      "titleLine1": "Your health & your family",
-      "titleLine2": "In safe hands",
-      "subtitle": "Order your medicines and health essentials directly via WhatsApp.",
-      "ctaPrimary": "Send Prescription via WhatsApp",
-      "ctaSecondary": "Consult a Pharmacist",
-      "cardTitle": "Quick Prescription Refill",
-      "cardDescription": "Snap your prescription and get it delivered"
-    },
-    "prescription": {
-      "pill": "Prescription service",
-      "title": "Have a prescription?",
-      "subtitle": "Snap your prescription and send it on WhatsApp and we will prepare your order.",
-      "cta": "Send via WhatsApp"
-    },
-    "about": {
-      "pill": "About Us",
-      "title": "Trusted healthcare at your service",
-      "subtitle": "Premier pharmaceutical care for you and your family.",
-      "description": "We provide authentic medicines and medical supplies, with a pharmacist team ready to answer your questions.",
-      "cta": "Request a pharmacist consultation"
-    },
-    "categories": {
-      "title": "Categories"
-    },
-    "offers": {
-      "title": "Offers"
-    },
-    "products": {
-      "title": "Products",
-      "cta": "View all products"
-    }
+  "headings": {
+    "categories": "Categories",
+    "offers": "Offers",
+    "products": "Products",
+    "viewAllProducts": "View all products"
   }
 }

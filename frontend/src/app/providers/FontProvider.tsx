@@ -3,13 +3,19 @@ import { DESIGN_TOKENS } from '../../theme/tokens';
 import { useBranding } from '../../hooks/useBranding';
 import { FontContext } from '../context';
 
+const DEFAULT_FONT = 'cairo';
+const isKnownFont = (id: string): boolean => DESIGN_TOKENS.fonts.some((f) => f.id === id);
+
 /** Owns the active font: persists it and sets the --font-* variables on <html>. */
 export const FontProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { settings } = useBranding();
   const apiFont = settings?.fontFamily;
-  const [activeFont, setActiveFont] = useState<string>(
-    () => apiFont || localStorage.getItem('activeFont') || 'cairo',
-  );
+  // A stored id of a font that no longer exists (e.g. the retired poppins / ibm-plex) falls back to the default
+  // and is overwritten below, so stale storage cleans itself up.
+  const [activeFont, setActiveFont] = useState<string>(() => {
+    const stored = localStorage.getItem('activeFont');
+    return apiFont || (stored && isKnownFont(stored) ? stored : DEFAULT_FONT);
+  });
 
   // A font coming from the storefront settings API wins over the stored choice.
   const [seenApiFont, setSeenApiFont] = useState(apiFont);

@@ -7,6 +7,8 @@ export interface LocaleInfo {
   nativeName: string;
   direction: 'rtl' | 'ltr';
   isDefault: boolean;
+  /** Open Graph locale from the languages table; unknown offline (the og:locale tags are then left out). */
+  ogLocale?: string;
 }
 
 /** Used when the languages endpoint is unreachable: ar (default) + en. Labels come from i18n, resolved lazily. */
@@ -31,6 +33,7 @@ function loadLocales(): Promise<LocaleInfo[]> {
             nativeName: r.native_name,
             direction: r.direction,
             isDefault: r.is_default,
+            ogLocale: r.og_locale ?? undefined,
           })),
     )
     .catch(() => {

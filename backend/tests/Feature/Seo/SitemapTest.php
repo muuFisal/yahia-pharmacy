@@ -99,6 +99,28 @@ class SitemapTest extends TestCase
         $this->assertNotEmpty(array_filter($queries, fn (string $q): bool => str_contains($q, 'limit 500')));
     }
 
+    public function test_more_products_than_one_chunk_are_all_listed_across_keyset_chunks(): void
+    {
+        $template = Product::factory()->create(['slug' => 'p-0'])->getAttributes();
+        unset($template['id']);
+        $rows = [];
+        for ($i = 1; $i <= 500; $i++) {
+            $rows[] = ['slug' => "p-{$i}", 'sku' => sprintf('SITEMAP-%06d', $i)] + $template;
+        }
+        DB::table('products')->insert($rows);
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $xml = $this->get('/sitemap.xml')->assertOk()->getContent();
+        $productChunks = array_filter(array_column(DB::getQueryLog(), 'query'), fn (string $q): bool => str_contains($q, 'from `products`') && str_contains($q, 'limit 500'));
+        DB::disableQueryLog();
+
+        $this->assertGreaterThanOrEqual(2, count($productChunks), 'two keyset chunks for 501 products');
+        $this->assertStringContainsString('/products/p-0<', $xml);
+        $this->assertStringContainsString('/products/p-500<', $xml);
+        $this->assertSame(501, substr_count($xml, '/products/p-'));
+    }
+
     public function test_cache_is_cleared_after_a_page_update(): void
     {
         $page = $this->page('terms');

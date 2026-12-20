@@ -33,4 +33,12 @@ describe('RichTextEditor', () => {
     fireEvent.click(screen.getByRole('button', { name: i18n.t('common:editor.insert', { lng: 'en' }) }))
     expect(screen.getByText(i18n.t('common:editor.linkUrlInvalid', { lng: 'en' }))).toBeInTheDocument()
   })
+
+  it('disables every toolbar control and the editing surface itself when disabled (not only by a parent fieldset)', () => {
+    const { container } = renderWithProviders(<RichTextEditor value="<p>x</p>" onChange={vi.fn()} disabled />, { language: 'en' })
+    const controls = Array.from(container.querySelectorAll('button, select'))
+    expect(controls.length).toBeGreaterThan(5)
+    for (const control of controls) expect(control).toBeDisabled()
+    expect(container.querySelector('[contenteditable]')).toHaveAttribute('contenteditable', 'false')
+  })
 })

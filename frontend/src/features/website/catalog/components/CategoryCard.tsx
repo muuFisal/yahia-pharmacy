@@ -20,7 +20,7 @@ export const CategoryCard: React.FC<CategoryCardProps> = ({ category, className 
   >
     <div
       className={cn(
-        'rounded-full p-1 border-2 border-outline-variant/30 group-hover:border-primary group-hover:scale-105 transition-all duration-300 shadow-sm group-hover:shadow-xl group-hover:shadow-primary/20',
+        'rounded-full p-1 border-2 border-outline-variant/30 group-hover:border-primary group-hover:scale-105 transition-all duration-300 shadow-xs group-hover:shadow-xl group-hover:shadow-primary/20',
         'bg-surface dark:bg-panel w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32',
       )}
     >

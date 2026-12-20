@@ -57,7 +57,7 @@ export const ColorPairField: React.FC<ColorPairFieldProps> = ({ label, colorKey,
                   maxLength={7}
                   spellCheck={false}
                   onChange={(e) => onChange(mode, e.target.value)}
-                  className="h-10 w-28 shrink-0 rounded-xl border border-field-border dark:border-field-border bg-input-surface dark:bg-input-surface px-3 font-mono text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10"
+                  className="h-10 w-28 shrink-0 rounded-xl border border-field-border dark:border-field-border bg-input-surface dark:bg-input-surface px-3 font-mono text-sm text-on-surface focus:border-primary focus:outline-hidden focus:ring-4 focus:ring-primary/10"
                 />
               </div>
               {error && <span role="alert" className="text-caption font-caption text-error">{error}</span>}

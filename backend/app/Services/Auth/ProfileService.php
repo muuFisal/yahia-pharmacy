@@ -4,6 +4,7 @@ namespace App\Services\Auth;
 
 use App\Models\Admin;
 use App\Repositories\Auth\AdminRepository;
+use App\Support\EgyptianPhone;
 use App\Utils\ImageManager;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -26,7 +27,12 @@ class ProfileService
     /** E-mail is deliberately not updatable here. @param  array<string, mixed>  $data */
     public function update(Admin $admin, array $data): Admin
     {
-        return $this->admins->update($admin, array_intersect_key($data, array_flip(['name', 'phone', 'locale'])));
+        $attributes = array_intersect_key($data, array_flip(['name', 'phone', 'locale']));
+        if (array_key_exists('phone', $attributes)) {
+            $attributes['phone'] = EgyptianPhone::toE164OrNull($attributes['phone']);
+        }
+
+        return $this->admins->update($admin, $attributes);
     }
 
     /** New file first, DB in a transaction, the OLD file is deleted only after commit (an orphan beats a broken avatar). */

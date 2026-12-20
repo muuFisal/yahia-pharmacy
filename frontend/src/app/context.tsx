@@ -46,7 +46,7 @@ export interface HomeAboutContent {
   features: Array<{ icon: string; title?: string; description?: string }>;
 }
 
-/** Copy of a catalog home section (categories / offers / products); `badge` and `ctaLabel` are per-section extras. */
+/** Copy of a catalog home section (categories / offers / products); `badge`, `ctaLabel`, `limit`, `sort` are per-section extras. */
 export interface HomeCatalogSectionContent {
   visible: boolean;
   pill?: string;
@@ -54,9 +54,57 @@ export interface HomeCatalogSectionContent {
   subtitle?: string;
   badge?: string;
   ctaLabel?: string;
+  /** How many products the section loads (offers / products). */
+  limit?: number;
+  /** `ProductSort` value of the products section. */
+  sort?: string;
+}
+
+/** Keys of the home sections, in the order the admin chose (`home.sections_order`). */
+export type HomeSectionKey =
+  | 'hero'
+  | 'categories_section'
+  | 'offers_section'
+  | 'prescription_banner'
+  | 'products_section'
+  | 'about'
+  | 'trust_features';
+
+/** A menu link from the `navigation` settings. `url` links are external https addresses; the rest are site paths. */
+export interface MenuLink {
+  label: string;
+  type: 'route' | 'page' | 'url';
+  href: string;
+  icon?: string;
+}
+
+export interface FooterColumn {
+  title?: string;
+  links: MenuLink[];
+}
+
+/** WhatsApp templates from the `messaging` settings (placeholders still unresolved). Missing = the related action is hidden. */
+export interface MessagingTemplates {
+  prescription?: string;
+  consultation?: string;
+  contactGreeting?: string;
+  orderGreeting?: string;
+  orderPrescriptionLine?: string;
+  floatingLabel?: string;
+}
+
+/** Cookie consent from the `privacy` settings. Missing copy falls back to neutral interface labels. */
+export interface PrivacySettings {
+  consentEnabled: boolean;
+  text?: string;
+  acceptLabel?: string;
+  declineLabel?: string;
+  /** Storefront path of the published policy page (`privacy.policy_path`). */
+  policyPath?: string;
 }
 
 export interface HomeSettings {
+  sectionsOrder?: HomeSectionKey[];
   hero?: HomeHeroContent;
   categoriesSection?: HomeCatalogSectionContent;
   offersSection?: HomeCatalogSectionContent;
@@ -101,7 +149,10 @@ export interface StorefrontSettings {
   fontFamily?: string;
   roundness?: string;
   logo?: string;
+  /** Compact brand mark (navbar, loader, sidebar). */
+  logoIcon?: string;
   favicon?: string;
+  footerCredit?: string;
   contactEmail?: string;
   contactPhone?: string;
   socialLinks?: {
@@ -130,6 +181,26 @@ export interface StorefrontSettings {
   ordersEnabled?: boolean;
   ordersDisabledMessage?: string;
   currencyLabel?: string;
+  /** ISO 4217 code (`platform.currency_code`), used for structured data. */
+  currencyCode?: string;
+  /** IANA zone (`platform.business_timezone`) used to show order times. */
+  businessTimezone?: string;
+  deliveryNote?: string;
+  estimateNote?: string;
+  stockLabel?: string;
+  contactPage?: {
+    title?: string;
+    subtitle?: string;
+    whatsappCardTitle?: string;
+    whatsappCardSubtitle?: string;
+  };
+  navigation?: {
+    headerLinks: MenuLink[];
+    footerColumns: FooterColumn[];
+  };
+  messaging?: MessagingTemplates;
+  /** undefined = the `privacy` group is unknown: no banner, and analytics stays off (fail closed). */
+  privacy?: PrivacySettings;
   defaultDeliveryFee?: number;
   minOrderAmount?: number;
   seo?: {

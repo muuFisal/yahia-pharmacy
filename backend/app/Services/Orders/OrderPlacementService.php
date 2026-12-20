@@ -127,6 +127,8 @@ class OrderPlacementService
 
     /**
      * Shared placement used by the storefront and manual orders. Atomic: any rejection rolls everything back.
+     * No automatic retry: a deadlock surfaces to the caller (one attempt). Laravel could only retry when this is the
+     * outermost transaction anyway; nested in a caller's transaction (manual/idempotent paths, seeders) it joins it.
      *
      * @throws OrderRejectedException|ValidationException
      */
@@ -134,7 +136,12 @@ class OrderPlacementService
     {
         $platform = $this->settings->platform();
 
-        if ($input->flags->enforceOrdersEnabled && ! ($platform['orders_enabled'] ?? true)) {
+        // Fail closed (spec anti-goal): storefront orders need the switch explicitly on AND a WhatsApp number to hand
+        // the order to; a missing key, false or an empty number all refuse. Manual (admin) orders skip this check.
+        $phone = $platform['orders_whatsapp_phone'] ?? null;
+        $acceptsOrders = ($platform['orders_enabled'] ?? false) === true && is_string($phone) && trim($phone) !== '';
+
+        if ($input->flags->enforceOrdersEnabled && ! $acceptsOrders) {
             $message = trim((string) ($platform['orders_disabled_message_display'] ?? ''));
 
             throw new OrderRejectedException('ORDERS_DISABLED', [], 422, $message !== '' ? $message : null);

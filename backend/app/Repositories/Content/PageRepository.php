@@ -4,12 +4,15 @@ namespace App\Repositories\Content;
 
 use App\Models\Language;
 use App\Models\Page;
+use App\Repositories\Concerns\SearchesTranslations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class PageRepository
 {
+    use SearchesTranslations;
+
     /** @param  array{search?: string|null, status?: string|null, is_published?: bool|null}  $filters */
     public function paginate(array $filters, int $perPage): LengthAwarePaginator
     {
@@ -17,11 +20,11 @@ class PageRepository
             ->when(($filters['status'] ?? 'active') === 'trashed', fn (Builder $q) => $q->onlyTrashed())
             ->when(isset($filters['is_published']), fn (Builder $q) => $q->where('is_published', (bool) $filters['is_published']))
             ->when(filled($filters['search'] ?? null), function (Builder $q) use ($filters): void {
-                $term = '%'.addcslashes((string) $filters['search'], '%_\\').'%';
+                $term = self::likeTerm((string) $filters['search']);
                 $q->where(function (Builder $w) use ($term): void {
                     $w->where('slug', 'like', $term);
                     foreach (Language::getActiveCodes() as $code) {
-                        $w->orWhere("title->{$code}", 'like', $term);
+                        self::orWhereTranslationLike($w, 'title', $code, $term);
                     }
                 });
             })
@@ -54,6 +57,27 @@ class PageRepository
     public function publishedForSitemap(): Collection
     {
         return Page::query()->where('is_published', true)->orderBy('id')->get(['id', 'slug', 'updated_at']);
+    }
+
+    /** A storefront-reachable page: published and not trashed (consent policy link). */
+    public function publishedSlugExists(string $slug): bool
+    {
+        return Page::query()->where('slug', $slug)->where('is_published', true)->exists();
+    }
+
+    /**
+     * The subset of `$slugs` that are published, not-trashed pages, in one query (menu links).
+     *
+     * @param  list<string>  $slugs
+     * @return list<string>
+     */
+    public function publishedSlugs(array $slugs): array
+    {
+        if ($slugs === []) {
+            return [];
+        }
+
+        return Page::query()->whereIn('slug', $slugs)->where('is_published', true)->pluck('slug')->all();
     }
 
     public function slugExists(string $slug): bool

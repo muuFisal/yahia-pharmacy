@@ -23,6 +23,15 @@ class PlaceOrderTest extends TestCase
 
     private const URL = '/api/v1/storefront/orders';
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seedRoles();
+        // Orders fail closed: a shop takes storefront orders only when enabled AND a WhatsApp number is set.
+        $this->setting('orders_enabled', true);
+        $this->setting('orders_whatsapp_phone', '+201001112223');
+    }
+
     private function setting(string $key, mixed $value): void
     {
         Setting::query()->updateOrCreate(['group' => 'platform', 'key' => $key], ['value' => $value]);
@@ -237,6 +246,43 @@ class PlaceOrderTest extends TestCase
             ->assertJsonPath('message', 'Closed for now');
 
         $this->assertSame(0, Order::query()->count());
+    }
+
+    public function test_orders_fail_closed_when_the_switch_is_missing(): void
+    {
+        Setting::query()->where('group', 'platform')->where('key', 'orders_enabled')->delete();
+        app(SettingService::class)->clearCache();
+        $p = $this->product();
+
+        $this->place($this->body([[$p, 1]]))->assertStatus(422)->assertJsonPath('code', 'ORDERS_DISABLED');
+        $this->assertSame(0, Order::query()->count());
+    }
+
+    public function test_orders_fail_closed_without_a_whatsapp_number_even_when_enabled(): void
+    {
+        $p = $this->product();
+
+        foreach ([null, ''] as $empty) {
+            $this->setting('orders_whatsapp_phone', $empty);
+            $this->place($this->body([[$p, 1]]))->assertStatus(422)->assertJsonPath('code', 'ORDERS_DISABLED');
+        }
+
+        Setting::query()->where('group', 'platform')->where('key', 'orders_whatsapp_phone')->delete();
+        app(SettingService::class)->clearCache();
+        $this->place($this->body([[$p, 1]]))->assertStatus(422)->assertJsonPath('code', 'ORDERS_DISABLED');
+        $this->assertSame(0, Order::query()->count());
+    }
+
+    public function test_admin_manual_orders_do_not_depend_on_the_switch_or_the_number(): void
+    {
+        Setting::query()->where('group', 'platform')->whereIn('key', ['orders_enabled', 'orders_whatsapp_phone'])->delete();
+        app(SettingService::class)->clearCache();
+        $p = $this->product(['price' => '10.00']);
+
+        $this->as($this->superAdmin())->postJson('/api/v1/admin/orders', [
+            'name' => 'Phone Customer', 'phone' => '01012345678', 'address' => '12 Tahrir St, Cairo',
+            'items' => [['product_id' => $p->id, 'quantity' => 1]],
+        ])->assertCreated();
     }
 
     public function test_below_minimum_returns_422(): void

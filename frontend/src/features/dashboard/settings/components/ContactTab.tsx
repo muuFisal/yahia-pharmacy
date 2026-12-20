@@ -4,7 +4,7 @@ import { FormSection } from '@/components/shared/FormPageShell';
 import { Input } from '@/components/ui/Input/Input';
 import { useActiveLocales } from '@/hooks/useActiveLocales';
 import { translationPayload } from '../api/settings.payload';
-import { SOCIAL_KEYS, type ContactResponse, type TranslationMap } from '../api/settings.types';
+import { SOCIAL_KEYS, asTranslationMap, type ContactResponse, type TranslationMap } from '../api/settings.types';
 import { useSettingsForm } from '../hooks/useSettingsForm';
 import { PhoneListField } from './PhoneListField';
 import { SettingsFormShell } from './SettingsFormShell';
@@ -18,10 +18,23 @@ interface Values {
   map_url: string;
   working_hours: TranslationMap;
   social: Record<string, string>;
+  page_title: TranslationMap;
+  page_subtitle: TranslationMap;
+  whatsapp_card_title: TranslationMap;
+  whatsapp_card_subtitle: TranslationMap;
 }
 
-const EMPTY: Values = { phones: [], email: '', address: {}, map_url: '', working_hours: {}, social: {} };
-const FIELDS = ['phones', 'email', 'address', 'map_url', 'working_hours', 'social'];
+const PAGE_COPY = [
+  { key: 'page_title', label: 'pageTitle', max: 120 },
+  { key: 'page_subtitle', label: 'pageSubtitle', max: 300 },
+  { key: 'whatsapp_card_title', label: 'whatsappCardTitle', max: 120 },
+  { key: 'whatsapp_card_subtitle', label: 'whatsappCardSubtitle', max: 300 },
+] as const;
+const EMPTY: Values = {
+  phones: [], email: '', address: {}, map_url: '', working_hours: {}, social: {},
+  page_title: {}, page_subtitle: {}, whatsapp_card_title: {}, whatsapp_card_subtitle: {},
+};
+const FIELDS = Object.keys(EMPTY);
 const MAX_PHONES = 5;
 
 const fromServer = (r: ContactResponse): Values => ({
@@ -31,9 +44,13 @@ const fromServer = (r: ContactResponse): Values => ({
   map_url: r.map_url ?? '',
   working_hours: r.working_hours,
   social: Object.fromEntries(SOCIAL_KEYS.map((key) => [key, r.social[key] ?? ''])),
+  page_title: asTranslationMap(r.page_title),
+  page_subtitle: asTranslationMap(r.page_subtitle),
+  whatsapp_card_title: asTranslationMap(r.whatsapp_card_title),
+  whatsapp_card_subtitle: asTranslationMap(r.whatsapp_card_subtitle),
 });
 
-export const ContactTab: React.FC<SettingsTabProps> = ({ canUpdate, onSaved, onDirtyChange }) => {
+export const ContactTab: React.FC<SettingsTabProps> = ({ canUpdate, onSaved }) => {
   const { t } = useTranslation('dashboard');
   const { locales } = useActiveLocales();
   const codes = locales.map((locale) => locale.code);
@@ -43,7 +60,6 @@ export const ContactTab: React.FC<SettingsTabProps> = ({ canUpdate, onSaved, onD
     fromServer,
     fields: FIELDS,
     onSaved,
-    onDirtyChange,
     toPayload: (v) => ({
       phones: v.phones.map((phone) => phone.trim()).filter((phone) => phone !== ''),
       email: v.email.trim(),
@@ -51,6 +67,7 @@ export const ContactTab: React.FC<SettingsTabProps> = ({ canUpdate, onSaved, onD
       map_url: v.map_url.trim(),
       working_hours: translationPayload(v.working_hours, codes),
       social: Object.fromEntries(Object.entries(v.social).map(([key, link]) => [key, link.trim()])),
+      ...Object.fromEntries(PAGE_COPY.map(({ key }) => [key, translationPayload(v[key], codes)])),
     }),
   });
   const { values, setValue } = form;
@@ -70,6 +87,12 @@ export const ContactTab: React.FC<SettingsTabProps> = ({ canUpdate, onSaved, onD
           onChange={(e) => setValue('map_url', e.target.value)} error={fieldError('map_url')} />
         <TranslatableField label={t('settings.contact.workingHours')} name="working_hours" value={values.working_hours}
           onChange={(v) => setValue('working_hours', v)} locales={locales} fieldError={fieldError} />
+      </FormSection>
+      <FormSection title={t('settings.contact.page')} description={t('settings.contact.pageDescription')}>
+        {PAGE_COPY.map(({ key, label, max }) => (
+          <TranslatableField key={key} label={t(`settings.contact.${label}`)} name={key} maxLength={max} textarea={max > 120}
+            value={values[key]} onChange={(v) => setValue(key, v)} locales={locales} fieldError={fieldError} />
+        ))}
       </FormSection>
       <FormSection title={t('settings.contact.social')} description={t('settings.contact.socialDescription')}>
         <div className="grid gap-4 md:grid-cols-2">

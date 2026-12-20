@@ -13,19 +13,37 @@ interface RepeaterFieldProps<T> {
   /** Group label; rows are named "{label} {n}" for assistive technology. */
   label: string;
   error?: string;
+  /** Show the "blank rows are dropped" note (only while a blank row exists); off for rows the backend requires. */
+  blankHint?: boolean;
+  /** Whether a row counts as blank for that note. Default: every text inside it is empty. */
+  isBlank?: (item: T) => boolean;
+  /** Called on add, move and remove (not on edits inside a row): row indexes shift, so index-keyed 422s go stale. */
+  onStructureChange?: () => void;
+}
+
+/** True when every string inside the value is empty (other primitives are defaults, not content). */
+function hasNoText(value: unknown): boolean {
+  if (typeof value === 'string') return value.trim() === '';
+  if (Array.isArray(value)) return value.every(hasNoText);
+  if (typeof value === 'object' && value !== null) return Object.values(value).every(hasNoText);
+  return true;
 }
 
 /** Ordered list editor: add (disabled at the cap), remove behind a confirm, move up/down. */
-export function RepeaterField<T>({ items, onChange, maxItems, renderItem, newItem, label, error }: RepeaterFieldProps<T>) {
+export function RepeaterField<T>({ items, onChange, maxItems, renderItem, newItem, label, error, blankHint = true, isBlank = hasNoText, onStructureChange }: RepeaterFieldProps<T>) {
   const { t } = useTranslation('dashboard');
   const [removing, setRemoving] = useState<number | null>(null);
   const atMax = items.length >= maxItems;
   const addLabel = `${t('settings.repeater.add')}: ${label}`;
 
+  const restructure = (next: T[]) => {
+    onChange(next);
+    onStructureChange?.();
+  };
   const move = (from: number, to: number) => {
     const next = [...items];
     [next[from], next[to]] = [next[to], next[from]];
-    onChange(next);
+    restructure(next);
   };
 
   return (
@@ -57,11 +75,11 @@ export function RepeaterField<T>({ items, onChange, maxItems, renderItem, newIte
           </div>
         );
       })}
-      {items.length > 0 && <p className="text-xs text-on-surface-variant">{t('settings.repeater.blankDropped')}</p>}
+      {blankHint && items.some(isBlank) && <p className="text-xs text-on-surface-variant">{t('settings.repeater.blankDropped')}</p>}
       {error && <span role="alert" className="text-caption font-caption text-error">{error}</span>}
       <div className="flex items-center gap-3">
         <Button type="button" variant="outline" disabled={atMax} aria-label={addLabel}
-          onClick={() => onChange([...items, newItem()])}>
+          onClick={() => restructure([...items, newItem()])}>
           {t('settings.repeater.add')}
         </Button>
         {atMax && <span className="text-xs text-on-surface-variant">{t('settings.repeater.max', { count: maxItems })}</span>}
@@ -74,7 +92,7 @@ export function RepeaterField<T>({ items, onChange, maxItems, renderItem, newIte
         cancelText={t('settings.repeater.cancel')}
         onClose={() => setRemoving(null)}
         onConfirm={() => {
-          if (removing !== null) onChange(items.filter((_, i) => i !== removing));
+          if (removing !== null) restructure(items.filter((_, i) => i !== removing));
           setRemoving(null);
         }}
       />

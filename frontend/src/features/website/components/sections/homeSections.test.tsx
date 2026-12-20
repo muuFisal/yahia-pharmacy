@@ -48,6 +48,7 @@ const seeded = (over: Record<string, unknown> = {}): StorefrontSettings =>
       about_image_url: null,
       ...over,
     },
+    messaging: { prescription_message_display: 'Rx for {brand}', consultation_message_display: 'Ask {brand}' },
   })
 
 describe('home sections read from settings', () => {
@@ -115,26 +116,47 @@ describe('home sections read from settings', () => {
     expect(screen.getByTestId('section-image-placeholder')).toBeInTheDocument()
   })
 
-  it('RTL: renders Arabic fallback copy from the neutral keys', async () => {
-    await i18n.changeLanguage('ar')
-    renderWithProviders(<PrescriptionBanner />, { settings: null, language: 'ar' })
-    expect(screen.getByText(i18n.t('home:fallback.prescription.title', { lng: 'ar' }))).toBeInTheDocument()
-  })
-
-  it('API down: sections fall back to neutral brand-free copy without images', async () => {
-    await i18n.changeLanguage('en')
+  it.each(['ar', 'en'] as const)('API down (%s): hero, banner, about and trust render nothing (no invented copy)', async (language) => {
+    await i18n.changeLanguage(language)
     const { container } = renderWithProviders(
       <>
         <HeroSection />
         <PrescriptionBanner />
         <AboutUsSection />
+        <TrustFeatures />
       </>,
-      { settings: null, language: 'en' },
+      { settings: null, language },
     )
-    expect(container.querySelectorAll('section')).toHaveLength(3)
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toContain(i18n.t('home:fallback.hero.titleLine1', { lng: 'en' }))
-    expect(document.querySelector('img')).toBeNull()
-    expect(container.textContent).not.toMatch(/yahia/i)
+    expect(container.querySelector('section')).toBeNull()
+    expect(container.querySelector('h1, h2, h3, button, img')).toBeNull()
+  })
+
+  it('WhatsApp buttons are hidden when their message template is missing', () => {
+    const noTemplates: StorefrontSettings = { ...seeded(), messaging: {} }
+    renderWithProviders(
+      <>
+        <HeroSection />
+        <PrescriptionBanner />
+        <AboutUsSection />
+      </>,
+      { settings: noTemplates },
+    )
+    expect(screen.getByText('Line Two')).toBeInTheDocument()
+    for (const label of ['Primary X', 'Secondary X', 'Banner CTA', 'About CTA']) expect(screen.queryByText(label)).toBeNull()
+  })
+
+  it('WhatsApp buttons send the settings template with the brand filled in', () => {
+    const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null)
+    renderWithProviders(<PrescriptionBanner />, {
+      settings: { ...seeded(), ordersWhatsappPhone: '01011111111' },
+    })
+    screen.getByText('Banner CTA').click()
+    expect(openSpy).toHaveBeenCalledWith(
+      'https://wa.me/201011111111?text=' + encodeURIComponent('Rx for Test Pharmacy'),
+      '_blank',
+      'noopener,noreferrer',
+    )
+    openSpy.mockRestore()
   })
 })
 
@@ -156,8 +178,8 @@ const catalogSettings = (over: Record<string, unknown> = {}): StorefrontSettings
   mapStorefrontSettings({
     home: {
       categories_section: { visible: true, pill: 'Cat Pill', title: 'Cats From Settings', subtitle: 'Cat Sub' },
-      offers_section: { visible: true, title: 'Offers From Settings', subtitle: 'Off Sub', badge: 'Up to 35%' },
-      products_section: { visible: true, title: 'Products From Settings', subtitle: 'Prod Sub', cta_label: 'See everything' },
+      offers_section: { visible: true, title: 'Offers From Settings', subtitle: 'Off Sub', badge: 'Up to 35%', limit: 12 },
+      products_section: { visible: true, title: 'Products From Settings', subtitle: 'Prod Sub', cta_label: 'See everything', limit: 4, sort: 'newest' },
       ...over,
     },
   })
@@ -177,24 +199,39 @@ describe('catalog home sections', () => {
     expect(screen.getByText('Cat Sub')).toBeInTheDocument()
   })
 
-  it('offers: requests offers sorted by discount (8) and uses the settings badge', async () => {
+  it('offers: requests offers sorted by discount, limited by the settings, and uses the settings badge', async () => {
     vi.mocked(catalogApi.listProducts).mockResolvedValue(page([card(1, 'Deal A', { is_offer: true, compare_at_price: '20.00', discount_percent: 50, badge: 'discount' })]))
     renderWithProviders(<OffersSection />, { settings: catalogSettings(), language: 'en' })
     expect(await screen.findByText('Deal A')).toBeInTheDocument()
     expect(screen.getByText('Offers From Settings')).toBeInTheDocument()
     expect(screen.getByText(/Up to 35%/)).toBeInTheDocument()
     const query = vi.mocked(catalogApi.listProducts).mock.calls[0][0] as ProductListQuery
-    expect(query).toMatchObject({ offers: true, sort: 'discount', perPage: 8, page: 1 })
+    expect(query).toMatchObject({ offers: true, sort: 'discount', perPage: 12, page: 1 })
   })
 
-  it('products: requests best sellers (8) and uses the settings CTA', async () => {
+  it('products: requests the settings sort and limit and uses the settings CTA', async () => {
     vi.mocked(catalogApi.listProducts).mockResolvedValue(page([card(2, 'Item B')]))
     renderWithProviders(<ProductsSection />, { settings: catalogSettings(), language: 'en' })
     expect(await screen.findByText('Item B')).toBeInTheDocument()
     expect(screen.getByText('Products From Settings')).toBeInTheDocument()
     expect(screen.getByText('See everything')).toBeInTheDocument()
     const query = vi.mocked(catalogApi.listProducts).mock.calls[0][0] as ProductListQuery
-    expect(query).toMatchObject({ offers: false, sort: 'best_sellers', perPage: 8 })
+    expect(query).toMatchObject({ offers: false, sort: 'newest', perPage: 4 })
+  })
+
+  it.each(['ar', 'en'] as const)('the "see all" arrows point forward in the reading direction (%s), and are not read out', async (language) => {
+    vi.mocked(catalogApi.listCategories).mockResolvedValue([category(1, 'Vitamins')])
+    vi.mocked(catalogApi.listProducts).mockResolvedValue(page([card(2, 'Item B')]))
+    renderWithProviders(<><CategoriesSection /><ProductsSection /></>, { settings: catalogSettings(), language })
+    await screen.findByText('Item B')
+    const arrows = Array.from(document.querySelectorAll('.material-symbols-outlined')).filter((el) => el.textContent === 'arrow_forward')
+    expect(arrows).toHaveLength(2)
+    for (const arrow of arrows) {
+      // One glyph mirrored by the page direction (rtl:rotate-180), never an isRTL-picked glyph.
+      expect(arrow).toHaveClass('rtl:rotate-180')
+      expect(arrow).toHaveAttribute('aria-hidden', 'true')
+    }
+    expect(screen.getByRole('link', { name: 'See everything' })).toBeInTheDocument()
   })
 
   it('a hidden section renders nothing and does not call the API', () => {
@@ -239,11 +276,24 @@ describe('catalog home sections', () => {
     spy.mockRestore()
   })
 
-  it('missing settings fall back to neutral, brand-free copy', async () => {
+  it('missing settings: neutral heading, best sellers, 8 items', async () => {
     vi.mocked(catalogApi.listProducts).mockResolvedValue(page([card(3, 'Item C')]))
     const { container } = renderWithProviders(<ProductsSection />, { settings: null, language: 'en' })
     expect(await screen.findByText('Item C')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(i18n.t('home:fallback.products.title', { lng: 'en' }))
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(i18n.t('home:headings.products', { lng: 'en' }))
     expect(container.textContent).not.toMatch(/yahia/i)
+    const query = vi.mocked(catalogApi.listProducts).mock.calls[0][0] as ProductListQuery
+    expect(query).toMatchObject({ sort: 'best_sellers', perPage: 8 })
+  })
+
+  it('an unknown sort from the settings falls back to best sellers', async () => {
+    vi.mocked(catalogApi.listProducts).mockResolvedValue(page([card(4, 'Item D')]))
+    renderWithProviders(<ProductsSection />, {
+      settings: catalogSettings({ products_section: { visible: true, sort: 'rating' } }),
+      language: 'en',
+    })
+    expect(await screen.findByText('Item D')).toBeInTheDocument()
+    const query = vi.mocked(catalogApi.listProducts).mock.calls[0][0] as ProductListQuery
+    expect(query.sort).toBe('best_sellers')
   })
 })

@@ -8,7 +8,7 @@ import { ApiError } from '../../../../lib/api/errors'
 import type { ContentPageData } from '../api/content.types'
 
 const api = vi.hoisted(() => ({ page: vi.fn() }))
-vi.mock('../api/content.api', () => ({ contentApi: { page: api.page, pageLinks: vi.fn(), faqs: vi.fn() } }))
+vi.mock('../api/content.api', () => ({ contentApi: { page: api.page, faqs: vi.fn() } }))
 
 import ContentPage from './ContentPage'
 

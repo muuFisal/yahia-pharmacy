@@ -10,6 +10,7 @@ use App\Repositories\Staff\RoleRepository;
 use App\Repositories\Staff\StaffRepository;
 use App\Services\Auth\OtpMailService;
 use App\Services\Auth\SessionRevoker;
+use App\Support\EgyptianPhone;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -55,7 +56,7 @@ class StaffService
             $admin = $this->staff->create([
                 'name' => $data['name'],
                 'email' => $data['email'],
-                'phone' => $data['phone'] ?? null,
+                'phone' => EgyptianPhone::toE164OrNull($data['phone'] ?? null),
                 'locale' => $data['locale'] ?? Language::getDefaultCode(),
                 'is_active' => $data['is_active'] ?? true,
                 'invited_at' => now(),
@@ -114,7 +115,12 @@ class StaffService
 
             $deactivating = $admin->is_active && array_key_exists('is_active', $data) && ! $data['is_active'];
 
-            $this->staff->update($admin, array_intersect_key($data, array_flip(['name', 'email', 'phone', 'locale', 'is_active'])));
+            $attributes = array_intersect_key($data, array_flip(['name', 'email', 'phone', 'locale', 'is_active']));
+            if (array_key_exists('phone', $attributes)) {
+                $attributes['phone'] = EgyptianPhone::toE164OrNull($attributes['phone']);
+            }
+
+            $this->staff->update($admin, $attributes);
 
             if ($newRoleIds !== null) {
                 $this->syncRoles($admin, $newRoleIds);

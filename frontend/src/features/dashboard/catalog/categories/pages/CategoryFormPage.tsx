@@ -14,6 +14,8 @@ import { EMPTY_CATEGORY, toCategoryPayload, toCategoryValues, type CategoryFormV
 import { slugify, SLUG_MAX_LENGTH } from '../../shared/slugify';
 
 const LIST_PATH = '/admin/dashboard/catalog/categories';
+/** Mirrors StoreCategoryRequest `sort_order` max:65535 (unsigned smallint). */
+const SORT_ORDER_MAX = 65535;
 const SHOWN_FIELDS = ['slug', 'name', 'description', 'image', 'remove_image', 'sort_order', 'is_active'];
 const SUGGEST_FROM = 'en';
 const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const;
@@ -71,6 +73,8 @@ export const CategoryFormPage: React.FC = () => {
                 slugTouched.current = true;
                 setValue('slug', e.target.value);
               }}
+              // Same normalisation as the suggestion (and the product form): no 422 round trip for "My Slug".
+              onBlur={() => setValue('slug', slugify(values.slug))}
               error={fieldError('slug')}
               required
             />
@@ -87,6 +91,8 @@ export const CategoryFormPage: React.FC = () => {
             label={t('dashboard:catalog.categories.form.sortOrder')}
             type="number"
             min={0}
+            max={SORT_ORDER_MAX}
+            step={1}
             dir="ltr"
             value={values.sort_order}
             onChange={(e) => setValue('sort_order', e.target.value)}

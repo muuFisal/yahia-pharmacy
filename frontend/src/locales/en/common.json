@@ -11,33 +11,13 @@
   "currentLanguage": "English",
   "nav": {
     "home": "Home",
-    "products": "Medicines & Products",
-    "about": "About Us",
-    "contact": "Contact Us",
-    "dashboard": "Dashboard",
     "openMenu": "Open menu",
     "closeMenu": "Close menu"
   },
-  "announcement": {
-    "texts": [
-      "💊 At your service 24/7 all week long",
-      "🚚 Fast and safe delivery for all medicines to your doorstep",
-      "📋 Send your prescription photo via WhatsApp for instant preparation",
-      "✨ 100% Guaranteed Authentic Medicines & Cosmetics"
-    ]
-  },
   "footer": {
-    "desc": "Trusted healthcare and a specialized pharmacist team ready to serve you 24/7.",
-    "links": "Quick Links",
-    "support": "Support & Help",
     "contact": "Contact Information",
     "followUs": "Follow Us",
-    "rights": "All rights reserved © {{year}} {{brand}}",
-    "team": "{{brand}} Team",
-    "developedBy": "Developed by",
-    "helpCenter": "Help Center",
-    "faq": "FAQ",
-    "aboutApp": "About Pharmacy"
+    "rights": "All rights reserved © {{year}} {{brand}}"
   },
   "toast": {
     "loginRequired": "Please log in first to continue"
@@ -50,6 +30,7 @@
   "errors": {
     "notFound": {
       "code": "404",
+      "documentTitle": "Page not found | {{site}}",
       "title": "Page Not Found",
       "subtitle": "Sorry, the page you are looking for does not exist or has been moved.",
       "backButton": "Back to Home"
@@ -61,14 +42,10 @@
       "retryButton": "Try Again"
     }
   },
-  "currency": "EGP",
   "whatsapp": {
     "notConfigured": "The WhatsApp number is not configured yet, please try again later",
-    "prescription": "Hello, I would like to send my medical prescription 📋 for preparation and delivery to my address.\n\n(Prescription photo attached in next message)",
-    "consultation": "Hello, I would like to consult the pharmacist regarding a medical inquiry or medication 🩺",
-    "floatingLabel": "Chat with Pharmacist",
+    "chat": "Chat on WhatsApp",
     "contact": {
-      "greeting": "Hello, I have an inquiry from the {{brand}} website contact page 💊:",
       "name": "• Name: {{name}}",
       "phone": "• Phone: {{phone}}",
       "subject": "• Subject: {{subject}}",
@@ -80,9 +57,6 @@
   },
   "languageAndTheme": "Language & Theme:",
   "copied": "Copied!",
-  "loadingScreen": {
-    "subtitle": "{{brand}} .. Preparing healthcare services..."
-  },
   "pagination": {
     "previous": "Previous page",
     "next": "Next page"
@@ -155,8 +129,8 @@
     "breadcrumb": "Breadcrumb",
     "previousItems": "Previous items",
     "nextItems": "Next items",
-    "aboutImageAlt": "{{brand}} store and team",
-    "heroImageAlt": "{{brand}} pharmacist",
+    "aboutImageAlt": "About section image",
+    "heroImageAlt": "Main page image",
     "expandSidebar": "Expand sidebar",
     "collapseSidebar": "Collapse sidebar",
     "close": "Close"
@@ -180,5 +154,19 @@
       "saved": "Saved successfully",
       "submitError": "Could not save, please try again"
     }
+  },
+  "consent": {
+    "title": "Cookie preferences",
+    "accept": "Accept",
+    "decline": "Decline",
+    "close": "Close",
+    "manage": "Manage cookies",
+    "policy": "Privacy policy"
+  },
+  "leaveGuard": {
+    "title": "Discard unsaved changes?",
+    "message": "You have edits on this page that are not saved. Leaving will lose them.",
+    "confirm": "Discard and leave",
+    "cancel": "Stay here"
   }
 }

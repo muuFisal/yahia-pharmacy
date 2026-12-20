@@ -12,6 +12,14 @@ type CatalogSection = {
   subtitle?: Nullable<string>;
 };
 type ColorSet = Partial<Record<string, string | null>>;
+/** A public menu link: the backend drops dead links and computes `href` (internal path or https URL). */
+type MenuLinkPayload = {
+  label?: Nullable<string>;
+  type?: Nullable<string>;
+  value?: Nullable<string>;
+  href?: Nullable<string>;
+  icon?: Nullable<string>;
+};
 
 export interface StorefrontSettingsResponse {
   identity?: {
@@ -20,7 +28,9 @@ export interface StorefrontSettingsResponse {
     tagline_display?: string;
     logo_light_url?: Nullable<string>;
     logo_dark_url?: Nullable<string>;
+    logo_icon_url?: Nullable<string>;
     favicon_url?: Nullable<string>;
+    footer_credit_display?: string;
     colors?: { light?: ColorSet; dark?: ColorSet };
     font?: Nullable<string>;
     roundness?: Nullable<string>;
@@ -32,6 +42,10 @@ export interface StorefrontSettingsResponse {
     map_url?: Nullable<string>;
     working_hours_display?: string;
     social?: Partial<Record<string, string | null>> | unknown[];
+    page_title_display?: string;
+    page_subtitle_display?: string;
+    whatsapp_card_title_display?: string;
+    whatsapp_card_subtitle_display?: string;
   };
   seo?: {
     title_template_display?: string;
@@ -49,6 +63,11 @@ export interface StorefrontSettingsResponse {
     currency_label_display?: string;
     orders_enabled?: boolean;
     orders_disabled_message_display?: string;
+    currency_code?: Nullable<string>;
+    business_timezone?: Nullable<string>;
+    delivery_note_display?: string;
+    estimate_note_display?: string;
+    stock_label_display?: string;
   };
   announcement?: {
     enabled?: boolean;
@@ -98,7 +117,29 @@ export interface StorefrontSettingsResponse {
     };
     about_image_url?: Nullable<string>;
     categories_section?: CatalogSection;
-    offers_section?: CatalogSection & { badge?: Nullable<string> };
-    products_section?: CatalogSection & { cta_label?: Nullable<string> };
+    offers_section?: CatalogSection & { badge?: Nullable<string>; limit?: Nullable<number> };
+    products_section?: CatalogSection & { cta_label?: Nullable<string>; limit?: Nullable<number>; sort?: Nullable<string> };
+    sections_order?: unknown[];
+  };
+  navigation?: {
+    header_links?: { visible?: boolean; items?: MenuLinkPayload[] };
+    footer_columns?: { visible?: boolean; items?: Array<{ title?: Nullable<string>; links?: MenuLinkPayload[] }> };
+  };
+  messaging?: {
+    prescription_message_display?: string;
+    consultation_message_display?: string;
+    contact_greeting_display?: string;
+    order_greeting_display?: string;
+    order_prescription_line_display?: string;
+    floating_label_display?: string;
+  };
+  privacy?: {
+    consent_enabled?: boolean;
+    consent_text_display?: string;
+    accept_label_display?: string;
+    decline_label_display?: string;
+    policy_page?: Nullable<string>;
+    /** Storefront path of the policy page; null when the page is not published. */
+    policy_path?: Nullable<string>;
   };
 }

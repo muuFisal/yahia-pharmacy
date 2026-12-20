@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { act } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import { renderWithProviders } from '../../test/renderWithProviders'
 import i18n from '../i18n'
@@ -16,5 +17,13 @@ describe('useAdminHead', () => {
     expect(document.head.querySelector('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
     unmount()
     expect(document.head.querySelector('meta[name="robots"]')).toBeNull()
+  })
+
+  it('follows a language switch through the title alone (no separate language dependency)', async () => {
+    renderWithProviders(<Probe />, { language: 'en' })
+    await act(async () => {
+      await i18n.changeLanguage('ar')
+    })
+    expect(document.title).toBe(`${i18n.t('dashboard:title', { lng: 'ar' })} | Test Pharmacy`)
   })
 })

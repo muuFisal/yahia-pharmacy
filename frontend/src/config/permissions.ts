@@ -40,6 +40,12 @@ export const PERMISSIONS = {
     PLATFORM_UPDATE: 'settings.platform.update',
     ANNOUNCEMENT_VIEW: 'settings.announcement.view',
     ANNOUNCEMENT_UPDATE: 'settings.announcement.update',
+    NAVIGATION_VIEW: 'settings.navigation.view',
+    NAVIGATION_UPDATE: 'settings.navigation.update',
+    MESSAGING_VIEW: 'settings.messaging.view',
+    MESSAGING_UPDATE: 'settings.messaging.update',
+    PRIVACY_VIEW: 'settings.privacy.view',
+    PRIVACY_UPDATE: 'settings.privacy.update',
   },
   CONTENT: {
     PAGES_LIST: 'content.pages.list',

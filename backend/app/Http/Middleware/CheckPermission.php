@@ -33,7 +33,8 @@ class CheckPermission
         return ApiResponse::sendResponse(
             403,
             __('auth.forbidden'),
-            ['required_permissions' => $required],
+            // No list of the missing permissions (S-10): the SPA never reads it, and it maps endpoints to permissions.
+            [],
             null,
             'FORBIDDEN',
         );

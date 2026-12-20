@@ -8,7 +8,7 @@ vi.mock('@/lib/api', async (importOriginal) => {
   return { ...actual, apiClient: { post } }
 })
 
-import { refreshSession, restoreSession, __resetSessionForTests } from './session'
+import { redirectToLogin, refreshSession, restoreSession, __resetSessionForTests, __setNavigateForTests } from './session'
 
 /** Public refresh path, reduced to token-or-null. */
 const refreshAccessToken = async (): Promise<string | null> => {
@@ -39,6 +39,28 @@ describe('session', () => {
     expect(await b).toBe('new-token')
     expect(post).toHaveBeenCalledTimes(1)
     expect(authStorage.getAccessToken()).toBe('new-token')
+  })
+
+  it('redirects_to_login_only_once_when_several_requests_fail_together', () => {
+    const navigations: string[] = []
+    __setNavigateForTests((url) => navigations.push(url))
+    window.history.pushState({}, '', '/admin/dashboard/orders')
+    redirectToLogin()
+    redirectToLogin()
+    redirectToLogin()
+    expect(navigations).toEqual(['/admin/login'])
+    window.history.pushState({}, '', '/')
+  })
+
+  it('never_redirects_from_the_login_page_or_the_storefront', () => {
+    const navigations: string[] = []
+    __setNavigateForTests((url) => navigations.push(url))
+    window.history.pushState({}, '', '/admin/login')
+    redirectToLogin()
+    window.history.pushState({}, '', '/products')
+    redirectToLogin()
+    expect(navigations).toEqual([])
+    window.history.pushState({}, '', '/')
   })
 
   it('refresh_failure_clears_token', async () => {

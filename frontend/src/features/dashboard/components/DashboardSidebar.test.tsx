@@ -130,3 +130,45 @@ describe('DashboardSidebar customers link', () => {
     expect(screen.getByRole('link', { name: /Customers/ })).toHaveAttribute('href', '/admin/dashboard/customers');
   });
 });
+
+describe('DashboardSidebar access and labels', () => {
+  const collapsedWith = (permissions: string[]) =>
+    renderWithProviders(
+      <DashboardContext.Provider
+        value={{
+          isCollapsed: true,
+          setIsCollapsed: () => {},
+          isMobileOpen: false,
+          setIsMobileOpen: () => {},
+          adminProfile: null as never,
+          userPermissions: permissions as never,
+          userRoles: [],
+          refreshPermissions: async () => {},
+        }}
+      >
+        <DashboardSidebar />
+      </DashboardContext.Provider>,
+      { language: 'en', route: '/admin/dashboard/staff' },
+    );
+
+  it('names the collapsed "back to website" link and the collapse toggle by text, not by icon ligature', () => {
+    collapsedWith([PERMISSIONS.STAFF.LIST]);
+    expect(screen.getByRole('link', { name: 'Visit Public Website' })).toHaveAttribute('href', '/');
+    expect(screen.queryByRole('link', { name: /storefront/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Expand sidebar' })).toBeInTheDocument();
+  });
+
+  it('shows an array-permission item (Settings) when any one of its keys is held', () => {
+    const { unmount } = renderDashboardPage(<DashboardSidebar />, { permissions: [PERMISSIONS.SETTINGS.PRIVACY_VIEW] });
+    expect(screen.getByRole('link', { name: /Settings/ })).toBeInTheDocument();
+    unmount();
+    renderDashboardPage(<DashboardSidebar />, { permissions: [PERMISSIONS.STAFF.LIST] });
+    expect(screen.queryByRole('link', { name: /Settings/ })).not.toBeInTheDocument();
+  });
+
+  it('marks the overview link active only on its exact path', () => {
+    collapsedWith([PERMISSIONS.DASHBOARD.OVERVIEW_VIEW, PERMISSIONS.STAFF.LIST]);
+    expect(screen.getByRole('link', { name: 'Overview' })).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('link', { name: 'Staff' })).toHaveAttribute('aria-current', 'page');
+  });
+});

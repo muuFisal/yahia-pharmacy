@@ -18,7 +18,7 @@ class ProductImageController extends Controller
     {
         $images = $this->gallery->upload($id, $request->file('images'));
 
-        return ApiResponse::sendResponse(201, __('catalog.product_updated'), ProductImageResource::collection($images)->resolve());
+        return ApiResponse::sendResponse(201, __('catalog.gallery_images_uploaded'), ProductImageResource::collection($images)->resolve());
     }
 
     public function reorder(ReorderProductImagesRequest $request, int $id): JsonResponse

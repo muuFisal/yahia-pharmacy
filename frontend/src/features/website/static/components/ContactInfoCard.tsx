@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Card } from '@/components/ui/Card/Card';
 import { ContactLine } from '@/components/shared/ContactLine';
 import { useBranding } from '@/hooks/useBranding';
-import { safeExternalUrl } from '@/lib/safeUrl';
+import { safeHttpsUrl } from '@/lib/safeUrl';
 
 /** Phones, e-mail, address and working hours from the contact settings; renders nothing when none are set. */
 export const ContactInfoCard: React.FC = () => {
@@ -24,7 +24,7 @@ export const ContactInfoCard: React.FC = () => {
           <ContactLine icon="mail" text={settings.contactEmail} href={`mailto:${settings.contactEmail}`} external={false} />
         )}
         {settings?.address && (
-          <ContactLine icon="location_on" text={settings.address} href={safeExternalUrl(settings.mapUrl)} />
+          <ContactLine icon="location_on" text={settings.address} href={safeHttpsUrl(settings.mapUrl)} />
         )}
         {settings?.workingHours && <ContactLine icon="schedule" text={settings.workingHours} />}
       </div>

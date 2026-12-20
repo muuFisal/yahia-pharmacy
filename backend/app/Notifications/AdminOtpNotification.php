@@ -11,7 +11,11 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-/** The code travels in the queue payload, so the job is encrypted. Queued after the surrounding transaction commits, so the HTTP response never waits on the mail server. */
+/**
+ * The code travels in the queue payload, so the job is encrypted. Dispatched only after the surrounding transaction
+ * commits (a rolled-back invitation sends nothing). The HTTP response skips the mail server only with a real queue
+ * driver: with QUEUE_CONNECTION=sync the mail is sent inline (production must run a worker; see .env.example).
+ */
 class AdminOtpNotification extends Notification implements ShouldBeEncrypted, ShouldQueue
 {
     use Queueable;
@@ -38,7 +42,14 @@ class AdminOtpNotification extends Notification implements ShouldBeEncrypted, Sh
         $brand = Branding::name($locale);
         $purpose = $this->purpose->value;
 
-        return (new MailMessage)
+        $mail = new MailMessage;
+        $fromAddress = config('mail.from.address');
+        if (is_string($fromAddress) && $fromAddress !== '') {
+            // The sender name is the store brand, not the deployment's APP_NAME.
+            $mail->from($fromAddress, $brand);
+        }
+
+        return $mail
             ->subject(__("auth.otp_{$purpose}_subject", ['brand' => $brand], $locale))
             ->view('emails.admin-otp', [
                 'brand' => $brand,

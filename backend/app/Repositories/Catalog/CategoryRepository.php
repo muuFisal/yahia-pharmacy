@@ -44,6 +44,16 @@ class CategoryRepository
         return Category::query()->withTrashed()->withCount('products')->find($id);
     }
 
+    /**
+     * Locks the category row (trashed included) FOR UPDATE until the transaction ends. Delete paths take it
+     * before the product guard; product writes take the same lock on their target category, so a product can
+     * never land under a category that is being deleted.
+     */
+    public function lockForWrite(int $id): ?Category
+    {
+        return Category::query()->withTrashed()->lockForUpdate()->find($id);
+    }
+
     /** Any product row at all (trashed included): the permanent-delete guard. */
     public function hasAnyProduct(int $categoryId): bool
     {
@@ -88,6 +98,21 @@ class CategoryRepository
     public function activeForSitemap(): LazyCollection
     {
         return Category::query()->where('is_active', true)->select(['id', 'slug', 'updated_at'])->lazyById(500);
+    }
+
+    /**
+     * The subset of `$slugs` that are active, not-trashed categories, in one query (menu links).
+     *
+     * @param  list<string>  $slugs
+     * @return list<string>
+     */
+    public function activeSlugs(array $slugs): array
+    {
+        if ($slugs === []) {
+            return [];
+        }
+
+        return Category::query()->whereIn('slug', $slugs)->where('is_active', true)->pluck('slug')->all();
     }
 
     public function findActiveBySlug(string $slug): ?Category

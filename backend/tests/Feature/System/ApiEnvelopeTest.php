@@ -60,6 +60,39 @@ class ApiEnvelopeTest extends TestCase
         $this->assertStringNotContainsString('secret', $response->getContent());
     }
 
+    public function test_other_client_errors_are_localized_and_never_leak_framework_english(): void
+    {
+        Route::middleware('api')->get('/api/v1/_test/too-large', fn () => abort(413, 'POST Content-Length of 99 bytes exceeds the limit'));
+        Route::middleware('api')->get('/api/v1/_test/conflict', fn () => abort(409));
+        Route::middleware('api')->get('/api/v1/_test/teapot', fn () => abort(418, 'I am a teapot', ['X-Extra' => '1']));
+
+        $this->withHeaders(['Accept-Language' => 'ar'])->getJson('/api/v1/_test/too-large')
+            ->assertStatus(413)
+            ->assertJsonPath('code', 'HTTP_413')
+            ->assertJsonPath('message', __('api.http_413', [], 'ar'));
+        $this->withHeaders(['Accept-Language' => 'en'])->getJson('/api/v1/_test/conflict')
+            ->assertStatus(409)
+            ->assertJsonPath('code', 'HTTP_409')
+            ->assertJsonPath('message', __('api.http_409', [], 'en'));
+        // A status without a dedicated key falls back to the generic localized message; headers are kept.
+        $this->withHeaders(['Accept-Language' => 'ar'])->getJson('/api/v1/_test/teapot')
+            ->assertStatus(418)
+            ->assertJsonPath('code', 'HTTP_418')
+            ->assertJsonPath('message', __('api.request_failed', [], 'ar'))
+            ->assertHeader('X-Extra', '1');
+
+        $this->assertNotSame('api.http_413', __('api.http_413', [], 'ar'));
+        $this->assertNotSame(__('api.http_413', [], 'en'), __('api.http_413', [], 'ar'));
+    }
+
+    public function test_unauthenticated_uses_the_localized_message_not_the_framework_text(): void
+    {
+        $this->withHeaders(['Accept-Language' => 'ar'])->getJson('/api/v1/admin/auth/me')
+            ->assertStatus(401)
+            ->assertJsonPath('code', 'UNAUTHENTICATED')
+            ->assertJsonPath('message', __('api.unauthenticated', [], 'ar'));
+    }
+
     public function test_throttle_error_keeps_retry_after_header(): void
     {
         Route::middleware(['api', 'throttle:1,1'])->get('/api/v1/_test/throttled', fn () => 'ok');

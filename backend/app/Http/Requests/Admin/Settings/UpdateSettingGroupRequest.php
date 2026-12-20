@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin\Settings;
 
 use App\Enums\SettingGroup;
+use App\Repositories\Content\PageRepository;
 use App\Rules\DynamicTranslationRule;
 use App\Settings\SettingDefinitions as Defs;
 use App\Settings\StructuredSchema;
@@ -58,7 +59,7 @@ class UpdateSettingGroupRequest extends FormRequest
                 isset($o['max']) ? 'max:'.$o['max'] : null,
                 isset($o['regex']) ? 'regex:'.$o['regex'] : null,
             ]))],
-            'translatable' => $this->translatableFieldRules($key, (bool) ($o['required'] ?? false), (int) ($o['max'] ?? 255), $o['contains'] ?? null),
+            'translatable' => $this->translatableFieldRules($key, (bool) ($o['required'] ?? false), (int) ($o['max'] ?? 255), $o['contains'] ?? null, $o['placeholders'] ?? null),
             'bool' => [$key => ['sometimes', 'boolean']],
             'decimal' => [$key => ['sometimes', 'numeric', 'decimal:0,2', 'min:'.($o['min'] ?? 0), 'max:'.($o['max'] ?? 10000)]],
             'phone' => [$key => ['sometimes', 'nullable', 'string', 'regex:'.Defs::MOBILE_REGEX]],
@@ -68,17 +69,30 @@ class UpdateSettingGroupRequest extends FormRequest
             'image' => $this->imageRules($key),
             'string_list' => [
                 $key => ['sometimes', 'array', 'max:'.($o['max'] ?? 5)],
-                "{$key}.*" => ['string', 'regex:'.Defs::PHONE_REGEX],
+                "{$key}.*" => ['string', 'distinct', 'regex:'.Defs::PHONE_REGEX],
             ],
             'color_map' => $this->colorRules($key),
             'social_map' => $this->socialRules($key),
             'seo_pages' => $this->seoPages($key),
             'translatable_list' => $this->translatableListRules($key, (int) ($o['max'] ?? 10), (int) ($o['item_max'] ?? 200)),
+            'timezone' => [$key => ['sometimes', 'nullable', 'string', 'max:64', 'timezone:all']],
+            'page_slug' => [$key => ['sometimes', 'nullable', 'string', 'max:'.($o['max'] ?? 200), function (string $attribute, mixed $value, Closure $fail): void {
+                if (is_string($value) && ! app(PageRepository::class)->publishedSlugExists($value)) {
+                    $fail('settings.invalid_link_page')->translate();
+                }
+            }]],
+            'key_order' => [
+                $key => ['sometimes', 'array', 'max:'.count($o['options'])],
+                "{$key}.*" => ['required', 'string', 'distinct', Rule::in($o['options'])],
+            ],
         };
     }
 
-    /** @return array<string, array<int, mixed>> */
-    private function translatableFieldRules(string $key, bool $required, int $max, ?string $contains = null): array
+    /**
+     * @param  list<string>|null  $placeholders  allow-list of `{name}` tokens (null = free text, [] = no braces at all)
+     * @return array<string, array<int, mixed>>
+     */
+    private function translatableFieldRules(string $key, bool $required, int $max, ?string $contains = null, ?array $placeholders = null): array
     {
         $rules = $this->translatableRules($key, $required, $max);
         if ($required) {
@@ -88,8 +102,24 @@ class UpdateSettingGroupRequest extends FormRequest
 
         if ($contains !== null) {
             $rules["{$key}.*"][] = function (string $attribute, mixed $value, Closure $fail) use ($contains): void {
-                if (is_string($value) && $value !== '' && ! str_contains($value, $contains)) {
+                if (is_string($value) && $value !== '' && substr_count($value, $contains) !== 1) {
                     $fail('settings.must_contain_placeholder')->translate(['placeholder' => $contains]);
+                }
+            };
+        }
+
+        if ($placeholders !== null) {
+            $rules["{$key}.*"][] = function (string $attribute, mixed $value, Closure $fail) use ($placeholders): void {
+                if (! is_string($value)) {
+                    return;
+                }
+
+                // Remove every allowed token; any brace left over is an unknown, empty or malformed placeholder.
+                $rest = $placeholders === [] ? $value : (string) preg_replace('/\{(?:'.implode('|', array_map('preg_quote', $placeholders)).')\}/', '', $value);
+                if (str_contains($rest, '{') || str_contains($rest, '}')) {
+                    $placeholders === []
+                        ? $fail('settings.no_placeholders')->translate()
+                        : $fail('settings.unknown_placeholder')->translate(['allowed' => implode(', ', array_map(fn (string $p): string => '{'.$p.'}', $placeholders))]);
                 }
             };
         }

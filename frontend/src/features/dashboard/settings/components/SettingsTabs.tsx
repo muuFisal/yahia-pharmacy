@@ -36,7 +36,7 @@ export const SettingsTabs: React.FC<SettingsTabsProps> = ({ groups, active, onSe
             aria-selected={selected}
             className={cn(
               'rounded-xl px-4 py-2 text-sm font-semibold transition-colors',
-              selected ? 'bg-primary text-on-primary shadow-sm' : 'text-on-surface-variant hover:bg-surface-variant',
+              selected ? 'bg-primary text-on-primary shadow-xs' : 'text-on-surface-variant hover:bg-surface-variant',
             )}
           >
             {t(`settings.tabs.${group}`)}

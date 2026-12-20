@@ -237,6 +237,8 @@ class AdminPagesTest extends TestCase
         $this->as($admin)->getJson(self::BASE.'?search=Alp')->assertJsonPath('pagination.total', 1)->assertJsonPath('data.0.slug', 'alpha');
         $this->as($admin)->getJson(self::BASE.'?search=بيتا')->assertJsonPath('pagination.total', 1)->assertJsonPath('data.0.slug', 'beta');
         $this->as($admin)->getJson(self::BASE.'?search=%')->assertJsonPath('pagination.total', 0);
+        $this->page(['slug' => 'gamma', 'title' => ['ar' => 'جاما', 'en' => 'Our Story'], 'is_published' => true]);
+        $this->as($admin)->getJson(self::BASE.'?search=oUR%20sTORY')->assertJsonPath('pagination.total', 1)->assertJsonPath('data.0.slug', 'gamma');
         $this->as($admin)->getJson(self::BASE.'?is_published=0')->assertJsonPath('pagination.total', 1)->assertJsonPath('data.0.slug', 'beta');
     }
 

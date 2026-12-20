@@ -2,12 +2,12 @@ import { imageFields, toFormData, toImageState, translationPayload } from './set
 import type { SettingsPayload } from './settings.api';
 import {
   ABOUT_SCHEMA, CATEGORIES_SECTION_SCHEMA, HERO_SCHEMA, OFFERS_SECTION_SCHEMA, PRESCRIPTION_SCHEMA, PRODUCTS_SECTION_SCHEMA, TRUST_SCHEMA,
-  fieldsPayload, normalizeSection,
+  HOME_SECTIONS, fieldsPayload, normalizeSection, normalizeSectionsOrder,
   type HomeResponse, type HomeValues, type SectionSchema, type SectionValues,
 } from './home.schema';
 
 export const HOME_FIELDS = ['hero', 'hero_image', 'prescription_banner', 'trust_features', 'about', 'about_image',
-  'categories_section', 'offers_section', 'products_section'] as const;
+  'categories_section', 'offers_section', 'products_section', 'sections_order'] as const;
 
 export const emptyHome = (): HomeValues => ({
   hero: normalizeSection(HERO_SCHEMA, {}),
@@ -19,6 +19,7 @@ export const emptyHome = (): HomeValues => ({
   categories_section: normalizeSection(CATEGORIES_SECTION_SCHEMA, {}),
   offers_section: normalizeSection(OFFERS_SECTION_SCHEMA, {}),
   products_section: normalizeSection(PRODUCTS_SECTION_SCHEMA, {}),
+  sections_order: [...HOME_SECTIONS],
 });
 
 export const homeFromServer = (r: HomeResponse): HomeValues => ({
@@ -31,6 +32,7 @@ export const homeFromServer = (r: HomeResponse): HomeValues => ({
   categories_section: normalizeSection(CATEGORIES_SECTION_SCHEMA, r.categories_section),
   offers_section: normalizeSection(OFFERS_SECTION_SCHEMA, r.offers_section),
   products_section: normalizeSection(PRODUCTS_SECTION_SCHEMA, r.products_section),
+  sections_order: normalizeSectionsOrder(r.sections_order),
 });
 
 /**
@@ -48,6 +50,7 @@ export function homePayloads(values: HomeValues, codes: readonly string[]): Sett
     categories_section: section(CATEGORIES_SECTION_SCHEMA, values.categories_section),
     offers_section: section(OFFERS_SECTION_SCHEMA, values.offers_section),
     products_section: section(PRODUCTS_SECTION_SCHEMA, values.products_section),
+    sections_order: values.sections_order,
   };
   const images = { ...imageFields('hero_image', values.hero_image), ...imageFields('about_image', values.about_image) };
   return Object.keys(images).length === 0 ? structured : toFormData({ ...structured, ...images });

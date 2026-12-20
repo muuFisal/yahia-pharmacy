@@ -169,10 +169,12 @@ class OrderEditService
             return false;
         }
 
-        $quantities = collect($existing)->pluck('quantity', 'id');
+        // Explicit int casts: the comparison must not depend on how the request or the model cast the values.
+        $quantities = collect($existing)->mapWithKeys(fn ($item): array => [(int) $item['id'] => (int) $item['quantity']]);
 
         foreach ($lines as $line) {
-            if ($line['order_item_id'] === null || $quantities->get($line['order_item_id']) !== $line['quantity']) {
+            $id = $line['order_item_id'] === null ? null : (int) $line['order_item_id'];
+            if ($id === null || ! $quantities->has($id) || $quantities->get($id) !== (int) $line['quantity']) {
                 return false;
             }
         }

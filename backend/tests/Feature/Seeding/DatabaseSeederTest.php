@@ -7,8 +7,14 @@ use App\Enums\OrderStatus;
 use App\Models\Category;
 use App\Models\Customer;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
+use App\Services\Orders\OrderStatusService;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\OrderSeeder;
+use Illuminate\Support\Facades\Storage;
+use Mockery;
+use RuntimeException;
 use Tests\TestCase;
 
 class DatabaseSeederTest extends TestCase
@@ -16,6 +22,7 @@ class DatabaseSeederTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        Storage::fake('public');
         config(['seeding.admin.email' => 'root@yahia.test', 'seeding.admin.password' => 'Real-Secret-1', 'seeding.admin.name' => 'Root']);
     }
 
@@ -97,5 +104,39 @@ class DatabaseSeederTest extends TestCase
         $this->assertSame($orders, Order::count());
         $this->assertSame($customers, Customer::count());
         $this->assertSame($products, Product::withTrashed()->count());
+    }
+
+    public function test_reseeding_stays_a_no_op_after_admins_edit_the_seeded_admin_notes(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $orders = Order::count();
+        // Admin notes are editable from the dashboard: they must not be the idempotency marker.
+        Order::query()->update(['admin_notes' => null]);
+
+        $this->seed(OrderSeeder::class);
+
+        $this->assertSame($orders, Order::count());
+    }
+
+    public function test_a_failing_order_seed_leaves_no_partial_orders_behind(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        OrderItem::query()->delete();
+        Order::query()->delete();
+        Customer::query()->forceDelete();
+
+        $statuses = Mockery::mock(OrderStatusService::class);
+        $statuses->shouldReceive('confirm')->andThrow(new RuntimeException('boom'));
+        $this->app->instance(OrderStatusService::class, $statuses);
+
+        try {
+            $this->seed(OrderSeeder::class);
+            $this->fail('The seeder should have failed.');
+        } catch (RuntimeException $e) {
+            $this->assertSame('boom', $e->getMessage());
+        }
+
+        $this->assertSame(0, Order::count());
+        $this->assertSame(0, Customer::withTrashed()->count());
     }
 }

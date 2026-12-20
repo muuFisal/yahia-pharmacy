@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal } from '../Modal/Modal';
 import { Button } from '../Button/Button';
@@ -27,6 +27,8 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   isLoading = false,
 }) => {
   const { t } = useTranslation('common');
+  const titleId = useId();
+  const messageId = useId();
 
   const icons = {
     danger: {
@@ -50,19 +52,27 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   const currentType = icons[type];
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="" className="max-w-md">
+    // While the action runs, Escape / backdrop must not dismiss the dialog (Cancel is disabled too).
+    <Modal
+      isOpen={isOpen}
+      onClose={isLoading ? () => {} : onClose}
+      title=""
+      labelledBy={titleId}
+      describedBy={messageId}
+      className="max-w-md"
+    >
       <div className="flex flex-col items-center text-center gap-5 mt-2 animate-in fade-in zoom-in-95 duration-200">
         {/* Type Icon Circle */}
         <div className={`w-14 h-14 rounded-full flex items-center justify-center ${currentType.colorClass}`}>
-          <span className="material-symbols-outlined text-icon-4xl">{currentType.symbol}</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-icon-4xl">{currentType.symbol}</span>
         </div>
 
         {/* Title & Description */}
         <div className="flex flex-col gap-2">
-          <h3 className="font-bold text-lg text-on-surface">
+          <h3 id={titleId} className="font-bold text-lg text-on-surface">
             {title}
           </h3>
-          <p className="text-xs text-on-surface-variant font-medium leading-relaxed max-w-xs">
+          <p id={messageId} className="text-xs text-on-surface-variant font-medium leading-relaxed max-w-xs">
             {message}
           </p>
         </div>

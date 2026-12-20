@@ -34,7 +34,9 @@ class PermissionRepository
     /** Updates a permission and un-deletes it. @param  array<string, mixed>  $attributes */
     public function reviveWith(Permission $permission, array $attributes): Permission
     {
-        $permission->fill($attributes);
+        // replaceTranslations: labels of locales that are no longer active are dropped, not merged in.
+        $permission->replaceTranslations('display_name', $attributes['display_name']);
+        $permission->fill(array_diff_key($attributes, ['display_name' => true]));
         $permission->deleted_at = null;
         $permission->save();
 

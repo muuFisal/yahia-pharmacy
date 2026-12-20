@@ -69,7 +69,7 @@ export const Pagination: React.FC<PaginationProps> = ({
       <button
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage === 1}
-        className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-surface border border-outline-variant/20 flex items-center justify-center text-on-surface-variant hover:bg-primary/5 hover:border-primary/30 hover:text-primary transition-all duration-200 disabled:opacity-30 disabled:pointer-events-none active:scale-95 cursor-pointer shadow-sm flex-shrink-0"
+        className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-surface border border-outline-variant/20 flex items-center justify-center text-on-surface-variant hover:bg-primary/5 hover:border-primary/30 hover:text-primary transition-all duration-200 disabled:opacity-30 disabled:pointer-events-none active:scale-95 cursor-pointer shadow-xs shrink-0"
         title={t('common:pagination.previous')}
       >
         <span className="material-symbols-outlined text-icon-sm sm:text-icon-md">{prevIcon}</span>
@@ -81,7 +81,7 @@ export const Pagination: React.FC<PaginationProps> = ({
           return (
             <span
               key={`ellipsis-${index}`}
-              className="w-7 h-8 sm:w-9 sm:h-9 flex items-center justify-center text-on-surface-variant/40 text-3xs sm:text-xs font-semibold select-none flex-shrink-0"
+              className="w-7 h-8 sm:w-9 sm:h-9 flex items-center justify-center text-on-surface-variant/40 text-3xs sm:text-xs font-semibold select-none shrink-0"
             >
               •••
             </span>
@@ -94,9 +94,9 @@ export const Pagination: React.FC<PaginationProps> = ({
             key={`page-${page}`}
             onClick={() => onPageChange(page as number)}
             className={cn(
-              'w-8 h-8 sm:w-9 sm:h-9 rounded-xl font-bold text-2xs sm:text-xs transition-all duration-200 select-none active:scale-95 cursor-pointer border flex-shrink-0',
+              'w-8 h-8 sm:w-9 sm:h-9 rounded-xl font-bold text-2xs sm:text-xs transition-all duration-200 select-none active:scale-95 cursor-pointer border shrink-0',
               isCurrent
-                ? 'bg-primary text-white border-primary shadow-sm shadow-primary/20 scale-105 font-extrabold'
+                ? 'bg-primary text-white border-primary shadow-xs shadow-primary/20 scale-105 font-extrabold'
                 : 'bg-surface border-outline-variant/20 text-on-surface-variant hover:bg-primary/5 hover:border-primary/20 hover:text-primary'
             )}
           >
@@ -109,7 +109,7 @@ export const Pagination: React.FC<PaginationProps> = ({
       <button
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage === totalPages}
-        className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-surface border border-outline-variant/20 flex items-center justify-center text-on-surface-variant hover:bg-primary/5 hover:border-primary/30 hover:text-primary transition-all duration-200 disabled:opacity-30 disabled:pointer-events-none active:scale-95 cursor-pointer shadow-sm flex-shrink-0"
+        className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-surface border border-outline-variant/20 flex items-center justify-center text-on-surface-variant hover:bg-primary/5 hover:border-primary/30 hover:text-primary transition-all duration-200 disabled:opacity-30 disabled:pointer-events-none active:scale-95 cursor-pointer shadow-xs shrink-0"
         title={t('common:pagination.next')}
       >
         <span className="material-symbols-outlined text-icon-sm sm:text-icon-md">{nextIcon}</span>

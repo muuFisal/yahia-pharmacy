@@ -5,9 +5,13 @@ namespace App\Services\Settings;
 use App\Enums\SettingGroup;
 use App\Models\Admin;
 use App\Models\Language;
+use App\Models\Page;
 use App\Models\Setting;
+use App\Repositories\Catalog\CategoryRepository;
+use App\Repositories\Content\PageRepository;
 use App\Repositories\Settings\SettingRepository;
 use App\Services\Seo\SitemapService;
+use App\Settings\MenuLink;
 use App\Settings\SettingDefinitions as Defs;
 use App\Settings\StructuredSchema;
 use App\Utils\ImageManager;
@@ -28,6 +32,8 @@ class SettingService
     public function __construct(
         private readonly SettingRepository $settings,
         private readonly ImageManager $images,
+        private readonly PageRepository $pages,
+        private readonly CategoryRepository $categories,
     ) {}
 
     /**
@@ -61,23 +67,29 @@ class SettingService
      */
     public function update(SettingGroup $group, array $validated, Admin $by): array
     {
-        $existing = $this->settings->forGroup($group->value);
-        $this->assertOrdersCanBeEnabled($group, $validated, $existing);
         $uploaded = [];
         $stale = [];
 
         try {
-            DB::transaction(function () use ($group, $validated, $by, $existing, &$uploaded, &$stale): void {
+            // File I/O first, outside the transaction, so the group's row locks are never held during an upload.
+            foreach (Defs::group($group) as $key => $definition) {
+                if ($definition['type'] === 'image' && ($validated[$key] ?? null) instanceof UploadedFile) {
+                    $uploaded[$key] = $this->images->upload(Defs::IMAGE_DIRECTORY, $validated[$key]);
+                }
+            }
+
+            DB::transaction(function () use ($group, $validated, $by, $uploaded, &$stale): void {
+                $existing = $this->settings->forGroupForUpdate($group->value);
+                $this->assertOrdersCanBeEnabled($group, $validated, $existing);
+
                 foreach (Defs::group($group) as $key => $definition) {
                     $row = $existing->get($key);
 
                     if ($definition['type'] === 'image') {
-                        $file = $validated[$key] ?? null;
                         $remove = filter_var($validated["{$key}_remove"] ?? false, FILTER_VALIDATE_BOOLEAN);
 
-                        if ($file instanceof UploadedFile) {
-                            $value = $this->images->upload(Defs::IMAGE_DIRECTORY, $file);
-                            $uploaded[] = $value;
+                        if (isset($uploaded[$key])) {
+                            $value = $uploaded[$key];
                         } elseif ($remove) {
                             $value = null;
                         } else {
@@ -144,10 +156,10 @@ class SettingService
 
         $definitions = Defs::group($group);
         $enabled = array_key_exists('orders_enabled', $validated)
-            ? $this->normalize('bool', $validated['orders_enabled'])
+            ? $this->normalize($definitions['orders_enabled']['type'], $validated['orders_enabled'])
             : $this->effective($definitions['orders_enabled'], $existing->get('orders_enabled')?->value);
         $phone = array_key_exists('orders_whatsapp_phone', $validated)
-            ? $this->normalize('phone', $validated['orders_whatsapp_phone'])
+            ? $this->normalize($definitions['orders_whatsapp_phone']['type'], $validated['orders_whatsapp_phone'])
             : $this->effective($definitions['orders_whatsapp_phone'], $existing->get('orders_whatsapp_phone')?->value);
 
         if ($enabled === true && (! is_string($phone) || trim($phone) === '')) {
@@ -208,6 +220,22 @@ class SettingService
         return is_string($color) && preg_match(Defs::COLOR_REGEX, $color) === 1 ? $color : null;
     }
 
+    /**
+     * Stored business timezone (platform.business_timezone); null when unset. One indexed lookup, cached under the
+     * settings version (so any settings update invalidates it). '' is the cached "unset" marker.
+     */
+    public function businessTimezone(): ?string
+    {
+        $version = (int) Cache::get(self::CACHE_VERSION, 1);
+        $zone = Cache::remember(self::CACHE_PREFIX.".{$version}.business_timezone", now()->addDay(), function (): string {
+            $value = $this->settings->value(SettingGroup::Platform->value, 'business_timezone');
+
+            return is_string($value) ? $value : '';
+        });
+
+        return is_string($zone) && $zone !== '' ? $zone : null;
+    }
+
     /** Public URL of the light-mode brand logo; null when none is stored. */
     public function logoUrl(): ?string
     {
@@ -221,6 +249,8 @@ class SettingService
     {
         $all = $this->settings->all();
         $payload = [];
+        [$livePages, $liveCategories] = $this->liveLinkTargets($all);
+        $href = fn (mixed $type, mixed $value): ?string => MenuLink::href($type, $value, $livePages, $liveCategories);
 
         foreach (SettingGroup::cases() as $group) {
             $stored = $all->get($group->value);
@@ -247,7 +277,12 @@ class SettingService
                         $section["{$key}_display"] = $this->resolvePages($value, $locale);
                         break;
                     case 'structured':
-                        $section[$key] = StructuredSchema::resolve($definition['schema'], $value, $locale);
+                        $section[$key] = StructuredSchema::resolve($definition['schema'], $value, $locale, $href);
+                        break;
+                    case 'page_slug':
+                        // `policy_page` => also `policy_path`: the storefront path, null once the page is not published.
+                        $section[$key] = $value;
+                        $section[preg_replace('/_page$/', '', $key).'_path'] = is_string($value) && isset($livePages[$value]) ? Page::pathFor($value) : null;
                         break;
                     case 'image':
                         $section["{$key}_url"] = ImageManager::url($value);
@@ -263,12 +298,57 @@ class SettingService
         return $payload;
     }
 
+    /**
+     * Live CMS pages and catalog categories referenced by menu links and page settings: one whereIn per repository
+     * (none when nothing is referenced), so a link to a page or category that is gone is never published.
+     *
+     * @param  Collection<string, Collection<string, Setting>>  $all
+     * @return array{0: array<string, true>, 1: array<string, true>}
+     */
+    private function liveLinkTargets(Collection $all): array
+    {
+        $navigation = $all->get(SettingGroup::Navigation->value);
+        $targets = MenuLink::targets([
+            $navigation?->get('header_links')?->value,
+            $navigation?->get('footer_columns')?->value,
+        ]);
+
+        $pages = $targets['pages'];
+        foreach (Defs::all() as $group => $definitions) {
+            foreach ($definitions as $key => $definition) {
+                $slug = $all->get($group)?->get($key)?->value;
+                if ($definition['type'] === 'page_slug' && is_string($slug) && $slug !== '') {
+                    $pages[] = $slug;
+                }
+            }
+        }
+
+        return [
+            array_fill_keys($this->pages->publishedSlugs(array_values(array_unique($pages))), true),
+            array_fill_keys($this->categories->activeSlugs($targets['categories']), true),
+        ];
+    }
+
     /** Key => value maps must stay JSON objects even when empty (PHP would encode an empty array as []). */
     private function asJsonObject(string $type, mixed $value): mixed
     {
         return in_array($type, ['translatable', 'social_map', 'seo_pages', 'color_map'], true) && $value === []
             ? new \stdClass
             : $value;
+    }
+
+    /**
+     * The stored order first (unknown or repeated keys dropped), then every known key it left out in default order,
+     * so a section added later is never silently hidden.
+     *
+     * @param  list<string>  $options
+     * @return list<string>
+     */
+    private function completeOrder(array $options, array $order): array
+    {
+        $known = array_values(array_unique(array_filter($order, fn (mixed $key): bool => in_array($key, $options, true))));
+
+        return array_values(array_merge($known, array_diff($options, $known)));
     }
 
     /** @param  array{type: string, public: bool, rules: array<string, mixed>, default: mixed}  $definition */
@@ -282,6 +362,10 @@ class SettingService
 
         if ($definition['type'] === 'color_map') {
             return array_replace_recursive($default ?? [], is_array($stored) ? $stored : []);
+        }
+
+        if ($definition['type'] === 'key_order') {
+            return $this->completeOrder($definition['rules']['options'], is_array($stored) ? $stored : []);
         }
 
         return $stored ?? $default;
@@ -331,6 +415,7 @@ class SettingService
             'social_map' => array_filter(array_map(fn (mixed $v): ?string => $this->blankToNull($v), (array) $value)),
             'seo_pages' => $this->cleanPages((array) $value),
             'color_map' => array_map(fn (mixed $mode): array => (array) $mode, (array) $value),
+            'key_order' => array_values(array_unique(array_map('strval', (array) $value))),
             default => $this->blankToNull($value),
         };
     }

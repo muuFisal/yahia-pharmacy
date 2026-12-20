@@ -8,14 +8,15 @@ import { CatalogSectionCard } from './home/CatalogSectionCard';
 import { AboutSection } from './home/AboutSection';
 import { HeroSection } from './home/HeroSection';
 import { PrescriptionSection } from './home/PrescriptionSection';
+import { SectionOrderCard } from './home/SectionOrderCard';
 import { TrustSection } from './home/TrustSection';
 import { SettingsFormShell } from './SettingsFormShell';
 import type { SettingsTabProps } from './settingsTab.types';
 
 const EMPTY = emptyHome();
 
-/** Storefront home page content: hero, prescription banner, trust features, about block and the catalog section copy. */
-export const HomeTab: React.FC<SettingsTabProps> = ({ canUpdate, onSaved, onDirtyChange }) => {
+/** Storefront home page content: section order, hero, prescription banner, trust features, about block and the catalog section copy. */
+export const HomeTab: React.FC<SettingsTabProps> = ({ canUpdate, onSaved }) => {
   const { locales } = useActiveLocales();
   const codes = locales.map((locale) => locale.code);
   const { form, save, error, fieldError } = useSettingsForm<HomeResponse, HomeValues>({
@@ -24,7 +25,6 @@ export const HomeTab: React.FC<SettingsTabProps> = ({ canUpdate, onSaved, onDirt
     fromServer: homeFromServer,
     fields: HOME_FIELDS,
     onSaved,
-    onDirtyChange,
     toPayload: (values) => homePayloads(values, codes),
   });
   const { values, setValue } = form;
@@ -34,8 +34,17 @@ export const HomeTab: React.FC<SettingsTabProps> = ({ canUpdate, onSaved, onDirt
     hasError: errorKeys.some((name) => name === key || name.startsWith(`${key}.`) || name.startsWith(`${key}_`)),
   });
 
+  // the key-level message first, then each item's, deduplicated: every `sections_order*` key counts as shown
+  const orderErrors = [...new Set(errorKeys
+    .filter((name) => name === 'sections_order' || name.startsWith('sections_order.'))
+    .sort((a, b) => a.length - b.length || a.localeCompare(b))
+    .map((name) => fieldError(name))
+    .filter((message): message is string => message !== undefined))];
+
   return (
     <SettingsFormShell onSubmit={save} isSubmitting={form.isSubmitting} isLoading={form.isLoading} canUpdate={canUpdate} error={error}>
+      <SectionOrderCard order={values.sections_order} onChange={(v) => setValue('sections_order', v)} disabled={!canUpdate}
+        errors={orderErrors} />
       <HeroSection {...common('hero')} value={values.hero} onChange={(v) => setValue('hero', v)}
         image={values.hero_image} onImageChange={(v) => setValue('hero_image', v)} />
       <PrescriptionSection {...common('prescription_banner')} value={values.prescription_banner}

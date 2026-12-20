@@ -1,3 +1,4 @@
+import type { ApiError } from '@/lib/api/errors';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/Input/Input';
@@ -22,7 +23,8 @@ interface Props {
   locales: readonly LocaleInfo[];
   fieldError: (name: string) => string | undefined;
   /** The failed-submit error object; a new identity means a new failed submit. */
-  submitError: unknown;
+  /** The last failed submit: a new error object makes the tabs jump to the first locale with an error. */
+  submitError: ApiError | null;
 }
 
 /** One tab per active locale with that locale's name, description, active ingredient and brand. */
@@ -34,7 +36,7 @@ export const ProductLocaleFields: React.FC<Props> = ({ values, onChange, locales
 
   return (
     <div className="flex flex-col gap-4">
-      <LocaleTabs locales={locales} active={locale.code} onChange={setActive} hasError={hasError} label={t('catalog.products.localeTabs')} />
+      <LocaleTabs locales={locales} active={locale.code} onChange={setActive} hasError={hasError} label={t('catalog.products.localeTabs')}>
       {KEYS.map((key) => (
         <Input
           key={`${key}-${locale.code}`}
@@ -49,6 +51,7 @@ export const ProductLocaleFields: React.FC<Props> = ({ values, onChange, locales
           rows={key === 'description' ? 5 : undefined}
         />
       ))}
+      </LocaleTabs>
     </div>
   );
 };

@@ -8,6 +8,8 @@ export interface LanguageDto {
   native_name: string;
   direction: 'rtl' | 'ltr';
   is_default: boolean;
+  /** Open Graph locale (`ar_EG`), null when the backend has none. */
+  og_locale?: string | null;
 }
 
 export interface EnumOption {

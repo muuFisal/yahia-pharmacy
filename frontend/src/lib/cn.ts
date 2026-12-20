@@ -2,7 +2,7 @@ import { clsx, type ClassValue } from 'clsx';
 import { extendTailwindMerge } from 'tailwind-merge';
 
 /**
- * Custom `fontSize` keys from tailwind.config.js. Without them tailwind-merge
+ * Custom `--text-*` keys from the `@theme` block in globals.css. Without them tailwind-merge
  * would read `text-icon-md` as a text color and drop it next to `text-primary`.
  */
 const twMerge = extendTailwindMerge({

@@ -36,7 +36,7 @@ export const FaqAccordion: React.FC<FaqAccordionProps> = ({ items, expandAll = f
                 aria-expanded={open}
                 aria-controls={panelId}
                 onClick={() => toggle(item.id)}
-                className="flex w-full items-center justify-between gap-4 p-4 text-start text-base font-bold text-on-surface transition-colors hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
+                className="flex w-full items-center justify-between gap-4 p-4 text-start text-base font-bold text-on-surface transition-colors hover:bg-surface-container-low focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/20"
               >
                 <span>{item.question_display}</span>
                 <span

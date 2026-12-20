@@ -38,7 +38,7 @@ class ProfileTest extends TestCase
 
         $admin->refresh();
         $this->assertSame('keep@x.test', $admin->email);
-        $this->assertSame('01012345678', $admin->phone);
+        $this->assertSame('+201012345678', $admin->phone, 'stored normalized as E.164');
     }
 
     public function test_update_profile_validates_phone_and_locale(): void

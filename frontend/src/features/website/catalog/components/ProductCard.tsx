@@ -16,7 +16,7 @@ export interface ProductCardProps {
 
 export const ProductCard: React.FC<ProductCardProps> = ({ product, className }) => {
   const { t } = useTranslation('products')
-  const { money } = useCatalogDisplay()
+  const { money, stockLabel } = useCatalogDisplay()
 
   const badge = badgeLabel(product, t)
 
@@ -26,7 +26,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, className }) 
       className={cn(
         'group w-full h-full min-w-0 max-w-full flex flex-col justify-between relative overflow-hidden p-3.5 sm:p-4 rounded-2xl',
         'bg-surface dark:bg-panel border border-outline-variant/30 hover:border-primary/50 dark:hover:border-primary/50 transition-all duration-300',
-        'shadow-sm hover:shadow-xl hover:shadow-primary/5',
+        'shadow-xs hover:shadow-xl hover:shadow-primary/5',
         className,
       )}
     >
@@ -57,7 +57,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, className }) 
         </div>
       </Link>
 
-      <div className="flex flex-col flex-grow justify-between gap-3 text-start min-w-0">
+      <div className="flex flex-col grow justify-between gap-3 text-start min-w-0">
         <div>
           <div className="flex items-center justify-between gap-2 mb-1.5 min-w-0">
             <span className="text-xs font-semibold text-primary dark:text-primary-container truncate">
@@ -87,7 +87,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, className }) 
             {product.in_stock ? (
               <span className="text-2xs text-success dark:text-success font-semibold flex items-center gap-1 shrink-0">
                 <span className="w-1.5 h-1.5 rounded-full bg-success-accent inline-block" />
-                {t('inStock')}
+                {stockLabel}
               </span>
             ) : (
               <span className="text-2xs text-error font-semibold shrink-0">{t('outOfStock')}</span>

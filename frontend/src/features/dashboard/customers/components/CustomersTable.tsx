@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Table, TableCell, TableEmpty, TableHead, TableRow, type TableSort } from '@/components/ui/Table';
 import { TableSkeletonRow } from '@/components/shared/ListFeedback';
-import { formatOrderDate } from '@/features/dashboard/orders/lib/formatOrderDate';
+import { useOrderDateFormat } from '@/features/dashboard/orders/lib/formatOrderDate';
 import { CUSTOMER_SORT_KEYS, type CustomerFilters, type CustomerListItem, type CustomerSortKey } from '../api/customers.types';
 
 interface Props {
@@ -17,6 +17,7 @@ interface Props {
 
 export const CustomersTable: React.FC<Props> = ({ rows, isLoading, emptyMessage, money, sort, onSort }) => {
   const { t, i18n } = useTranslation('dashboard');
+  const formatOrderDate = useOrderDateFormat();
   const columns = CUSTOMER_SORT_KEYS.map((key) => t(`customers.columns.${key}`));
   const tableSort: TableSort = {
     keys: [...CUSTOMER_SORT_KEYS],

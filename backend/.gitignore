@@ -30,4 +30,8 @@ Thumbs.db
 /public/assets/
 /public/logo*.png
 /public/favicon.*
+# frontend/public root files copied by spa:publish (it copies every dist file; explicit names, so public/index.php,
+# .htaccess, robots.txt and other backend-owned root files stay tracked)
+/public/icon.svg
+/public/theme-init.js
 /storage/app/spa/

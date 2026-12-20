@@ -1,56 +1,82 @@
-import React, { useCallback } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useBranding } from '../../../hooks/useBranding';
-import { safeExternalUrl } from '../../../lib/safeUrl';
+import { safeHttpsUrl } from '../../../lib/safeUrl';
 import { toWhatsAppHref } from '../../../lib/whatsapp';
-import { env } from '../../../lib/env';
 import { ContactLine } from '../../shared/ContactLine';
-import { contentApi } from '../../../features/website/content/api/content.api';
-import { useContentResource } from '../../../features/website/content/hooks/useContentResource';
+import type { MenuLink } from '../../../app/context';
+import { BrandMark } from '../../shared/BrandMark';
+import { MenuLinkAnchor } from '../MenuLinkAnchor';
+import { consentBannerAvailable, reopenConsentBanner } from '../../../features/website/privacy/consent';
 
-const SUPPORT_LINK_CLASS =
+const MENU_LINK_CLASS =
   'text-on-surface-variant hover:text-primary dark:hover:text-primary-container transition-all font-body-md text-sm flex items-center gap-1.5 hover:translate-x-1 rtl:hover:-translate-x-1 duration-200';
 
+const COLUMN_TITLE_CLASS = 'font-label-md text-label-md text-on-surface font-bold pb-2 relative inline-block';
+
+/** Static class strings so Tailwind sees them: brand + menu columns + contact, capped at 6. */
+const GRID_COLS: Record<number, string> = {
+  1: 'lg:grid-cols-1',
+  2: 'lg:grid-cols-2',
+  3: 'lg:grid-cols-3',
+  4: 'lg:grid-cols-4',
+  5: 'lg:grid-cols-5',
+  6: 'lg:grid-cols-6',
+};
+
+const FooterMenuLink: React.FC<{ link: MenuLink }> = ({ link }) => {
+  const content = (
+    <>
+      <span className="material-symbols-outlined text-icon-sm rtl:rotate-180 text-primary shrink-0">chevron_right</span>
+      {link.label}
+    </>
+  );
+  if (link.type === 'url') {
+    return (
+      <MenuLinkAnchor link={link} className={MENU_LINK_CLASS}>
+        {content}
+      </MenuLinkAnchor>
+    );
+  }
+  return (
+    <Link to={link.href} className={MENU_LINK_CLASS}>
+      {content}
+    </Link>
+  );
+};
+
 export const Footer: React.FC = () => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { brandName, settings } = useBranding();
 
-  // Published CMS pages, in the order the admin set. Re-fetched per language (titles are localized).
-  const language = i18n.language;
-  const loadPageLinks = useCallback(
-    (signal: AbortSignal) => contentApi.pageLinks(signal, language),
-    [language],
-  );
-  const pageLinksResource = useContentResource(loadPageLinks);
-  const pageLinks = pageLinksResource.status === 'ready' ? pageLinksResource.data : [];
-
-  const logoSrc = settings?.logo || '/logo-icon.png';
-  const contactEmail = settings?.contactEmail || env.CONTACT_EMAIL;
+  // Menu columns come from `navigation.footer_columns` (CMS pages appear only as `page` links there).
+  const columns = settings?.navigation?.footerColumns ?? [];
+  const contactEmail = settings?.contactEmail;
+  const phones = settings?.contactPhones ?? [];
 
   const socialLinks = settings?.socialLinks;
-  const facebookUrl = safeExternalUrl(socialLinks?.facebook);
+  const facebookUrl = safeHttpsUrl(socialLinks?.facebook);
   const whatsappUrl = toWhatsAppHref(socialLinks?.whatsapp);
-  const instagramUrl = safeExternalUrl(socialLinks?.instagram);
-  const youtubeUrl = safeExternalUrl(socialLinks?.youtube);
-  const tiktokUrl = safeExternalUrl(socialLinks?.tiktok);
-  const xUrl = safeExternalUrl(socialLinks?.xUrl);
-  const linkedinUrl = safeExternalUrl(socialLinks?.linkedin);
+  const instagramUrl = safeHttpsUrl(socialLinks?.instagram);
+  const youtubeUrl = safeHttpsUrl(socialLinks?.youtube);
+  const tiktokUrl = safeHttpsUrl(socialLinks?.tiktok);
+  const xUrl = safeHttpsUrl(socialLinks?.xUrl);
+  const linkedinUrl = safeHttpsUrl(socialLinks?.linkedin);
+  const hasSocial = Boolean(facebookUrl || whatsappUrl || instagramUrl || youtubeUrl || tiktokUrl || xUrl || linkedinUrl);
+  const hasContact = Boolean(contactEmail || phones.length > 0 || settings?.address || settings?.workingHours || hasSocial);
+  const gridCols = GRID_COLS[Math.min(6, 1 + columns.length + (hasContact ? 1 : 0))];
 
   return (
     <footer className="bg-footer-surface dark:bg-footer-surface full-width pt-12 pb-6 mt-16 border-t border-footer-border dark:border-footer-border text-on-surface transition-colors duration-300">
-      {/* 4-Column Balanced Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto text-start">
-        {/* Column 1: Brand & Slogan */}
+      <div className={`grid grid-cols-1 sm:grid-cols-2 ${gridCols} gap-10 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto text-start`}>
+        {/* Brand & description */}
         <div className="flex flex-col gap-4">
           <Link to="/" className="flex items-center gap-2.5 group">
-            <img
-              src={logoSrc}
-              alt={brandName}
+            <BrandMark
+              variant="logo"
               className="h-10 w-auto object-contain shrink-0 transition-transform duration-300 group-hover:scale-105"
-              onError={(e) => {
-                (e.target as HTMLImageElement).src = '/logo-icon.png';
-              }}
+              fallbackClassName="h-10 w-10"
             />
             <div className="flex flex-col text-start">
               <span className="font-bold text-lg text-primary dark:text-primary-container leading-tight font-primary">
@@ -63,68 +89,34 @@ export const Footer: React.FC = () => {
               )}
             </div>
           </Link>
-          <p className="text-on-surface-variant font-body-md text-sm leading-relaxed max-w-xs">
-            {settings?.shortDescription || t('footer.desc')}
-          </p>
+          {settings?.shortDescription && (
+            <p className="text-on-surface-variant font-body-md text-sm leading-relaxed max-w-xs">
+              {settings.shortDescription}
+            </p>
+          )}
         </div>
 
-        {/* Column 2: Quick Links */}
-        <div className="flex flex-col gap-3">
-          <h4 className="font-label-md text-label-md text-on-surface font-bold pb-2 relative inline-block">
-            {t('footer.links')}
-            <span className="absolute bottom-0 start-0 w-8 h-0.5 bg-primary rounded-full block" />
-          </h4>
-          <div className="flex flex-col gap-2.5 mt-2">
-            <Link to="/" className="text-on-surface-variant hover:text-primary dark:hover:text-primary-container transition-all font-body-md text-sm flex items-center gap-1.5 hover:translate-x-1 rtl:hover:-translate-x-1 duration-200">
-              <span className="material-symbols-outlined text-icon-sm rtl:rotate-180 text-primary shrink-0">chevron_right</span>
-              {t('nav.home')}
-            </Link>
-            <Link to="/products" className="text-on-surface-variant hover:text-primary dark:hover:text-primary-container transition-all font-body-md text-sm flex items-center gap-1.5 hover:translate-x-1 rtl:hover:-translate-x-1 duration-200">
-              <span className="material-symbols-outlined text-icon-sm rtl:rotate-180 text-primary shrink-0">chevron_right</span>
-              {t('nav.products')}
-            </Link>
-            <Link to="/about" className="text-on-surface-variant hover:text-primary dark:hover:text-primary-container transition-all font-body-md text-sm flex items-center gap-1.5 hover:translate-x-1 rtl:hover:-translate-x-1 duration-200">
-              <span className="material-symbols-outlined text-icon-sm rtl:rotate-180 text-primary shrink-0">chevron_right</span>
-              {t('nav.about')}
-            </Link>
-            <Link to="/contact" className="text-on-surface-variant hover:text-primary dark:hover:text-primary-container transition-all font-body-md text-sm flex items-center gap-1.5 hover:translate-x-1 rtl:hover:-translate-x-1 duration-200">
-              <span className="material-symbols-outlined text-icon-sm rtl:rotate-180 text-primary shrink-0">chevron_right</span>
-              {t('nav.contact')}
-            </Link>
-            <Link to="/admin/login" className="text-on-surface-variant hover:text-primary dark:hover:text-primary-container transition-all font-body-md text-sm flex items-center gap-1.5 hover:translate-x-1 rtl:hover:-translate-x-1 duration-200">
-              <span className="material-symbols-outlined text-icon-sm text-primary shrink-0">dashboard</span>
-              {t('nav.dashboard')}
-            </Link>
-          </div>
-        </div>
+        {/* Menu columns */}
+        {columns.map((column, index) => (
+          <nav key={index} aria-label={column.title} className="flex flex-col gap-3">
+            {column.title && (
+              <h4 className={COLUMN_TITLE_CLASS}>
+                {column.title}
+                <span className="absolute bottom-0 start-0 w-8 h-0.5 bg-primary rounded-full block" />
+              </h4>
+            )}
+            <div className="flex flex-col gap-2.5 mt-2">
+              {column.links.map((link, linkIndex) => (
+                <FooterMenuLink key={`${linkIndex}:${link.href}`} link={link} />
+              ))}
+            </div>
+          </nav>
+        ))}
 
-        {/* Column 3: Support Links */}
+        {/* Contact & social media (settings only; hidden when none is set) */}
+        {hasContact && (
         <div className="flex flex-col gap-3">
-          <h4 className="font-label-md text-label-md text-on-surface font-bold pb-2 relative inline-block">
-            {t('footer.support')}
-            <span className="absolute bottom-0 start-0 w-8 h-0.5 bg-primary rounded-full block" />
-          </h4>
-          <div className="flex flex-col gap-2.5 mt-2">
-            {pageLinks.map((link) => (
-              <Link key={link.slug} to={link.path} className={SUPPORT_LINK_CLASS}>
-                <span className="material-symbols-outlined text-icon-sm rtl:rotate-180 text-primary shrink-0">chevron_right</span>
-                {link.title_display}
-              </Link>
-            ))}
-            <Link to="/faq" className={SUPPORT_LINK_CLASS}>
-              <span className="material-symbols-outlined text-icon-sm rtl:rotate-180 text-primary shrink-0">chevron_right</span>
-              {t('footer.faq')}
-            </Link>
-            <Link to="/contact" className={SUPPORT_LINK_CLASS}>
-              <span className="material-symbols-outlined text-icon-sm rtl:rotate-180 text-primary shrink-0">chevron_right</span>
-              {t('footer.helpCenter')}
-            </Link>
-          </div>
-        </div>
-
-        {/* Column 4: Contact Us & Social Media */}
-        <div className="flex flex-col gap-3">
-          <h4 className="font-label-md text-label-md text-on-surface font-bold pb-2 relative inline-block">
+          <h4 className={COLUMN_TITLE_CLASS}>
             {t('footer.contact')}
             <span className="absolute bottom-0 start-0 w-8 h-0.5 bg-primary rounded-full block" />
           </h4>
@@ -138,7 +130,7 @@ export const Footer: React.FC = () => {
                 {contactEmail}
               </a>
             )}
-            {(settings?.contactPhones ?? []).map((phone) => (
+            {phones.map((phone) => (
               <a
                 key={phone}
                 href={`tel:${phone}`}
@@ -149,10 +141,11 @@ export const Footer: React.FC = () => {
               </a>
             ))}
             {settings?.address && (
-              <ContactLine icon="location_on" text={settings.address} href={safeExternalUrl(settings.mapUrl)} />
+              <ContactLine icon="location_on" text={settings.address} href={safeHttpsUrl(settings.mapUrl)} />
             )}
             {settings?.workingHours && <ContactLine icon="schedule" text={settings.workingHours} />}
             {/* Rich Social Media Links */}
+            {hasSocial && (
             <div className="flex flex-col gap-2.5 pt-1">
               <span className="text-xs font-semibold text-on-surface-variant tracking-wide uppercase">
                 {t('footer.followUs')}
@@ -251,8 +244,10 @@ export const Footer: React.FC = () => {
                 )}
               </div>
             </div>
+            )}
           </div>
         </div>
+        )}
       </div>
 
       {/* Footer Bottom Bar */}
@@ -260,12 +255,18 @@ export const Footer: React.FC = () => {
         <p className="text-on-surface-variant font-body-md text-xs">
           {t('footer.rights', { year: new Date().getFullYear(), brand: brandName })}
         </p>
-        <p className="text-on-surface-variant font-body-md text-xs">
-          {t('footer.developedBy')}{' '}
-          <span className="font-semibold text-primary dark:text-primary-container">
-            {t('footer.team', { brand: brandName })}
-          </span>
-        </p>
+        {consentBannerAvailable(settings?.privacy, settings?.seo?.googleAnalyticsId) && (
+          <button
+            type="button"
+            onClick={reopenConsentBanner}
+            className="text-on-surface-variant hover:text-primary dark:hover:text-primary-container font-body-md text-xs underline-offset-4 hover:underline transition-colors"
+          >
+            {t('consent.manage')}
+          </button>
+        )}
+        {settings?.footerCredit && (
+          <p className="text-on-surface-variant font-body-md text-xs">{settings.footerCredit}</p>
+        )}
       </div>
     </footer>
   );

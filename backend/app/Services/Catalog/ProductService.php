@@ -2,9 +2,13 @@
 
 namespace App\Services\Catalog;
 
+use App\Enums\DosageForm;
+use App\Enums\PrescriptionFilter;
 use App\Enums\ProductSort;
+use App\Enums\TargetGroup;
 use App\Models\Admin;
 use App\Models\Product;
+use App\Repositories\Catalog\CategoryRepository;
 use App\Repositories\Catalog\ProductImageRepository;
 use App\Repositories\Catalog\ProductRepository;
 use App\Services\Seo\SitemapService;
@@ -32,6 +36,7 @@ class ProductService
 
     public function __construct(
         private readonly ProductRepository $products,
+        private readonly CategoryRepository $categories,
         private readonly ProductImageRepository $gallery,
         private readonly NumberSequenceService $sequences,
         private readonly ImageManager $images,
@@ -64,15 +69,22 @@ class ProductService
         $uploaded = null;
 
         try {
-            $product = DB::transaction(function () use ($data, &$uploaded): Product {
-                $attributes = $this->attributes($data);
-                // Issued inside the transaction: a rolled-back create releases the number.
-                $attributes['sku'] = $this->sequences->next('product_sku');
+            // File I/O happens before the transaction, so no row lock (category, SKU sequence) is held during it.
+            if (($data['image'] ?? null) instanceof UploadedFile) {
+                $uploaded = $this->images->upload(self::IMAGE_DIRECTORY, $data['image']);
+            }
 
-                if (($data['image'] ?? null) instanceof UploadedFile) {
-                    $uploaded = $this->images->upload(self::IMAGE_DIRECTORY, $data['image']);
+            $product = DB::transaction(function () use ($data, $uploaded): Product {
+                $attributes = $this->attributes($data);
+                $this->lockLiveCategory((int) ($attributes['category_id'] ?? 0));
+
+                if ($uploaded !== null) {
                     $attributes['image'] = $uploaded;
                 }
+
+                // Issued last, right before the insert: the sequence row is locked as briefly as possible and a
+                // rolled-back create still releases the number.
+                $attributes['sku'] = $this->sequences->next('product_sku');
 
                 return $this->products->create($attributes);
             });
@@ -95,16 +107,30 @@ class ProductService
      */
     public function update(int $id, array $data, Admin $actor): Product
     {
-        $product = $this->findActive($id);
+        $this->findActive($id);
         $attributes = $this->attributes($data);
-        $this->assertOfferPair($product, $attributes);
         $uploaded = null;
         $stale = null;
 
         try {
-            DB::transaction(function () use ($product, &$attributes, $data, &$uploaded, &$stale): void {
-                if (($data['image'] ?? null) instanceof UploadedFile) {
-                    $uploaded = $this->images->upload(self::IMAGE_DIRECTORY, $data['image']);
+            if (($data['image'] ?? null) instanceof UploadedFile) {
+                $uploaded = $this->images->upload(self::IMAGE_DIRECTORY, $data['image']);
+            }
+
+            DB::transaction(function () use ($id, &$attributes, $data, $uploaded, &$stale): void {
+                // Re-read under a row lock: the offer pair and the image swap are checked against current values.
+                $product = $this->products->lockForWrite($id);
+                if ($product === null || $product->trashed()) {
+                    throw new ModelNotFoundException;
+                }
+
+                if (array_key_exists('category_id', $attributes) && (int) $attributes['category_id'] !== (int) $product->category_id) {
+                    $this->lockLiveCategory((int) $attributes['category_id']);
+                }
+
+                $this->assertOfferPair($product, $attributes);
+
+                if ($uploaded !== null) {
                     $attributes['image'] = $uploaded;
                     $stale = $product->image;
                 } elseif (filter_var($data['remove_image'] ?? false, FILTER_VALIDATE_BOOLEAN) && $product->image !== null) {
@@ -143,12 +169,11 @@ class ProductService
             throw new ModelNotFoundException;
         }
 
-        // A product must never come back to life under a deleted category.
-        if ($product->category?->trashed()) {
-            throw ValidationException::withMessages(['category_id' => [__('catalog.category_trashed')]]);
-        }
-
-        $product->restore();
+        // A product must never come back to life under a deleted category (checked under the category lock).
+        DB::transaction(function () use ($product): void {
+            $this->lockLiveCategory((int) $product->category_id);
+            $product->restore();
+        });
         SitemapService::clearCache();
 
         return $this->find($id);
@@ -208,10 +233,39 @@ class ProductService
         return $this->products->relatedFor($product, self::RELATED_LIMIT);
     }
 
-    /** @return array{min: string|null, max: string|null} */
-    public function priceRange(): array
+    /**
+     * Filter options of the storefront catalog, optionally scoped to one category: the price bounds and only the
+     * dosage forms, target groups, prescription kinds and offers that at least one visible product has, so no
+     * offered option can return an empty list.
+     *
+     * @return array{price: array{min: string|null, max: string|null}, dosage_forms: list<string>, target_groups: list<string>, prescription: list<string>, offers: bool}
+     */
+    public function facets(?string $categorySlug): array
     {
-        return $this->products->visiblePriceRange();
+        $raw = $this->products->visibleFacets($categorySlug);
+
+        $prescription = [];
+        if ($raw['has_otc']) {
+            $prescription[] = PrescriptionFilter::Otc->value;
+        }
+        if ($raw['has_rx']) {
+            $prescription[] = PrescriptionFilter::Rx->value;
+        }
+
+        return [
+            'price' => $raw['price'],
+            // Enum order, so the UI order never depends on the data.
+            'dosage_forms' => array_values(array_filter(
+                array_map(fn (DosageForm $form): string => $form->value, DosageForm::cases()),
+                fn (string $value): bool => in_array($value, $raw['dosage_forms'], true),
+            )),
+            'target_groups' => array_values(array_filter(
+                array_map(fn (TargetGroup $group): string => $group->value, TargetGroup::cases()),
+                fn (string $value): bool => in_array($value, $raw['target_groups'], true),
+            )),
+            'prescription' => $prescription,
+            'offers' => $raw['has_offers'],
+        ];
     }
 
     /**
@@ -267,6 +321,21 @@ class ProductService
         }
     }
 
+    /**
+     * Locks the target category row and refuses a missing or trashed one. A FormRequest `exists` rule runs before
+     * the transaction; this re-check under the same lock the category delete takes closes the gap in between.
+     *
+     * @throws ValidationException
+     */
+    private function lockLiveCategory(int $categoryId): void
+    {
+        $category = $this->categories->lockForWrite($categoryId);
+
+        if ($category === null || $category->trashed()) {
+            throw ValidationException::withMessages(['category_id' => [__('catalog.category_trashed')]]);
+        }
+    }
+
     private function findActive(int $id): Product
     {
         $product = $this->find($id);
@@ -278,7 +347,7 @@ class ProductService
         return $product;
     }
 
-    /** A concurrent write can win the unique index after validation passed: report it as a slug error. */
+    /** A concurrent write can win a unique index (slug or sku) after validation passed: report it as a 422 on that field. */
     private function translateConflict(Throwable $e): Throwable
     {
         if (! $e instanceof UniqueConstraintViolationException) {

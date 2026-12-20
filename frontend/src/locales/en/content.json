@@ -7,7 +7,6 @@
   },
   "faq": {
     "title": "Frequently asked questions",
-    "subtitle": "Quick answers to the questions our customers ask most.",
     "searchLabel": "Search the questions",
     "searchPlaceholder": "Type your question or a keyword",
     "clearSearch": "Clear search",

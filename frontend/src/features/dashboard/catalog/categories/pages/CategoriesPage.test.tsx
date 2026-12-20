@@ -82,4 +82,24 @@ describe('CategoriesPage', () => {
     renderDashboardPage(<CategoriesPage />, { permissions: ALL });
     expect(await screen.findByText('You do not have permission to view categories')).toBeInTheDocument();
   });
+
+  it('offers a retry when the list fails for another reason, and the retry reloads it', async () => {
+    get.mockRejectedValueOnce({ isAxiosError: true, message: 'down', response: { status: 500, data: {} } });
+    renderDashboardPage(<CategoriesPage />, { permissions: ALL });
+    fireEvent.click(await screen.findByRole('button', { name: 'Retry' }));
+    expect(await screen.findByText('Vitamins')).toBeInTheDocument();
+  });
+
+  it('says reordering is off for an over-cap list only on the reorderable view, not in the Trash', async () => {
+    const truncated = { ...list([category(1, 'Vitamins', 3)]) };
+    truncated.data.pagination = { total: 150, per_page: 100, current_page: 1, last_page: 2 };
+    get.mockResolvedValue(truncated);
+    renderDashboardPage(<CategoriesPage />, { permissions: ALL });
+    await screen.findByText('Vitamins');
+    const note = () => screen.queryByText(/Too many categories to load at once/);
+    expect(note()).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: 'Trashed' }));
+    await waitFor(() => expect(get.mock.calls.at(-1)?.[1]).toMatchObject({ params: { status: 'trashed' } }));
+    expect(note()).toBeNull();
+  });
 });

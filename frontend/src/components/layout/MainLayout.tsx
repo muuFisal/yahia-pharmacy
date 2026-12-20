@@ -6,6 +6,7 @@ import AnnouncementBar from './AnnouncementBar';
 import ScrollToTop from '../shared/ScrollToTop';
 import FloatingWhatsAppButton from '../shared/FloatingWhatsAppButton';
 import RouteTranslationBoundary from './RouteTranslationBoundary';
+import ConsentBanner from '../../features/website/privacy/ConsentBanner';
 
 export const MainLayout: React.FC = () => {
   const { pathname } = useLocation();
@@ -30,6 +31,8 @@ export const MainLayout: React.FC = () => {
 
   return (
     <div className="flex flex-col min-h-screen">
+      {/* First in DOM order so keyboard users reach it before the page; it is `fixed`, so it still shows at the bottom. */}
+      <ConsentBanner />
       {/* Sticky wrapper: Announcement Bar + Navbar stay together */}
       <div className="sticky top-0 z-50 w-full">
         <div
@@ -43,7 +46,7 @@ export const MainLayout: React.FC = () => {
           <Navbar />
         </div>
       </div>
-      <main className="flex-grow">
+      <main className="grow">
         <RouteTranslationBoundary>
           <Outlet />
         </RouteTranslationBoundary>

@@ -13,6 +13,7 @@ import { useAdminHead } from '@/lib/seo/useAdminHead';
 import RouteTranslationBoundary from '@/components/layout/RouteTranslationBoundary';
 import LoadingScreen from '@/components/shared/LoadingScreen';
 import { NewOrdersProvider } from '@/features/dashboard/orders/components/NewOrdersProvider';
+import { LeaveGuardProvider } from '@/app/LeaveGuardProvider';
 import type { DashboardUser } from '@/types/api';
 
 interface DashboardLayoutProps {
@@ -58,12 +59,15 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ bare = false }
         const user = await DashboardAuthService.getMe();
         if (!cancelled) setAdminProfile(user);
       } catch (e) {
-        if (cancelled) return;
         const error = toApiError(e);
-        if (error.status === 401 || error.code === 'ACCOUNT_DISABLED') {
+        const unauthorized = error.status === 401 || error.code === 'ACCOUNT_DISABLED';
+        // A dead token is dead even if this layout unmounted meanwhile: drop it either way, so the
+        // next mount does not reuse it. Only the UI reactions below are skipped when cancelled.
+        if (unauthorized) authStorage.clear();
+        if (cancelled) return;
+        if (unauthorized) {
           if (error.code === 'ACCOUNT_DISABLED') setLoginNotice('accountDisabled');
           // Local only: the refresh cookie may belong to another tab's live session, so never call logout().
-          authStorage.clear();
           navigate('/admin/login', { replace: true });
         } else {
           // Offline / timeout / 5xx: the session is probably fine. Never revoke it (logout is
@@ -133,6 +137,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ bare = false }
         refreshPermissions,
       }}
     >
+      <LeaveGuardProvider>
       {bare ? (
         <RouteTranslationBoundary>
           <Outlet />
@@ -151,7 +156,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ bare = false }
           {/* Content Body */}
           <main
             ref={mainRef}
-            className="flex-grow overflow-y-auto p-8 bg-dashboard-canvas dark:bg-dashboard-canvas transition-colors duration-300"
+            className="grow overflow-y-auto p-8 bg-dashboard-canvas dark:bg-dashboard-canvas transition-colors duration-300"
           >
             <RouteTranslationBoundary>
               <Outlet />
@@ -161,6 +166,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ bare = false }
       </div>
       </NewOrdersProvider>
       )}
+      </LeaveGuardProvider>
     </DashboardContext.Provider>
   );
 };

@@ -57,16 +57,31 @@ export function useNewOrdersPoller(enabled: boolean): { count: number; arrivals:
       }
     };
 
+    // The interval only exists while the tab is visible: a hidden tab keeps no timer ticking.
+    let timer: ReturnType<typeof setInterval> | null = null;
+    const start = () => {
+      if (timer === null) timer = setInterval(() => void poll(), NEW_ORDERS_POLL_MS);
+    };
+    const stop = () => {
+      if (timer !== null) clearInterval(timer);
+      timer = null;
+    };
+
     const onVisibility = () => {
-      if (document.visibilityState === 'visible') void poll();
+      if (document.visibilityState === 'visible') {
+        void poll();
+        start();
+      } else {
+        stop();
+      }
     };
 
     void poll();
-    const timer = setInterval(() => void poll(), NEW_ORDERS_POLL_MS);
+    if (document.visibilityState === 'visible') start();
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
       alive = false;
-      clearInterval(timer);
+      stop();
       document.removeEventListener('visibilitychange', onVisibility);
       controller?.abort();
     };

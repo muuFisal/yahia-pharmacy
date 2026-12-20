@@ -31,7 +31,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           {textarea ? (
             <textarea
               className={cn(
-                'w-full bg-input-surface dark:bg-input-surface backdrop-blur-sm text-on-surface border border-field-border dark:border-field-border rounded-xl px-4 py-3 font-body-md focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all duration-300 ease-out resize-y',
+                'w-full bg-input-surface dark:bg-input-surface backdrop-blur-xs text-on-surface border border-field-border dark:border-field-border rounded-xl px-4 py-3 font-body-md focus:outline-hidden focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all duration-300 ease-out resize-y',
                 error && 'border-error focus:ring-error',
                 className
               )}
@@ -45,7 +45,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
               id={fieldId}
               type={inputType}
               className={cn(
-                'w-full bg-input-surface dark:bg-input-surface backdrop-blur-sm text-on-surface border border-field-border dark:border-field-border rounded-xl px-4 py-3 font-body-md focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all duration-300 ease-out',
+                'w-full bg-input-surface dark:bg-input-surface backdrop-blur-xs text-on-surface border border-field-border dark:border-field-border rounded-xl px-4 py-3 font-body-md focus:outline-hidden focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all duration-300 ease-out',
                 icon && 'ps-10',
                 (isPasswordType || (onClear && props.value)) && 'pe-10',
                 error && 'border-error focus:ring-error',

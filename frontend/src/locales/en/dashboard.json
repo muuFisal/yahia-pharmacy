@@ -34,17 +34,11 @@
     "networkError": "Cannot reach the server, check your connection and try again",
     "forgotPassword": "Forgot your password?"
   },
-  "stats": {
-    "users": "Total Users",
-    "visits": "Daily Visits",
-    "activeSessions": "Active Sessions",
-    "conversion": "Conversion Rate",
-    "vsLastMonth": "vs last month"
-  },
   "overview": {
-    "sectionTitle": "Recent Activity",
-    "readyMessage": "The dashboard is ready for your modules",
-    "readyDesc": "You can easily plug in data tables, analytics charts, and expand management sections."
+    "ordersTitle": "Orders",
+    "productsTitle": "Products",
+    "emptyTitle": "No statistics to show",
+    "emptyDesc": "Your role has no statistics permissions. Use the sidebar to open the sections you can manage."
   },
   "roles": {
     "admin": "System Admin",
@@ -219,7 +213,9 @@
       "permissionsDescription": "Choose what this role can do",
       "permissionsRequired": "Select at least one permission",
       "permissionsLoadFailed": "Could not load the permission list",
-      "readOnly": "System roles cannot be edited"
+      "readOnly": "System roles cannot be edited",
+      "lockedPermissions_one": "This role includes {{count}} permission you do not hold. Only a super admin can save changes to it.",
+      "lockedPermissions_other": "This role includes {{count}} permissions you do not hold. Only a super admin can save changes to it."
     },
     "matrix": {
       "selectAll": "Select all",
@@ -241,7 +237,10 @@
       "home": "Home page",
       "seo": "SEO",
       "platform": "Orders",
-      "announcement": "Announcement"
+      "announcement": "Announcement",
+      "navigation": "Menus",
+      "messaging": "WhatsApp messages",
+      "privacy": "Privacy"
     },
     "toast": {
       "saved": "Settings saved. The storefront now uses the new values."
@@ -290,7 +289,10 @@
       "typography": "Typography and shape",
       "font": "Font",
       "roundness": "Corner roundness",
-      "roundnessHint": "A size in rem or px, for example 0.75rem."
+      "roundnessHint": "A size in rem or px, for example 0.75rem.",
+      "footerCredit": "Footer credit",
+      "footerCreditHint": "A short line at the very bottom of the storefront footer. Leave it empty to hide it.",
+      "logoIcon": "Logo icon (compact mark)"
     },
     "contact": {
       "reach": "Reach us",
@@ -313,7 +315,13 @@
         "x": "X (Twitter)",
         "linkedin": "LinkedIn",
         "whatsapp": "WhatsApp"
-      }
+      },
+      "page": "Contact page",
+      "pageDescription": "Headings shown on the storefront contact page",
+      "pageTitle": "Page title",
+      "pageSubtitle": "Page subtitle",
+      "whatsappCardTitle": "WhatsApp card title",
+      "whatsappCardSubtitle": "WhatsApp card subtitle"
     },
     "seo": {
       "defaults": "Search defaults",
@@ -349,7 +357,17 @@
       "pricing": "Pricing",
       "deliveryFee": "Default delivery fee",
       "minOrder": "Minimum order amount",
-      "currencyLabel": "Currency label"
+      "currencyLabel": "Currency label",
+      "currencyCode": "Currency code (ISO 4217)",
+      "currencyCodeHint": "Three capital letters. Used in search engine product data; leave it empty to omit prices there.",
+      "timezone": "Business time zone",
+      "timezoneHint": "Used for the daily and monthly order figures.",
+      "timezoneNone": "Not set (server default)",
+      "storeCopy": "Store copy",
+      "storeCopyDescription": "Short texts shown in the cart and on product pages",
+      "deliveryNote": "Delivery note",
+      "estimateNote": "Estimate note",
+      "stockLabel": "In-stock label"
     },
     "announcement": {
       "bar": "Announcement bar",
@@ -362,12 +380,6 @@
       "item": "Message",
       "addItem": "Add message",
       "removeItem": "Remove message"
-    },
-    "discard": {
-      "title": "Discard unsaved changes?",
-      "message": "You have edits in this tab that are not saved. Leaving will lose them.",
-      "confirm": "Discard and leave",
-      "cancel": "Stay here"
     },
     "repeater": {
       "empty": "Nothing here yet.",
@@ -466,13 +478,16 @@
           "pill": "Pill text",
           "title": "Title",
           "subtitle": "Subtitle",
-          "badge": "Discount badge"
+          "badge": "Discount badge",
+          "limit": "Number of products"
         },
         "products_section": {
           "pill": "Pill text",
           "title": "Title",
           "subtitle": "Subtitle",
-          "cta_label": "Button label"
+          "cta_label": "Button label",
+          "limit": "Number of products",
+          "sort": "Sort products by"
         }
       },
       "item": {
@@ -483,7 +498,111 @@
         "text": "Text",
         "value": "Value",
         "label": "Label"
+      },
+      "order": {
+        "title": "Section order",
+        "description": "The order of the sections on the storefront home page"
+      },
+      "defaultOption": "Default",
+      "rangeHint": "Between {{min}} and {{max}}. Leave it empty for the default."
+    },
+    "navigation": {
+      "header": "Header menu",
+      "headerDescription": "Links in the storefront top navigation bar",
+      "headerVisible": "Show the header menu",
+      "headerLinks": "Header links",
+      "footer": "Footer columns",
+      "footerDescription": "Titled columns of links in the storefront footer",
+      "footerVisible": "Show the footer columns",
+      "columns": "Columns",
+      "columnTitle": "Column title",
+      "columnLinks": "Column links",
+      "label": "Label",
+      "type": "Link type",
+      "types": {
+        "route": "Store page",
+        "page": "CMS page",
+        "url": "External link (https)"
+      },
+      "routeValue": "Store page",
+      "pageValue": "CMS page",
+      "urlValue": "Address",
+      "value": "Value",
+      "pageSlug": "Page slug",
+      "urlHint": "Only secure https:// addresses, up to 500 characters. External links open in a new tab.",
+      "urlHttpsOnly": "The address must start with https://",
+      "choose": "Choose…",
+      "routes": {
+        "home": "Home",
+        "products": "Products",
+        "about": "About",
+        "contact": "Contact",
+        "faq": "FAQ",
+        "cart": "Cart"
+      },
+      "category": "Category: {{name}}",
+      "unavailable": "{{value}} (no longer available)",
+      "deadLink": "This link's target was removed or unpublished, so the storefront hides the link. Choose another target or remove the link.",
+      "icon": "Icon (optional)",
+      "targets": {
+        "loading": "Loading…",
+        "retry": "Try again",
+        "pages": {
+          "forbidden": "The CMS page list is not available to you. Type the page slug instead.",
+          "failed": "The CMS page list could not be loaded. Type the page slug, or try again.",
+          "incomplete": "There are too many CMS pages to list here. Type the page slug."
+        },
+        "categories": {
+          "loading": "Loading categories…",
+          "forbidden": "The category list is not available to you. This category link is kept as it is.",
+          "failed": "The category list could not be loaded, so category links cannot be picked.",
+          "incomplete": "There are too many categories to list them all. Links to unlisted categories are kept as they are."
+        }
       }
+    },
+    "messaging": {
+      "intro": "Texts prefilled in the WhatsApp chats customers open from the storefront.",
+      "localeTabs": "Message language",
+      "keys": {
+        "prescription_message": "Prescription message",
+        "consultation_message": "Consultation message",
+        "contact_greeting": "Contact form greeting",
+        "order_greeting": "Order greeting",
+        "order_prescription_line": "Order prescription line",
+        "floating_label": "Floating button label"
+      },
+      "descriptions": {
+        "prescription_message": "Sent when a customer taps the send-prescription button",
+        "consultation_message": "Sent when a customer asks the pharmacist a question",
+        "contact_greeting": "The first line of a message sent from the contact form",
+        "order_greeting": "The first line of an order message",
+        "order_prescription_line": "Added to an order message when it contains prescription items",
+        "floating_label": "The text next to the floating WhatsApp button"
+      },
+      "allowed": "Allowed placeholders (replaced when the message is sent):",
+      "noPlaceholders": "Placeholders are not allowed in this text. Do not use curly braces.",
+      "placeholders": {
+        "brand": "the store name",
+        "name": "the customer's name",
+        "number": "the order number"
+      },
+      "insert": "Insert {{token}}",
+      "insertShort": "Insert",
+      "noRoom": "Not enough room left in this text for the placeholder."
+    },
+    "privacy": {
+      "consent": "Cookie consent",
+      "consentDescription": "The banner that asks visitors to accept analytics cookies",
+      "enabled": "Show the consent banner",
+      "enabledDescription": "Analytics load only after a visitor accepts",
+      "text": "Banner text",
+      "accept": "Accept button label",
+      "decline": "Decline button label",
+      "policy": "Privacy policy",
+      "policyDescription": "The published CMS page the banner links to",
+      "policyPage": "Policy page",
+      "none": "None",
+      "deadPage": "This page was removed or unpublished. Choose another page or none."
     }
   },
   "content": {

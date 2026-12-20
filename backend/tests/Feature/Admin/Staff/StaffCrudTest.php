@@ -85,6 +85,20 @@ class StaffCrudTest extends TestCase
         $this->as($super)->postJson(self::BASE, $this->payload(['phone' => 'abc']))->assertStatus(422)->assertJsonValidationErrors('phone');
     }
 
+    public function test_phone_is_stored_as_e164_whatever_the_spelling_and_found_by_any_spelling(): void
+    {
+        $super = $this->superAdmin();
+        $id = $this->as($super)->postJson(self::BASE, $this->payload(['phone' => '00201012345678']))->assertCreated()->json('data.id');
+        $this->assertSame('+201012345678', Admin::findOrFail($id)->phone);
+
+        $this->as($super)->putJson(self::BASE."/{$id}", ['name' => 'New Pharmacist', 'phone' => '01112223334', 'role_ids' => [$this->roleId('pharmacist')]])->assertOk();
+        $this->assertSame('+201112223334', Admin::findOrFail($id)->phone);
+
+        foreach (['01112223334', '+201112223334', '0020 111 222 3334'] as $spelling) {
+            $this->assertSame([$id], collect($this->as($super)->getJson(self::BASE.'?search='.urlencode($spelling))->assertOk()->json('data'))->pluck('id')->all(), $spelling);
+        }
+    }
+
     public function test_list_filters(): void
     {
         $super = $this->superAdmin(['name' => 'Boss']);

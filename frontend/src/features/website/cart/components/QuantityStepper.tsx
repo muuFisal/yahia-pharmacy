@@ -51,7 +51,7 @@ export const QuantityStepper: React.FC<QuantityStepperProps> = ({ value, name, o
           onChange(clamped)
         }}
         onBlur={() => setDraft(null)}
-        className="w-10 text-center bg-transparent text-sm font-bold text-on-surface outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        className="w-10 text-center bg-transparent text-sm font-bold text-on-surface outline-hidden [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
       />
       <button
         type="button"

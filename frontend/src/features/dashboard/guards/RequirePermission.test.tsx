@@ -72,6 +72,20 @@ describe('RequirePermission', () => {
     );
     expect(screen.getByText('PROTECTED')).toBeInTheDocument();
   });
+
+  it('accepts any one key of a multi-key array (not all of them) and forbids none', () => {
+    const anyOf = [PERMISSIONS.STAFF.UPDATE, PERMISSIONS.STAFF.VIEW];
+    const { unmount } = renderWithProviders(withContext([PERMISSIONS.STAFF.VIEW], guarded(anyOf)), { route: '/admin/dashboard' });
+    expect(screen.getByText('PROTECTED')).toBeInTheDocument();
+    unmount();
+    renderWithProviders(withContext([PERMISSIONS.ROLES.LIST], guarded(anyOf)), { route: '/admin/dashboard' });
+    expect(screen.getByText('FORBIDDEN_PAGE')).toBeInTheDocument();
+  });
+
+  it('renders an unrestricted (null) page for an admin with no permissions', () => {
+    renderWithProviders(withContext([], guarded(null)), { route: '/admin/dashboard' });
+    expect(screen.getByText('PROTECTED')).toBeInTheDocument();
+  });
 });
 
 describe('RequirePermission all-of', () => {

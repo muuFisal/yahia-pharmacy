@@ -4,12 +4,16 @@ namespace App\Repositories\Staff;
 
 use App\Models\Admin;
 use App\Models\Role;
+use App\Repositories\Concerns\SearchesTranslations;
+use App\Support\EgyptianPhone;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 /** Every read eager-loads `roles`, which is all StaffResource needs, so list/show cost a flat number of queries. */
 class StaffRepository
 {
+    use SearchesTranslations;
+
     /** @param  array{search?: string|null, role_id?: int|null, is_active?: bool|null, status?: string|null}  $filters */
     public function paginate(array $filters, int $perPage): LengthAwarePaginator
     {
@@ -17,8 +21,15 @@ class StaffRepository
             ->with('roles')
             ->when(($filters['status'] ?? 'active') === 'trashed', fn (Builder $q) => $q->onlyTrashed())
             ->when(filled($filters['search'] ?? null), function (Builder $q) use ($filters): void {
-                $term = '%'.addcslashes((string) $filters['search'], '%_\\').'%';
-                $q->where(fn (Builder $w) => $w->where('name', 'like', $term)->orWhere('email', 'like', $term)->orWhere('phone', 'like', $term));
+                $search = (string) $filters['search'];
+                $term = self::likeTerm($search);
+                $q->where(function (Builder $w) use ($term, $search): void {
+                    $w->where('name', 'like', $term)->orWhere('email', 'like', $term)->orWhere('phone', 'like', $term);
+                    // Any spelling (0…, +20…, 0020…) finds both E.164 and legacy local-format phones.
+                    if (($national = EgyptianPhone::searchDigits($search)) !== null) {
+                        $w->orWhere('phone', 'like', self::likeTerm($national));
+                    }
+                });
             })
             ->when(isset($filters['role_id']), fn (Builder $q) => $q->whereHas('roles', fn (Builder $r) => $r->whereKey($filters['role_id'])))
             ->when(isset($filters['is_active']), fn (Builder $q) => $q->where('is_active', (bool) $filters['is_active']))

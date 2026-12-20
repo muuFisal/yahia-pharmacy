@@ -22,6 +22,30 @@ describe('useFormPage', () => {
     expect(result.current.isDirty).toBe(false);
   });
 
+  it('cancels a real beforeunload event only while dirty, and stops after a save re-baselines', async () => {
+    const fire = () => {
+      const event = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    const { result } = renderHook(() => useFormPage({ initial: { name: '' } }), { wrapper });
+    expect(fire()).toBe(false);
+    act(() => result.current.setValue('name', 'x'));
+    expect(fire()).toBe(true);
+    await act(() => result.current.submit(async () => 'ok', 'Saved'));
+    expect(result.current.isDirty).toBe(false);
+    expect(fire()).toBe(false);
+  });
+
+  it('counts picking a different file as a change (JSON would print both files as {})', () => {
+    const first = new File(['a'], 'a.png');
+    const { result } = renderHook(() => useFormPage<{ image: File | null }>({ initial: { image: first } }), { wrapper });
+    act(() => result.current.setValue('image', new File(['b'], 'b.png')));
+    expect(result.current.isDirty).toBe(true);
+    act(() => result.current.setValue('image', first));
+    expect(result.current.isDirty).toBe(false);
+  });
+
   it('does not register beforeunload when warnOnLeave is false', () => {
     const add = vi.spyOn(window, 'addEventListener');
     add.mockClear();

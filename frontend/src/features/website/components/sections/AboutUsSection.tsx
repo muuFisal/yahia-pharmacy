@@ -7,30 +7,15 @@ import { Badge } from '@/components/ui/Badge/Badge';
 import { WhatsAppIcon } from '@/components/shared/WhatsAppIcon';
 import { useWhatsApp } from '@/hooks/useWhatsApp';
 import { useBranding } from '@/hooks/useBranding';
-import { buildConsultationMessage } from '../../utils/whatsappMessages';
 import { SectionImage } from './SectionImage';
 
 export const AboutUsSection: React.FC = () => {
   const { t } = useTranslation('home');
-  const { open } = useWhatsApp();
+  const { open, consultationMessage } = useWhatsApp();
   const { brandName, settings } = useBranding();
-  // Without the `home` group (API down / older backend) the neutral, brand-free fallback applies.
-  const about = settings?.home?.about ?? {
-    visible: true,
-    pill: t('fallback.about.pill'),
-    title: t('fallback.about.title'),
-    subtitle: t('fallback.about.subtitle'),
-    description: t('fallback.about.description'),
-    ctaLabel: t('fallback.about.cta'),
-    stats: [],
-    features: [],
-  };
-
-  const handleConsultClick = () => {
-    open(buildConsultationMessage(t));
-  };
-
-  if (!about.visible) return null;
+  // Settings copy only: without the `home` group (API down / older backend) the section stays out.
+  const about = settings?.home?.about;
+  if (!about || !about.visible) return null;
 
   return (
     <section id="about-us" className="py-14 md:py-24 bg-surface-container-low/40 dark:bg-glass-surface-40 border-t border-outline-variant/15 relative overflow-hidden">
@@ -46,7 +31,7 @@ export const AboutUsSection: React.FC = () => {
               <div className="rounded-[32px] overflow-hidden shadow-2xl border-4 border-panel-elevated dark:border-panel-elevated relative group">
                 <SectionImage
                   src={settings?.home?.aboutImageUrl}
-                  alt={t('common:a11y.aboutImageAlt', { brand: brandName })}
+                  alt={t('common:a11y.aboutImageAlt')}
                   className="w-full h-[380px] sm:h-[450px] object-cover transition-transform duration-700 group-hover:scale-105"
                   loading="lazy"
                 />
@@ -127,11 +112,11 @@ export const AboutUsSection: React.FC = () => {
             )}
 
             {/* CTA Button */}
-            {about.ctaLabel && (
+            {about.ctaLabel && consultationMessage && (
             <div className="pt-2">
               <Button
                 size="lg"
-                onClick={handleConsultClick}
+                onClick={() => open(consultationMessage)}
                 className="bg-primary hover:bg-primary-container text-white border-0 shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/35 gap-2.5 font-bold transition-all duration-300 hover:scale-[1.02] group"
               >
                 <WhatsAppIcon className="w-5 h-5" />

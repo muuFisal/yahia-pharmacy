@@ -41,7 +41,7 @@ describe('CustomersListPage', () => {
   });
 
   it('renders the aggregates with money formatted from strings', async () => {
-    renderDashboardPage(<CustomersListPage />, { permissions: ALL });
+    renderDashboardPage(<CustomersListPage />, { permissions: ALL, settings: { businessTimezone: 'Africa/Cairo' } });
     const link = await screen.findByRole('link', { name: 'Mona Adel' });
     expect(link).toHaveAttribute('href', '/admin/dashboard/customers/3');
     const tr = within(link.closest('tr') as HTMLElement);
@@ -67,17 +67,22 @@ describe('CustomersListPage', () => {
     const header = () => screen.getByRole('columnheader', { name: /Orders/ });
     expect(header()).toHaveAttribute('aria-sort', 'none');
 
+    // A count sorts descending first (biggest customers on top); the second click flips it.
     fireEvent.click(within(header()).getByRole('button'));
-    await waitFor(() => expect(lastParams()).toMatchObject({ sort: 'orders_count', direction: 'asc', page: 1 }));
-    expect(header()).toHaveAttribute('aria-sort', 'ascending');
-
-    fireEvent.click(within(header()).getByRole('button'));
-    await waitFor(() => expect(lastParams()).toMatchObject({ sort: 'orders_count', direction: 'desc' }));
+    await waitFor(() => expect(lastParams()).toMatchObject({ sort: 'orders_count', direction: 'desc', page: 1 }));
     expect(header()).toHaveAttribute('aria-sort', 'descending');
 
+    fireEvent.click(within(header()).getByRole('button'));
+    await waitFor(() => expect(lastParams()).toMatchObject({ sort: 'orders_count', direction: 'asc' }));
+    expect(header()).toHaveAttribute('aria-sort', 'ascending');
+
     fireEvent.click(within(screen.getByRole('columnheader', { name: /Last order/ })).getByRole('button'));
-    await waitFor(() => expect(lastParams()).toMatchObject({ sort: 'last_order_at', direction: 'asc' }));
+    await waitFor(() => expect(lastParams()).toMatchObject({ sort: 'last_order_at', direction: 'desc' }));
     expect(header()).toHaveAttribute('aria-sort', 'none');
+
+    // Text columns still start ascending.
+    fireEvent.click(within(screen.getByRole('columnheader', { name: /^Customer/ })).getByRole('button'));
+    await waitFor(() => expect(lastParams()).toMatchObject({ sort: 'name', direction: 'asc' }));
   });
 
   it('only offers the sort keys the API allows', async () => {

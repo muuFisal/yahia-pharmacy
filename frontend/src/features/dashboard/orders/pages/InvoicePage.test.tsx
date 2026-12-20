@@ -64,6 +64,7 @@ const SETTINGS: StorefrontSettings = {
   contactPhones: ['01011112222', '01233334444'],
   address: '5 Market Street, Giza',
   currencyLabel: 'EGP',
+  businessTimezone: 'Africa/Cairo',
 };
 
 function setup(current: AdminOrder, opts: { settings?: StorefrontSettings; language?: 'ar' | 'en'; permissions?: string[] } = {}) {
@@ -215,20 +216,31 @@ describe('InvoicePage', () => {
     expect(within(sheet).queryByTestId('invoice-footer')).not.toBeInTheDocument();
   });
 
-  it('injects one unscoped @page rule for the size, swaps it on change and removes it on unmount', async () => {
+  it('adopts one unscoped @page sheet for the size, swaps it on change and removes it on unmount, with no <style> element', async () => {
+    const before = document.adoptedStyleSheets.length;
+    const pageRules = () =>
+      document.adoptedStyleSheets
+        .flatMap((sheet) => Array.from(sheet.cssRules))
+        .map((rule) => rule.cssText)
+        .filter((text) => text.startsWith('@page'));
+    const styleCount = document.querySelectorAll('style').length;
     const { unmount } = setup(order());
     await screen.findByTestId('invoice-a5');
-    const styles = () => document.querySelectorAll('style#invoice-page-style');
-    expect(styles()).toHaveLength(1);
-    expect(styles()[0].textContent).toBe('@page{size:A5;margin:10mm}');
+    expect(document.adoptedStyleSheets).toHaveLength(before + 1);
+    expect(pageRules()).toEqual(['@page { size: a5; margin: 10mm; }']);
+    // The CSP blocks runtime <style> elements (no nonce): none may be appended.
+    expect(document.querySelectorAll('style')).toHaveLength(styleCount);
 
     fireEvent.click(screen.getByRole('button', { name: '80 mm' }));
     await screen.findByTestId('invoice-thermal');
-    expect(styles()).toHaveLength(1);
-    expect(styles()[0].textContent).toBe('@page{size:80mm auto;margin:3mm}');
+    expect(document.adoptedStyleSheets).toHaveLength(before + 1);
+    // Two lengths (80mm wide, paginating at 297mm): `80mm auto` is invalid CSS and was dropped by every parser.
+    expect(pageRules()).toEqual(['@page { size: 80mm 297mm; margin: 3mm; }']);
+    expect(document.querySelectorAll('style')).toHaveLength(styleCount);
 
     unmount();
-    expect(styles()).toHaveLength(0);
+    expect(document.adoptedStyleSheets).toHaveLength(before);
+    expect(pageRules()).toEqual([]);
   });
 
   it('shows a skeleton while the order loads', () => {

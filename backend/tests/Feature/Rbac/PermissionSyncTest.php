@@ -71,6 +71,32 @@ class PermissionSyncTest extends TestCase
         $this->assertNotNull(Permission::where('name', 'staff.staff.list')->first());
     }
 
+    public function test_sync_drops_labels_of_locales_that_are_no_longer_active(): void
+    {
+        $service = app(PermissionSyncService::class);
+        $service->sync(config('permissions'));
+        $permission = Permission::where('name', 'staff.staff.list')->firstOrFail();
+        $permission->setTranslation('display_name', 'fr', 'Liste')->save();
+
+        $first = $service->sync(config('permissions'));
+        $second = $service->sync(config('permissions'));
+
+        $this->assertSame(['ar', 'en'], array_keys($permission->fresh()->getTranslations('display_name')));
+        $this->assertSame(1, $first['updated']);
+        $this->assertSame(0, $second['updated'], 'a stale locale must not make every later sync report an update');
+    }
+
+    public function test_an_untranslated_action_or_group_gets_a_readable_label_not_a_translation_key(): void
+    {
+        $config = ['modules' => ['reports.exports' => ['actions' => ['download_csv']]]];
+
+        app(PermissionSyncService::class)->sync($config);
+
+        $label = Permission::where('name', 'reports.exports.download_csv')->firstOrFail()->getTranslation('display_name', 'en');
+        $this->assertStringNotContainsString('permissions.', $label);
+        $this->assertSame('Download Csv (Reports Exports)', $label);
+    }
+
     public function test_super_admin_role_gets_every_permission(): void
     {
         app(PermissionSyncService::class)->sync(config('permissions'));

@@ -175,6 +175,17 @@ class AdminCustomersTest extends TestCase
         $admin->getJson(self::BASE.'/999999')->assertNotFound();
     }
 
+    public function test_details_validate_only_their_own_pagination_parameters(): void
+    {
+        $customer = Customer::factory()->create();
+        $admin = $this->as($this->superAdmin());
+
+        // List-only parameters are not part of the details contract: they are ignored, not validated.
+        $admin->getJson(self::BASE."/{$customer->id}?sort=password&direction=sideways&search=".str_repeat('x', 300))->assertOk();
+        $admin->getJson(self::BASE."/{$customer->id}?per_page=1000")->assertStatus(422)->assertJsonValidationErrors('per_page');
+        $admin->getJson(self::BASE."/{$customer->id}?page=0")->assertStatus(422)->assertJsonValidationErrors('page');
+    }
+
     public function test_list_query_count_is_constant(): void
     {
         $admin = $this->as($this->superAdmin());

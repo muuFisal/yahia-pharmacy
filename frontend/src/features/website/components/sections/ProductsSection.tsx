@@ -8,26 +8,33 @@ import { Button } from '@/components/ui/Button/Button'
 import type { HomeCatalogSectionContent } from '@/app/context'
 import { HorizontalScrollContainer } from '../common/HorizontalScrollContainer'
 import { catalogApi } from '../../catalog/api/catalog.api'
-import type { ProductListQuery } from '../../catalog/api/catalog.types'
+import type { ProductListQuery, ProductSort } from '../../catalog/api/catalog.types'
+import { PRODUCT_SORTS } from '../../catalog/hooks/useCatalogQuery'
 import { ProductCard } from '../../catalog/components/ProductCard'
 import { CatalogSectionSkeleton } from '../../catalog/components/CatalogSectionSkeleton'
 import { useContentResource } from '../../content/hooks/useContentResource'
 
-const BEST_SELLERS_QUERY: ProductListQuery = {
+/** Neutral defaults when the settings carry no `products_section.limit` / `sort`. */
+const DEFAULT_LIMIT = 8
+const DEFAULT_SORT: ProductSort = 'best_sellers'
+
+const productsQuery = (limit: number, sort: ProductSort): ProductListQuery => ({
   dosageForms: [],
   targetGroups: [],
   offers: false,
-  sort: 'best_sellers',
+  sort,
   page: 1,
-  perPage: 8,
-}
+  perPage: limit,
+})
 
 const ProductsContent: React.FC<{ section: HomeCatalogSectionContent }> = ({ section }) => {
   const { t, i18n } = useTranslation('home')
   const language = i18n.language
+  const limit = section.limit ?? DEFAULT_LIMIT
+  const sort = PRODUCT_SORTS.find((value) => value === section.sort) ?? DEFAULT_SORT
   const load = useCallback(
-    async (signal: AbortSignal) => (await catalogApi.listProducts(BEST_SELLERS_QUERY, signal, language)).items,
-    [language],
+    async (signal: AbortSignal) => (await catalogApi.listProducts(productsQuery(limit, sort), signal, language)).items,
+    [language, limit, sort],
   )
   const resource = useContentResource(load)
 
@@ -35,21 +42,21 @@ const ProductsContent: React.FC<{ section: HomeCatalogSectionContent }> = ({ sec
   if (resource.status === 'error' || resource.data.length === 0) return null
 
   return (
-    <section className="py-12 md:py-18">
+    <section className="py-12">
       <Container>
         <SectionHeader
           eyebrow={section.pill}
-          title={section.title ?? t('fallback.products.title')}
+          title={section.title ?? t('headings.products')}
           subtitle={section.subtitle}
           action={
             <Link to="/products">
               <Button
                 variant="outline"
                 size="sm"
-                className="gap-2 font-bold text-xs sm:text-sm hover:border-primary hover:text-primary dark:hover:border-primary"
+                className="gap-2 font-bold text-xs sm:text-sm! hover:border-primary hover:text-primary dark:hover:border-primary"
               >
-                <span>{section.ctaLabel ?? t('fallback.products.cta')}</span>
-                <span className="material-symbols-outlined text-icon-md rtl:rotate-180">arrow_forward</span>
+                <span>{section.ctaLabel ?? t('headings.viewAllProducts')}</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-icon-md rtl:rotate-180">arrow_forward</span>
               </Button>
             </Link>
           }

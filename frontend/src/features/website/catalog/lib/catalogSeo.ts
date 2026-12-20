@@ -21,8 +21,11 @@ const absolutePath = (path: string, origin: string): string => origin + path.spl
 
 type CatalogSeo = Pick<UseSeoOptions, 'title' | 'description' | 'image' | 'type' | 'jsonLd'>
 
-/** Product head values, mirroring the server SeoMetaResolver (title, description, image, Product JSON-LD). */
-export function productSeoOptions(product: StorefrontProduct | undefined, origin: string): CatalogSeo {
+/**
+ * Product head values, mirroring the server SeoMetaResolver (title, description, image, Product JSON-LD).
+ * The Offer needs a currency: it comes from `platform.currency_code` and is left out when that is not set.
+ */
+export function productSeoOptions(product: StorefrontProduct | undefined, origin: string, currencyCode?: string): CatalogSeo {
   if (!product) return {}
   const description =
     limit(plain(product.description_display)) || `${product.name_display} – ${product.category.name_display}`.trim()
@@ -37,13 +40,17 @@ export function productSeoOptions(product: StorefrontProduct | undefined, origin
     sku: product.sku,
     ...(brand ? { brand: { '@type': 'Brand', name: brand } } : {}),
     category: product.category.name_display,
-    offers: {
-      '@type': 'Offer',
-      price: product.price,
-      priceCurrency: 'EGP',
-      availability: product.in_stock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-      url: absolutePath(product.path, origin),
-    },
+    ...(currencyCode
+      ? {
+          offers: {
+            '@type': 'Offer',
+            price: product.price,
+            priceCurrency: currencyCode,
+            availability: product.in_stock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+            url: absolutePath(product.path, origin),
+          },
+        }
+      : {}),
   }
   return { title: product.name_display, description, image: images[0], type: 'product', jsonLd }
 }

@@ -11,17 +11,9 @@ interface RequirePermissionProps {
 }
 
 export const RequirePermission: React.FC<RequirePermissionProps> = ({ children, permission, all = false }) => {
-  const { hasPermission, hasAnyPermission } = usePermissions();
+  const { isAllowed } = usePermissions();
 
-  const isAllowed = (() => {
-    if (permission === null) return true;
-    if (Array.isArray(permission)) {
-      return all ? permission.every((p) => hasPermission(p)) : hasAnyPermission(permission);
-    }
-    return hasPermission(permission);
-  })();
-
-  if (!isAllowed) {
+  if (!isAllowed(permission, all)) {
     // Redirect to 403 Forbidden page within the dashboard
     return <Navigate to="/admin/dashboard/forbidden" replace />;
   }

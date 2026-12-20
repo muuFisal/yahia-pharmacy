@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EmptyState } from '@/components/ui/EmptyState/EmptyState'
+import { useBranding } from '@/hooks/useBranding'
 import { useDebounce } from '@/hooks/useDebounce'
 import { useSeo } from '@/lib/seo/useSeo'
 import { buildFaqJsonLd } from '@/lib/seo/jsonLd'
@@ -25,6 +26,8 @@ const filterGroups = (groups: FaqGroup[], query: string): FaqGroup[] =>
 
 export const FaqPage: React.FC = () => {
   const { t, i18n } = useTranslation('content')
+  // The intro line is the FAQ page description from the SEO settings; hidden when it is not set.
+  const intro = useBranding().settings?.seo?.pages.faq?.description
   const language = i18n.language
   const load = useCallback((signal: AbortSignal) => contentApi.faqs(signal, language), [language])
   const resource = useContentResource(load)
@@ -54,7 +57,7 @@ export const FaqPage: React.FC = () => {
     <div className="max-w-3xl mx-auto px-4 py-12 md:py-16">
       <div className="mb-8 text-center">
         <h1 className="mb-3 font-primary text-3xl font-black text-on-surface sm:text-4xl">{t('faq.title')}</h1>
-        <p className="mx-auto max-w-xl text-sm text-on-surface-variant sm:text-base">{t('faq.subtitle')}</p>
+        {intro && <p className="mx-auto max-w-xl text-sm text-on-surface-variant sm:text-base">{intro}</p>}
       </div>
 
       {groups.length === 0 ? (

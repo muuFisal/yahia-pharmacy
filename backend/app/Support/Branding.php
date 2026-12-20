@@ -6,12 +6,13 @@ use App\Services\Settings\SettingService;
 use Throwable;
 
 /**
- * Single seam for the pharmacy brand name used in outgoing messages: the admin-editable
- * identity.brand_name, falling back to the translated default when it is unset or unreadable.
+ * Single seam for the brand used in outgoing messages (e-mail subject, body and from-name): the admin-editable
+ * identity settings, falling back to neutral defaults ("Pharmacy" / the neutral palette) when unset or unreadable.
  */
 class Branding
 {
-    public const DEFAULT_PRIMARY = '#C8262E';
+    /** Neutral fallback: the light primary of SettingDefinitions::defaultColors() (client colours are seeded). */
+    public const DEFAULT_PRIMARY = '#475569';
 
     public static function name(string $locale): string
     {

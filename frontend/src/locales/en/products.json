@@ -1,8 +1,7 @@
 {
-  "title": "Medicines & Products Catalog",
-  "subtitle": "Browse and search all medicines, personal care products, and medical supplies",
+  "title": "Products",
   "searchPlaceholder": "Name, active ingredient, brand...",
-  "inStock": "In Stock for Delivery",
+  "inStock": "In stock",
   "filters": {
     "title": "Filter Products",
     "searchLabel": "Search Medicines",
@@ -50,11 +49,12 @@
     "desc": "Try searching with different keywords or reset your filters.",
     "action": "Reset Filters"
   },
-  "prescriptionCta": "Have a prescription? Send it directly",
+  "prescriptionCta": "Send a prescription",
   "rxChip": "Rx",
   "outOfStock": "Out of stock",
   "badge": {
     "discount": "{{percent}}% OFF",
+    "offer": "Offer",
     "bestSeller": "Best seller",
     "new": "New"
   },
@@ -72,7 +72,7 @@
   },
   "details": {
     "rxTitle": "Prescription required",
-    "rxDesc": "This medicine is dispensed with a valid prescription. Send it to us on WhatsApp with your order.",
+    "rxDesc": "A valid prescription is required for this product.",
     "brand": "Brand",
     "category": "Category",
     "activeIngredient": "Active ingredient",

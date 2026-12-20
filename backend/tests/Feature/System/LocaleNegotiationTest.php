@@ -29,7 +29,7 @@ class LocaleNegotiationTest extends TestCase
 
     public function test_inactive_locale_falls_back_to_default(): void
     {
-        $this->getJson('/api/v1/health', ['X-Locale' => 'fr'])
+        $this->getJson('/api/v1/health', ['X-Locale' => 'fr'] + self::NO_LOCALE)
             ->assertJsonPath('message', __('api.health_ok', [], 'ar'));
     }
 
@@ -48,7 +48,8 @@ class LocaleNegotiationTest extends TestCase
         $response = $this->getJson('/api/v1/system/languages')->assertOk();
 
         $this->assertSame(['ar', 'en'], array_column($response->json('data'), 'code'));
-        $response->assertJsonPath('data.0.direction', 'rtl')->assertJsonPath('data.0.is_default', true);
+        $response->assertJsonPath('data.0.direction', 'rtl')->assertJsonPath('data.0.is_default', true)
+            ->assertJsonPath('data.0.og_locale', 'ar_EG')->assertJsonPath('data.1.og_locale', 'en_US');
     }
 
     public function test_empty_x_locale_does_not_override_accept_language(): void
@@ -63,6 +64,15 @@ class LocaleNegotiationTest extends TestCase
             ->assertJsonPath('message', __('api.health_ok', [], 'en'));
 
         $this->getJson('/api/v1/health', ['Accept-Language' => 'en;q=0.4,ar;q=0.8,fr'])
+            ->assertJsonPath('message', __('api.health_ok', [], 'ar'));
+    }
+
+    public function test_unsupported_x_locale_falls_through_to_a_valid_accept_language(): void
+    {
+        $this->getJson('/api/v1/health', ['X-Locale' => 'fr', 'Accept-Language' => 'en'])
+            ->assertJsonPath('message', __('api.health_ok', [], 'en'));
+        // Neither source has an active locale: the default wins.
+        $this->getJson('/api/v1/health', ['X-Locale' => 'fr', 'Accept-Language' => 'de'])
             ->assertJsonPath('message', __('api.health_ok', [], 'ar'));
     }
 }

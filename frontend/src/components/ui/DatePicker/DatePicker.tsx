@@ -159,7 +159,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
           className={cn(
             'w-full flex items-center justify-between px-3 py-2.5 rounded-xl border text-2xs font-bold transition-all duration-300 select-none bg-field-surface dark:bg-field-surface backdrop-blur-md text-on-surface',
             isOpen
-              ? 'border-primary dark:border-primary-container ring-4 ring-primary/10 dark:ring-primary-container/10 shadow-sm'
+              ? 'border-primary dark:border-primary-container ring-4 ring-primary/10 dark:ring-primary-container/10 shadow-xs'
               : 'border-divider dark:border-divider text-on-surface-variant hover:border-primary/30 dark:hover:border-primary-container/30',
             disabled && 'opacity-50 cursor-not-allowed bg-muted-surface-soft dark:bg-muted-surface-soft',
             error && 'border-error focus:ring-error',
@@ -246,7 +246,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                     className={cn(
                       'font-bold py-1.5 rounded-lg text-center transition-all duration-150 cursor-pointer',
                       isSelected
-                        ? 'bg-primary text-on-primary shadow-sm shadow-primary/20 scale-105 font-extrabold'
+                        ? 'bg-primary text-on-primary shadow-xs shadow-primary/20 scale-105 font-extrabold'
                         : 'text-on-surface hover:bg-primary/5 hover:text-primary',
                       isToday && !isSelected && 'border border-primary/30 text-primary bg-primary/4'
                     )}

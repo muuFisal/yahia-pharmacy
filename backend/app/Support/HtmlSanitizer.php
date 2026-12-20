@@ -83,14 +83,19 @@ class HtmlSanitizer
             }
         }
 
-        return str_starts_with($path, self::mediaPathPrefix());
+        $prefix = self::mediaPathPrefix();
+
+        // A disk served from the site root would make every same-host path (`/api/...`) count as media: refuse.
+        return $prefix !== '/' && str_starts_with($path, $prefix);
     }
 
+    /** The URL path of the media disk, e.g. `/storage/`. Pure string work: dirname() is platform-dependent. */
     private static function mediaPathPrefix(): string
     {
         $path = parse_url((string) ImageManager::url('x'), PHP_URL_PATH);
+        $path = is_string($path) ? $path : '/';
 
-        return rtrim(dirname(is_string($path) ? $path : '/'), '/').'/';
+        return rtrim(substr($path, 0, (int) strrpos($path, '/')), '/').'/';
     }
 
     private static function config(): HtmlSanitizerConfig

@@ -137,7 +137,8 @@ export const FaqsPage: React.FC = () => {
           reorder={reorderable ? { saving: reorder.isSaving, move: reorder.move } : undefined}
         />
       )}
-      {!category && <Pagination currentPage={list.pagination.current_page} totalPages={list.pagination.last_page} onPageChange={list.setPage} />}
+      {/* A whole (reorderable) category is one page; a truncated one is paged like the unfiltered list. */}
+      {(!category || truncated) && <Pagination currentPage={list.pagination.current_page} totalPages={list.pagination.last_page} onPageChange={list.setPage} />}
       <ConfirmModal
         isOpen={confirming !== null}
         onClose={mutations.cancel}

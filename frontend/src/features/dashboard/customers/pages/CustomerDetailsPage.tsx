@@ -6,21 +6,37 @@ import { PageHeader } from '@/components/ui/PageHeader/PageHeader';
 import { Pagination } from '@/components/ui/Pagination/Pagination';
 import { Skeleton } from '@/components/ui/Skeleton/Skeleton';
 import { ListFeedback } from '@/components/shared/ListFeedback';
-import { toApiError, type ApiError } from '@/lib/api/errors';
+import { ApiError, toApiError } from '@/lib/api/errors';
 import { toWhatsAppHref } from '@/lib/whatsapp';
 import type { Pagination as PaginationData } from '@/types/api';
 import { OrdersTable } from '@/features/dashboard/orders/components/OrdersTable';
-import { formatOrderDate } from '@/features/dashboard/orders/lib/formatOrderDate';
+import { useOrderDateFormat } from '@/features/dashboard/orders/lib/formatOrderDate';
 import { useOrderMoney } from '@/features/dashboard/orders/lib/formatOrderMoney';
 import { customersApi } from '../api/customers.api';
 import type { CustomerDetails } from '../api/customers.types';
 
 const STATS = ['orders_count', 'delivered_count', 'delivered_total', 'last_order_at'] as const;
 
+/** `/customers/:id`: a non-numeric id is a 404 without any request; each id gets a fresh view (no stale customer, page or error). */
 export const CustomerDetailsPage: React.FC = () => {
-  const { t, i18n } = useTranslation('dashboard');
+  const { t } = useTranslation('dashboard');
   const { id } = useParams();
-  const customerId = Number(id);
+  const customerId = /^\d+$/.test(id ?? '') ? Number(id) : NaN;
+  if (!Number.isSafeInteger(customerId) || customerId <= 0) {
+    return (
+      <ListFeedback
+        error={new ApiError('Not found', 404, 'RESOURCE_NOT_FOUND')}
+        forbiddenMessage={t('customers.details.forbidden')}
+        failedMessage={t('customers.details.notFound')}
+      />
+    );
+  }
+  return <CustomerDetailsView key={customerId} customerId={customerId} />;
+};
+
+const CustomerDetailsView: React.FC<{ customerId: number }> = ({ customerId }) => {
+  const { t, i18n } = useTranslation('dashboard');
+  const formatOrderDate = useOrderDateFormat();
   const money = useOrderMoney();
 
   const [customer, setCustomer] = useState<CustomerDetails | null>(null);
@@ -112,7 +128,7 @@ export const CustomerDetailsPage: React.FC = () => {
       {loadError ? (
         <ListFeedback error={loadError} forbiddenMessage={t('customers.details.forbidden')} failedMessage={t('customers.details.loadFailed')} onRetry={reload} />
       ) : (
-        <OrdersTable rows={customer.orders} isLoading={ordersLoading} emptyMessage={t('customers.details.noOrders')} money={money} />
+        <OrdersTable rows={customer.orders} isLoading={ordersLoading} emptyMessage={t('customers.details.noOrders')} money={money} hideCustomer />
       )}
       {pagination && <Pagination currentPage={pagination.current_page} totalPages={pagination.last_page} onPageChange={changePage} />}
     </div>

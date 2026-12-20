@@ -1,11 +1,12 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormSection } from '@/components/shared/FormPageShell';
 import { Input } from '@/components/ui/Input/Input';
+import { Select } from '@/components/ui/Select/Select';
 import { Switch } from '@/components/ui/Switch/Switch';
 import { useActiveLocales } from '@/hooks/useActiveLocales';
 import { translationPayload } from '../api/settings.payload';
-import type { PlatformResponse, TranslationMap } from '../api/settings.types';
+import { asTranslationMap, type PlatformResponse, type TranslationMap } from '../api/settings.types';
 import { useSettingsForm } from '../hooks/useSettingsForm';
 import { SettingsFormShell } from './SettingsFormShell';
 import { TranslatableField } from './TranslatableField';
@@ -18,6 +19,11 @@ interface Values {
   currency_label: TranslationMap;
   orders_enabled: boolean;
   orders_disabled_message: TranslationMap;
+  currency_code: string;
+  business_timezone: string;
+  delivery_note: TranslationMap;
+  estimate_note: TranslationMap;
+  stock_label: TranslationMap;
 }
 
 const EMPTY: Values = {
@@ -27,12 +33,45 @@ const EMPTY: Values = {
   currency_label: {},
   orders_enabled: true,
   orders_disabled_message: {},
+  currency_code: '',
+  business_timezone: '',
+  delivery_note: {},
+  estimate_note: {},
+  stock_label: {},
 };
 const FIELDS = Object.keys(EMPTY);
+const POLICY_COPY = [
+  { key: 'delivery_note', label: 'deliveryNote', max: 300 },
+  { key: 'estimate_note', label: 'estimateNote', max: 300 },
+  { key: 'stock_label', label: 'stockLabel', max: 40 },
+] as const;
 
-const fromServer = (r: PlatformResponse): Values => ({ ...r, orders_whatsapp_phone: r.orders_whatsapp_phone ?? '' });
+/**
+ * IANA zones known to this browser, plus `UTC` (V8 lists only canonical zones and omits it). The backend
+ * validates against PHP's list (`timezone:all`). Read once per mount (~400 zones; it never changes at runtime).
+ */
+function businessTimeZones(): string[] {
+  const zones = typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : [];
+  return zones.includes('UTC') ? zones : [...zones, 'UTC'];
+}
 
-export const PlatformTab: React.FC<SettingsTabProps> = ({ canUpdate, onSaved, onDirtyChange }) => {
+const fromServer = (r: PlatformResponse): Values => ({
+  orders_whatsapp_phone: r.orders_whatsapp_phone ?? '',
+  default_delivery_fee: r.default_delivery_fee,
+  min_order_amount: r.min_order_amount,
+  currency_label: asTranslationMap(r.currency_label),
+  orders_enabled: r.orders_enabled,
+  orders_disabled_message: asTranslationMap(r.orders_disabled_message),
+  currency_code: r.currency_code ?? '',
+  business_timezone: r.business_timezone ?? '',
+  delivery_note: asTranslationMap(r.delivery_note),
+  estimate_note: asTranslationMap(r.estimate_note),
+  stock_label: asTranslationMap(r.stock_label),
+});
+
+const orNull = (value: string): string | null => (value.trim() === '' ? null : value.trim());
+
+export const PlatformTab: React.FC<SettingsTabProps> = ({ canUpdate, onSaved }) => {
   const { t } = useTranslation('dashboard');
   const { locales } = useActiveLocales();
   const codes = locales.map((locale) => locale.code);
@@ -42,7 +81,6 @@ export const PlatformTab: React.FC<SettingsTabProps> = ({ canUpdate, onSaved, on
     fromServer,
     fields: FIELDS,
     onSaved,
-    onDirtyChange,
     toPayload: (v) => ({
       orders_whatsapp_phone: v.orders_whatsapp_phone.trim(),
       default_delivery_fee: v.default_delivery_fee.trim(),
@@ -50,9 +88,18 @@ export const PlatformTab: React.FC<SettingsTabProps> = ({ canUpdate, onSaved, on
       currency_label: translationPayload(v.currency_label, codes),
       orders_enabled: v.orders_enabled,
       orders_disabled_message: translationPayload(v.orders_disabled_message, codes),
+      currency_code: orNull(v.currency_code.toUpperCase()),
+      business_timezone: orNull(v.business_timezone),
+      ...Object.fromEntries(POLICY_COPY.map(({ key }) => [key, translationPayload(v[key], codes)])),
     }),
   });
   const { values, setValue } = form;
+  const zoneLabel = t('settings.platform.timezone');
+  // a stored zone this browser does not list (e.g. a PHP-only alias) stays selectable instead of being lost
+  const known = useMemo(() => businessTimeZones(), []);
+  const zones = values.business_timezone !== '' && !known.includes(values.business_timezone)
+    ? [values.business_timezone, ...known] : known;
+  const zoneOptions = [{ value: '', label: t('settings.platform.timezoneNone') }, ...zones.map((zone) => ({ value: zone, label: zone }))];
 
   return (
     <SettingsFormShell onSubmit={save} isSubmitting={form.isSubmitting} isLoading={form.isLoading} canUpdate={canUpdate} error={error}>
@@ -75,6 +122,25 @@ export const PlatformTab: React.FC<SettingsTabProps> = ({ canUpdate, onSaved, on
         </div>
         <TranslatableField label={t('settings.platform.currencyLabel')} name="currency_label"
           value={values.currency_label} onChange={(v) => setValue('currency_label', v)} locales={locales} fieldError={fieldError} />
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="flex flex-col gap-1">
+            <Input label={t('settings.platform.currencyCode')} dir="ltr" maxLength={3} autoCapitalize="characters"
+              value={values.currency_code} error={fieldError('currency_code')}
+              onChange={(e) => setValue('currency_code', e.target.value.toUpperCase())} />
+            <p className="text-xs text-on-surface-variant">{t('settings.platform.currencyCodeHint')}</p>
+          </div>
+          <div className="flex flex-col gap-1">
+            <Select label={zoneLabel} aria-label={zoneLabel} value={values.business_timezone} options={zoneOptions}
+              error={fieldError('business_timezone')} onChange={(e) => setValue('business_timezone', e.target.value)} />
+            <p className="text-xs text-on-surface-variant">{t('settings.platform.timezoneHint')}</p>
+          </div>
+        </div>
+      </FormSection>
+      <FormSection title={t('settings.platform.storeCopy')} description={t('settings.platform.storeCopyDescription')}>
+        {POLICY_COPY.map(({ key, label, max }) => (
+          <TranslatableField key={key} label={t(`settings.platform.${label}`)} name={key} maxLength={max} textarea={max > 120}
+            value={values[key]} onChange={(v) => setValue(key, v)} locales={locales} fieldError={fieldError} />
+        ))}
       </FormSection>
     </SettingsFormShell>
   );

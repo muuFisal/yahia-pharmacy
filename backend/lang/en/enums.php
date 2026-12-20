@@ -16,6 +16,9 @@ return [
         'platform' => 'Platform',
         'announcement' => 'Announcement bar',
         'home' => 'Home page',
+        'navigation' => 'Menus',
+        'messaging' => 'WhatsApp messages',
+        'privacy' => 'Privacy',
     ],
     'staff_status' => [
         'active' => 'Active',

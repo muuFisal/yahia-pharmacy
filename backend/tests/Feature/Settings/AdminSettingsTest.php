@@ -7,7 +7,11 @@ use App\Models\AuditLog;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\Setting;
+use App\Repositories\Settings\SettingRepository;
+use App\Settings\SettingDefinitions;
+use App\Utils\ImageManager;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Concerns\ActsAsStaff;
@@ -54,7 +58,7 @@ class AdminSettingsTest extends TestCase
 
         $this->as($super)->getJson(self::BASE.'/identity')->assertOk()
             ->assertJsonPath('data.colors.light.primary', '#112233')
-            ->assertJsonPath('data.colors.light.secondary', '#173E73') // missing keys fall back to the token default
+            ->assertJsonPath('data.colors.light.secondary', SettingDefinitions::defaultColors()['light']['secondary']) // missing keys fall back to the neutral default
             ->assertJsonPath('data.colors.dark.primary', '#AABBCC')
             ->assertJsonPath('data.roundness', '1rem')
             ->assertJsonPath('data.logo_light_url', null);
@@ -159,6 +163,8 @@ class AdminSettingsTest extends TestCase
             'too many announcements' => ['announcement', ['items' => array_fill(0, 11, ['ar' => 'x'])], 'items'],
             'announcement without default locale' => ['announcement', ['items' => [['en' => 'x']]], 'items.0'],
             'title template' => ['seo', ['title_template' => ['ar' => 'بدون علامة']], 'title_template.ar'],
+            'title template twice' => ['seo', ['title_template' => ['ar' => '%s | %s']], 'title_template.ar'],
+            'duplicate phones' => ['contact', ['phones' => ['01012345678', '01012345678']], 'phones.1'],
             'bad ga id' => ['seo', ['google_analytics_id' => 'UA-1'], 'google_analytics_id'],
             'bad verification' => ['seo', ['search_console_verification' => '"><script>'], 'search_console_verification'],
             'bad email' => ['contact', ['email' => 'nope'], 'email'],
@@ -194,6 +200,66 @@ class AdminSettingsTest extends TestCase
     public function test_rejects_html_in_announcement_items(): void
     {
         $this->as($this->superAdmin())->postJson(self::BASE.'/announcement', ['items' => [['ar' => 'x <b>bold</b>']]])->assertStatus(422);
+    }
+
+    public function test_saving_a_row_another_request_created_first_updates_it_instead_of_failing(): void
+    {
+        // Concurrent first save: the row did not exist when this request read the group, but exists at write time.
+        Setting::query()->create(['group' => 'contact', 'key' => 'email', 'value' => 'first@yahia.test']);
+
+        app(SettingRepository::class)->save('contact', 'email', 'second@yahia.test', null, null);
+
+        $this->assertSame(1, Setting::query()->where('group', 'contact')->where('key', 'email')->count());
+        $this->assertSame('second@yahia.test', Setting::query()->where('group', 'contact')->where('key', 'email')->value('value'));
+    }
+
+    public function test_an_update_reads_the_group_under_a_row_lock(): void
+    {
+        $sql = [];
+        DB::listen(function ($query) use (&$sql): void {
+            $sql[] = strtolower($query->sql);
+        });
+
+        $this->as($this->superAdmin())->postJson(self::BASE.'/contact', ['email' => 'a@yahia.test'])->assertOk();
+
+        $this->assertNotEmpty(array_filter($sql, fn (string $q) => str_contains($q, 'from `settings`') && str_contains($q, 'for update')));
+    }
+
+    public function test_image_uploads_happen_before_the_group_rows_are_locked(): void
+    {
+        $sql = [];
+        DB::listen(function ($query) use (&$sql): void {
+            $sql[] = strtolower($query->sql);
+        });
+        $lockedAtUpload = null;
+        $this->app->instance(ImageManager::class, new class($sql, $lockedAtUpload) extends ImageManager
+        {
+            /** @param  list<string>  $sql */
+            public function __construct(private array &$sql, private ?bool &$locked) {}
+
+            public function upload(string $directory, UploadedFile $file): string
+            {
+                $this->locked = array_filter($this->sql, fn (string $q) => str_contains($q, 'from `settings`') && str_contains($q, 'for update')) !== [];
+
+                return parent::upload($directory, $file);
+            }
+        });
+
+        $this->as($this->superAdmin())->post(self::BASE.'/identity', ['logo_light' => UploadedFile::fake()->image('l.png')], ['Accept' => 'application/json'])->assertOk();
+
+        $this->assertFalse($lockedAtUpload, 'no settings row lock may be held during file I/O');
+    }
+
+    public function test_a_failed_settings_write_removes_the_new_upload(): void
+    {
+        $this->mock(SettingRepository::class, function ($mock): void {
+            $mock->shouldReceive('forGroupForUpdate')->andReturn(collect());
+            $mock->shouldReceive('save')->andThrow(new \RuntimeException('boom'));
+        });
+
+        $this->as($this->superAdmin())->post(self::BASE.'/identity', ['logo_light' => UploadedFile::fake()->image('l.png')], ['Accept' => 'application/json'])->assertStatus(500);
+
+        $this->assertSame([], Storage::disk('public')->allFiles());
     }
 
     public function test_title_template_requires_placeholder(): void

@@ -24,7 +24,7 @@ return [
     'failed' => 'These credentials do not match our records.',
     'password' => 'The provided password is incorrect.',
     'throttle' => 'Too many login attempts. Please try again in :seconds seconds.',
-    'brand' => 'Yahia Pharmacy',
+    'brand' => 'Pharmacy',
     'password_reset_requested' => 'If the e-mail belongs to an active account, a verification code has been sent.',
     'otp_verified' => 'Code verified.',
     'invalid_otp' => 'The verification code is invalid or expired.',

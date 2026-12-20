@@ -3,6 +3,7 @@
 namespace App\Traits;
 
 use App\Models\AuditLog;
+use App\Support\SafeExceptionContext;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -55,6 +56,14 @@ trait Auditable
         return array_diff_key($attributes, array_flip($exclude));
     }
 
+    /**
+     * Best effort: a failed audit insert is logged, never thrown, so it cannot fail the business write.
+     *
+     * Database note: this relies on MySQL/MariaDB (the supported target), where a failed statement does not abort
+     * the surrounding transaction. On PostgreSQL the caught error would leave the transaction aborted ("current
+     * transaction is aborted") and the caller's commit would fail; a port must wrap this insert in a savepoint
+     * (`DB::transaction()` nested) or move auditing after commit.
+     */
     protected function writeAudit(string $event, ?array $old, ?array $new): void
     {
         try {
@@ -80,7 +89,8 @@ trait Auditable
                 'created_at' => now(),
             ]);
         } catch (\Throwable $e) {
-            logger()->error('Failed to write audit log: '.$e->getMessage(), [
+            // Never the message: a failed insert interpolates the audited old/new values (PII) into it.
+            logger()->error('Failed to write audit log', SafeExceptionContext::from($e) + [
                 'model' => static::class,
                 'id' => $this->getKey(),
                 'event' => $event,

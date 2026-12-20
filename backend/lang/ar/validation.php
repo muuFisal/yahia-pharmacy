@@ -39,6 +39,7 @@ return [
         'numbers' => 'يجب أن يحتوي :attribute على رقم واحد على الأقل.',
         'symbols' => 'يجب أن يحتوي :attribute على رمز واحد على الأقل.',
         'uncompromised' => 'ظهر :attribute في تسريب بيانات. اختر كلمة مرور أخرى.',
+        'max_bytes' => 'يجب ألا يتجاوز طول :attribute :max بايت (الحرف العربي يُحسب بايتين).',
     ],
     'custom' => [],
     'attributes' => [],

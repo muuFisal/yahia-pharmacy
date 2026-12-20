@@ -8,12 +8,13 @@ import { useWhatsApp } from '@/hooks/useWhatsApp';
 import { useBranding } from '@/hooks/useBranding';
 import { useSeo } from '@/lib/seo/useSeo';
 import { ContactInfoCard } from '../components/ContactInfoCard';
-import { buildConsultationMessage, buildContactMessage } from '../../utils/whatsappMessages';
+import { buildContactMessage } from '../../utils/whatsappMessages';
 
 export const ContactPage: React.FC = () => {
   const { t } = useTranslation('static');
-  const { open, isAvailable } = useWhatsApp();
-  const { brandName } = useBranding();
+  const { open, isAvailable, consultationMessage } = useWhatsApp();
+  const { brandName, settings } = useBranding();
+  const copy = settings?.contactPage;
   useSeo({ path: '/contact' });
   const [formData, setFormData] = useState({ name: '', phone: '', message: '' });
 
@@ -21,43 +22,40 @@ export const ContactPage: React.FC = () => {
   // The form is only cleared once WhatsApp actually opened (a configured number exists).
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    open(buildContactMessage(t, { ...formData, brand: brandName }));
+    open(buildContactMessage(t, { ...formData, brand: brandName, greeting: settings?.messaging?.contactGreeting }));
     if (isAvailable) setFormData({ name: '', phone: '', message: '' });
-  };
-
-  const handleWhatsAppContact = () => {
-    open(buildConsultationMessage(t));
   };
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-12 md:py-16">
       <div className="text-center mb-8">
         <h1 className="text-3xl sm:text-4xl font-black text-on-surface mb-3 font-primary">
-          {t('contact.title', { brand: brandName })}
+          {copy?.title ?? t('contact.heading')}
         </h1>
-        <p className="text-sm sm:text-base text-on-surface-variant max-w-xl mx-auto">
-          {t('contact.subtitle')}
-        </p>
+        {copy?.subtitle && (
+          <p className="text-sm sm:text-base text-on-surface-variant max-w-xl mx-auto">{copy.subtitle}</p>
+        )}
       </div>
 
-      {/* Direct WhatsApp Instant Contact Card */}
-      <div className="mb-8 p-6 rounded-2xl bg-gradient-to-r from-primary/10 via-primary/5 to-transparent border border-primary/20 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      {/* Direct WhatsApp contact card: needs the consultation template; its copy comes from the contact settings. */}
+      {consultationMessage && (
+      <div className="mb-8 p-6 rounded-2xl bg-gradient-to-r from-primary/10 via-primary/5 to-transparent border border-primary/20 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
           <div className="w-12 h-12 rounded-2xl bg-panel-elevated dark:bg-panel-elevated shadow-md flex items-center justify-center shrink-0 border border-primary/10">
             <WhatsAppIcon className="w-7 h-7" />
           </div>
           <div>
-            <h3 className="font-bold text-base text-on-surface">
-              {t('contact.whatsappCardTitle')}
-            </h3>
-            <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
-              {t('contact.whatsappCardSubtitle')}
-            </p>
+            {copy?.whatsappCardTitle && (
+              <h3 className="font-bold text-base text-on-surface">{copy.whatsappCardTitle}</h3>
+            )}
+            {copy?.whatsappCardSubtitle && (
+              <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed">{copy.whatsappCardSubtitle}</p>
+            )}
           </div>
         </div>
 
         <Button
-          onClick={handleWhatsAppContact}
+          onClick={() => open(consultationMessage)}
           size="md"
           className="bg-primary hover:bg-primary-container text-white shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 gap-2 font-bold shrink-0 w-full sm:w-auto group"
         >
@@ -65,6 +63,7 @@ export const ContactPage: React.FC = () => {
           <span>{t('contact.whatsappButton')}</span>
         </Button>
       </div>
+      )}
 
       <ContactInfoCard />
 
@@ -107,7 +106,7 @@ export const ContactPage: React.FC = () => {
               value={formData.message}
               onChange={(e) => setFormData({ ...formData, message: e.target.value })}
               placeholder={t('contact.messagePlaceholder')}
-              className="w-full px-4 py-3 rounded-xl bg-surface-container-high border border-outline-variant/30 text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+              className="w-full px-4 py-3 rounded-xl bg-surface-container-high border border-outline-variant/30 text-on-surface placeholder:text-on-surface-variant/50 focus:outline-hidden focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
             />
           </div>
 

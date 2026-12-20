@@ -52,7 +52,7 @@ class SeoMetaResolver
         }
 
         if (preg_match('#^/products/([^/]+)$#', $path, $m) === 1) {
-            return $this->productMeta($path, $m[1], $seo, $locale);
+            return $this->productMeta($path, $m[1], $seo, $locale, $payload['platform']['currency_code'] ?? null);
         }
 
         if (preg_match('#^/categories/([^/]+)$#', $path, $m) === 1) {
@@ -176,7 +176,7 @@ class SeoMetaResolver
     }
 
     /** @param  array<string, mixed>  $seo */
-    private function productMeta(string $path, string $slug, array $seo, string $locale): SeoMeta
+    private function productMeta(string $path, string $slug, array $seo, string $locale, mixed $currency): SeoMeta
     {
         try {
             $product = $this->products->findVisibleBySlug($slug);
@@ -206,13 +206,14 @@ class SeoMetaResolver
             'sku' => $product->sku,
             'brand' => $brand !== null ? ['@type' => 'Brand', 'name' => $brand] : null,
             'category' => $categoryName !== '' ? $categoryName : null,
-            'offers' => [
+            // An Offer is only valid with a currency: without the platform.currency_code setting it is left out.
+            'offers' => is_string($currency) && $currency !== '' ? [
                 '@type' => 'Offer',
                 'price' => (string) $product->price,
-                'priceCurrency' => 'EGP',
+                'priceCurrency' => $currency,
                 'availability' => $product->in_stock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
                 'url' => $canonical,
-            ],
+            ] : null,
         ], fn (mixed $value): bool => $value !== null);
 
         return new SeoMeta(
@@ -248,8 +249,8 @@ class SeoMetaResolver
                 '@context' => 'https://schema.org',
                 '@type' => 'BreadcrumbList',
                 'itemListElement' => [
-                    ['@type' => 'ListItem', 'position' => 1, 'name' => (string) ($seo['pages_display']['home']['title'] ?? $seo['default_title_display'] ?? ''), 'item' => $this->absolute('/')],
-                    ['@type' => 'ListItem', 'position' => 2, 'name' => (string) ($seo['pages_display']['products']['title'] ?? $seo['default_title_display'] ?? ''), 'item' => $this->absolute('/products')],
+                    ['@type' => 'ListItem', 'position' => 1, 'name' => __('seo.breadcrumb_home', [], $locale), 'item' => $this->absolute('/')],
+                    ['@type' => 'ListItem', 'position' => 2, 'name' => __('seo.breadcrumb_products', [], $locale), 'item' => $this->absolute('/products')],
                     ['@type' => 'ListItem', 'position' => 3, 'name' => $name, 'item' => $canonical],
                 ],
             ],

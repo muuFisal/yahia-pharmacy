@@ -14,7 +14,8 @@ class SetRequestLocale
         $active = Language::getActiveCodes();
         $locale = null;
 
-        // The first non-empty source decides; inside it, the first active candidate (by q-weight) wins.
+        // Sources in priority order (X-Locale, Accept-Language, ?locale); inside each, candidates by q-weight. The first
+        // active candidate wins, so an unsupported X-Locale falls through to a valid Accept-Language.
         foreach ($this->candidates($request) as $candidate) {
             if (in_array($candidate, $active, true)) {
                 $locale = $candidate;
@@ -30,16 +31,19 @@ class SetRequestLocale
     /** @return array<int, string> */
     private function candidates(Request $request): array
     {
-        $source = collect([
-            $request->header('X-Locale'),
-            $request->header('Accept-Language'),
-            $request->input('locale'),
-        ])->first(fn ($value) => is_string($value) && trim($value) !== '');
-
-        if ($source === null) {
-            return [];
+        $candidates = [];
+        foreach ([$request->header('X-Locale'), $request->header('Accept-Language'), $request->input('locale')] as $source) {
+            if (is_string($source) && trim($source) !== '') {
+                array_push($candidates, ...$this->parse($source));
+            }
         }
 
+        return array_values(array_unique($candidates));
+    }
+
+    /** @return array<int, string> primary language subtags of one header value, ordered by q-weight */
+    private function parse(string $source): array
+    {
         $weighted = [];
         foreach (explode(',', $source) as $index => $part) {
             $segments = explode(';', trim($part));

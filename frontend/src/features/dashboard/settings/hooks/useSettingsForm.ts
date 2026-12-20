@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { describeFormError } from '@/components/shared/describeFormError';
 import { useFormPage } from '@/hooks/useFormPage';
@@ -11,27 +10,24 @@ interface Options<R, V extends object> {
   initial: V;
   fromServer: (response: R) => V;
   toPayload: (values: V) => SettingsPayload;
-  /** Top-level field names rendered under their inputs (hides the generic alert for those 422s). */
-  fields: readonly string[];
+  /**
+   * Field names rendered under their inputs (hides the generic alert for those 422s; a name also covers its
+   * dotted children). Editors with list rows pass `(values) => (key) => boolean` instead, so only the keys
+   * actually rendered for the current rows count as shown.
+   */
+  fields: readonly string[] | ((values: V) => (key: string) => boolean);
   /** Called after a successful save so the page reloads the group (files become URLs again). */
   onSaved: () => void;
-  onDirtyChange: (dirty: boolean) => void;
 }
 
 /** Load + save one settings group, then refresh the storefront branding so the effect is immediate. */
-export function useSettingsForm<R, V extends object>({ group, initial, fromServer, toPayload, fields, onSaved, onDirtyChange }: Options<R, V>) {
+export function useSettingsForm<R, V extends object>({ group, initial, fromServer, toPayload, fields, onSaved }: Options<R, V>) {
   const { t } = useTranslation(['dashboard', 'common']);
   const { refreshSettings } = useBranding();
   const form = useFormPage<V>({
     initial,
     load: () => settingsApi.get<R>(group).then(fromServer),
   });
-
-  const { isDirty } = form;
-  useEffect(() => {
-    onDirtyChange(isDirty);
-    return () => onDirtyChange(false);
-  }, [isDirty, onDirtyChange]);
 
   const save = () =>
     void form.submit(async (values) => {
@@ -47,7 +43,8 @@ export function useSettingsForm<R, V extends object>({ group, initial, fromServe
   const loadMessage = form.loadError
     ? form.loadError.status === 403 ? form.loadError.message : t('common:ui.form.loadError')
     : null;
-  const error = loadMessage ?? describeFormError(t, form.submitError, fields);
+  const shownFields = typeof fields === 'function' ? fields(form.values) : fields;
+  const error = loadMessage ?? describeFormError(t, form.submitError, shownFields);
 
   return { form, save, error, fieldError: (name: string) => form.submitError?.getFieldError(name) };
 }

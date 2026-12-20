@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { Link } from 'react-router-dom';
 import { renderDashboardPage } from '@/test/renderDashboardPage';
 import { PERMISSIONS } from '@/config/permissions';
 import type { AdminOrder, OrderStatusValue } from '../api/orders.types';
@@ -59,13 +61,14 @@ const PRODUCTS = [product(101, 'Panadol', '25.50'), product(300, 'Paracetamol', 
 const ALL = Object.values(PERMISSIONS.ORDERS);
 const without = (...excluded: string[]) => ALL.filter((p) => !excluded.includes(p));
 
-function setup(current: AdminOrder, permissions: string[] = ALL) {
+function setup(current: AdminOrder, permissions: string[] = ALL, withExitLink = false) {
   get.mockImplementation((url: string) => {
     if (url === '/v1/admin/orders/9') return Promise.resolve(envelope(current));
     if (url === '/v1/admin/catalog/products') return Promise.resolve(envelope(PRODUCTS, { total: 2, per_page: 15, current_page: 1, last_page: 1 }));
     return Promise.reject(new Error(`unexpected GET ${url}`));
   });
-  return renderDashboardPage(<OrderDetailsPage />, { permissions, route: '/orders/9', path: '/orders/:id' });
+  const ui = withExitLink ? <><OrderDetailsPage /><Link to="/orders">exit-link</Link></> : <OrderDetailsPage />;
+  return renderDashboardPage(ui, { permissions, route: '/orders/9', path: '/orders/:id', settings: { businessTimezone: 'Africa/Cairo' } });
 }
 
 const orderGets = () => get.mock.calls.filter(([url]) => url === '/v1/admin/orders/9').length;
@@ -276,6 +279,52 @@ describe('OrderDetailsPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Discard changes' }));
     expect(screen.queryByRole('button', { name: 'Discard changes' })).not.toBeInTheDocument();
     expect(within(screen.getByTestId('order-line-item-11')).queryByText('No longer available')).not.toBeInTheDocument();
+  });
+
+  it('an emptied quantity field does not survive a discard (the click blurs the field and drops its draft)', async () => {
+    const user = userEvent.setup();
+    setup(order());
+    const quantity = await screen.findByLabelText('Quantity of Panadol');
+    const original = (quantity as HTMLInputElement).value;
+    await user.clear(quantity);
+    await user.type(quantity, '5');
+    await user.clear(quantity);
+    expect(quantity).toHaveValue(null);
+    expect(quantity).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: 'Discard changes' }));
+    expect(screen.getByLabelText('Quantity of Panadol')).toHaveValue(Number(original));
+  });
+
+  describe('unsaved order edits (leave guard + beforeunload)', () => {
+    const unload = () => {
+      const event = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+
+    it('asks before an in-app navigation away from a dirty edit, and "Stay here" keeps the edit', async () => {
+      setup(order(), ALL, true);
+      fireEvent.change(await screen.findByLabelText('Quantity of Panadol'), { target: { value: '4' } });
+      expect(unload()).toBe(true);
+      fireEvent.click(screen.getByText('exit-link'));
+      expect(await screen.findByRole('dialog', { name: 'Discard unsaved changes?' })).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Stay here' }));
+      expect(screen.getByLabelText('Quantity of Panadol')).toHaveValue(4);
+      expect(screen.queryByTestId('elsewhere')).toBeNull();
+    });
+
+    it('steps aside after a successful save: no prompt, no beforeunload', async () => {
+      put.mockResolvedValue(envelope(order()));
+      setup(order(), ALL, true);
+      fireEvent.change(await screen.findByLabelText('Quantity of Panadol'), { target: { value: '4' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+      await waitFor(() => expect(put).toHaveBeenCalledTimes(1));
+      await waitFor(() => expect(screen.queryByRole('button', { name: 'Save changes' })).toBeDisabled());
+      expect(unload()).toBe(false);
+      fireEvent.click(screen.getByText('exit-link'));
+      expect(await screen.findByTestId('elsewhere')).toBeInTheDocument();
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
   });
 
   it('clears the unavailable flag after a successful save', async () => {

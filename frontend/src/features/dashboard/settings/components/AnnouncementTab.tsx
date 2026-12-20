@@ -20,7 +20,7 @@ const EMPTY: Values = { enabled: false, items: [] };
 const FIELDS = ['enabled', 'items'];
 const MAX_ITEMS = 10;
 
-export const AnnouncementTab: React.FC<SettingsTabProps> = ({ canUpdate, onSaved, onDirtyChange }) => {
+export const AnnouncementTab: React.FC<SettingsTabProps> = ({ canUpdate, onSaved }) => {
   const { t } = useTranslation('dashboard');
   const { locales } = useActiveLocales();
   const codes = locales.map((locale) => locale.code);
@@ -30,7 +30,6 @@ export const AnnouncementTab: React.FC<SettingsTabProps> = ({ canUpdate, onSaved
     fromServer: (r) => ({ enabled: r.enabled, items: r.items }),
     fields: FIELDS,
     onSaved,
-    onDirtyChange,
     toPayload: (v) => ({
       enabled: v.enabled,
       items: v.items.map((item) => translationPayload(item, codes)),

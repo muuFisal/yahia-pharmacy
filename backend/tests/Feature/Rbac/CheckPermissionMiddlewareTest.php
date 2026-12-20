@@ -53,7 +53,7 @@ class CheckPermissionMiddlewareTest extends TestCase
             ->assertJson(['status' => false, 'code' => 'UNAUTHENTICATED']);
     }
 
-    public function test_admin_without_permission_gets_403_with_required_permissions(): void
+    public function test_admin_without_permission_gets_403_without_listing_the_required_permissions(): void
     {
         $admin = $this->adminWith(['settings.seo.view']);
 
@@ -63,8 +63,9 @@ class CheckPermissionMiddlewareTest extends TestCase
                 'status' => false,
                 'code' => 'FORBIDDEN',
                 'message' => __('auth.forbidden'),
-                'data' => ['required_permissions' => ['staff.staff.list']],
-            ]);
+            ])
+            ->assertJsonPath('data', [])
+            ->assertJsonMissingPath('data.required_permissions');
     }
 
     public function test_admin_with_permission_passes(): void
@@ -80,7 +81,28 @@ class CheckPermissionMiddlewareTest extends TestCase
         $this->actingAsAdmin($this->adminWith(['staff.staff.create']))->getJson('/api/_test/any')->assertOk();
         $this->actingAsAdmin($this->adminWith(['settings.seo.view']))->getJson('/api/_test/any')
             ->assertStatus(403)
-            ->assertJsonPath('data.required_permissions', ['staff.staff.create', 'staff.roles.list']);
+            ->assertJsonPath('data', []);
+    }
+
+    public function test_comma_separated_arguments_are_any_of_too(): void
+    {
+        Route::middleware(['api', 'auth:admin', 'admin.active', 'permission:staff.staff.create,staff.roles.list'])
+            ->get('/api/_test/comma', fn () => response()->json(['ok' => true]));
+
+        $this->actingAsAdmin($this->adminWith(['staff.roles.list']))->getJson('/api/_test/comma')->assertOk();
+        $this->actingAsAdmin($this->adminWith(['settings.seo.view']))->getJson('/api/_test/comma')
+            ->assertStatus(403)
+            ->assertJsonPath('data', []);
+    }
+
+    public function test_a_permission_middleware_without_arguments_fails_closed(): void
+    {
+        Route::middleware(['api', 'auth:admin', 'admin.active', 'permission'])
+            ->get('/api/_test/none', fn () => response()->json(['ok' => true]));
+
+        $this->actingAsAdmin($this->adminWith(['staff.staff.list']))->getJson('/api/_test/none')
+            ->assertStatus(403)
+            ->assertJsonPath('data', []);
     }
 
     public function test_super_admin_bypasses(): void

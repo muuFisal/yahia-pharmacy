@@ -60,6 +60,34 @@ class ImageManagerTest extends TestCase
         app(ImageManager::class)->upload('../evil', UploadedFile::fake()->image('a.png'));
     }
 
+    #[DataProvider('driveLetterDirectories')]
+    public function test_rejects_drive_letter_upload_directories(string $directory): void
+    {
+        try {
+            app(ImageManager::class)->upload($directory, UploadedFile::fake()->image('a.png'));
+            $this->fail("Directory {$directory} must be refused.");
+        } catch (InvalidArgumentException) {
+            $this->assertSame([], Storage::disk('public')->allFiles());
+        }
+    }
+
+    /** @return array<int, array{string}> */
+    public static function driveLetterDirectories(): array
+    {
+        return [['C:/uploads'], ['c:\\uploads'], ['D:']];
+    }
+
+    public function test_replace_removes_the_new_file_when_the_old_path_cannot_be_deleted(): void
+    {
+        try {
+            app(ImageManager::class)->replace('../outside.png', 'products', UploadedFile::fake()->image('new.png'));
+            $this->fail('An unsafe old path must be refused.');
+        } catch (InvalidArgumentException) {
+            // The new upload must not be orphaned on the disk.
+            $this->assertSame([], Storage::disk('public')->allFiles());
+        }
+    }
+
     public function test_never_deletes_default_image(): void
     {
         $default = config('media.default_image');
@@ -102,6 +130,19 @@ class ImageManagerTest extends TestCase
         Storage::disk('public')->assertExists($old);
     }
 
+    public function test_delete_never_touches_the_disk_for_remote_seed_urls(): void
+    {
+        $disk = Mockery::mock(Filesystem::class);
+        $disk->shouldNotReceive('delete');
+        Storage::set('public', $disk);
+
+        (new ImageManager)->delete('https://images.unsplash.com/photo-1?w=400');
+        (new ImageManager)->delete('HTTP://cdn.example.com/a.png');
+
+        Storage::set('public', $this->realDisk);
+        $this->addToAssertionCount(1);
+    }
+
     public function test_url_passes_through_absolute_urls(): void
     {
         $this->assertSame('https://cdn.example.com/a.png', ImageManager::url('https://cdn.example.com/a.png'));
@@ -123,6 +164,14 @@ class ImageManagerTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
 
         app(ImageManager::class)->upload('products', $this->realUpload('x.png', '<html><script>alert(1)</script></html>'));
+    }
+
+    public function test_refuses_gif_which_no_upload_rule_accepts(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        // Smallest valid GIF89a: detected as image/gif from content.
+        app(ImageManager::class)->upload('products', $this->realUpload('x.png', base64_decode('R0lGODlhAQABAAAAACwAAAAAAQABAAA=')));
     }
 
     /** A real temp file (the fake one reports its type from the client name, which is exactly what is under test). */

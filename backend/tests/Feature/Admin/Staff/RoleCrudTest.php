@@ -96,6 +96,9 @@ class RoleCrudTest extends TestCase
 
         $this->as($super)->getJson(self::BASE)->assertOk()->assertJsonCount(3, 'data');
         $this->as($super)->getJson(self::BASE.'?search=pharmacist')->assertJsonCount(1, 'data');
+        Role::create(['name' => 'night', 'display_name' => ['ar' => 'وردية', 'en' => 'Night Shift'], 'is_system' => false, 'is_super_admin' => false]);
+        $this->as($super)->getJson(self::BASE.'?search=nIGHT%20sHIFT')->assertJsonCount(1, 'data')->assertJsonPath('data.0.name', 'night');
+        Role::where('name', 'night')->forceDelete();
         $this->as($super)->getJson(self::BASE.'?status=trashed')->assertJsonCount(1, 'data')->assertJsonPath('data.0.name', 'archived-role');
         $role = Role::where('name', 'pharmacist')->first();
         $this->as($super)->getJson(self::BASE."/{$role->id}")->assertOk()->assertJsonPath('data.permission_names', ['dashboard.overview.view']);

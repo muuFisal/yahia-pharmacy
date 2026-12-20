@@ -24,7 +24,7 @@ export const TableHead: React.FC<{ columns: string[]; sort?: TableSort }> = ({ c
         const key = sort?.keys[index] ?? null;
         if (!sort || key === null) {
           return (
-            <th key={c} scope="col" className="px-4 py-3 text-start font-semibold text-on-surface-variant">
+            <th key={`${index}:${c}`} scope="col" className="px-4 py-3 text-start font-semibold text-on-surface-variant">
               {c}
             </th>
           );
@@ -33,7 +33,7 @@ export const TableHead: React.FC<{ columns: string[]; sort?: TableSort }> = ({ c
         const ariaSort = isActive ? (sort.direction === 'asc' ? 'ascending' : 'descending') : 'none';
         const icon = isActive ? (sort.direction === 'asc' ? 'arrow_upward' : 'arrow_downward') : 'unfold_more';
         return (
-          <th key={c} scope="col" aria-sort={ariaSort} className="px-4 py-3 text-start font-semibold text-on-surface-variant">
+          <th key={`${index}:${c}`} scope="col" aria-sort={ariaSort} className="px-4 py-3 text-start font-semibold text-on-surface-variant">
             <button
               type="button"
               onClick={() => sort.onSort(key)}

@@ -166,13 +166,17 @@ class AdminManualOrderTest extends TestCase
         $one = $this->as($this->superAdmin())->postJson(self::URL, $this->body([[$a, 1]]), $headers)->assertCreated();
         // Another admin reusing the same key string gets its own order, not the first admin's.
         $two = $this->as($this->superAdmin())->postJson(self::URL, $this->body([[$a, 1]]), $headers)->assertCreated();
-        // So does the public checkout.
+        // So does the public checkout (which, unlike manual orders, needs orders enabled with a number).
+        $this->setting('orders_enabled', true);
+        $this->setting('orders_whatsapp_phone', '+201001112223');
         $store = $this->postJson('/api/v1/storefront/orders', [
             'name' => 'Web Customer', 'phone' => '01012345678', 'address' => '12 Tahrir St, Cairo',
             'items' => [['product_id' => $a->id, 'quantity' => 1, 'expected_unit_price' => '10.00']],
         ], $headers)->assertCreated();
 
-        $this->assertCount(3, array_unique([$one->json('data.id'), $two->json('data.id')]) + [2 => $store->json('data.number')]);
+        $numbers = [$one->json('data.number'), $two->json('data.number'), $store->json('data.number')];
+        $this->assertNotContains(null, $numbers);
+        $this->assertCount(3, array_unique($numbers), 'three distinct orders');
         $this->assertNotSame($one->json('data.id'), $two->json('data.id'));
         $this->assertSame(3, Order::query()->count());
     }

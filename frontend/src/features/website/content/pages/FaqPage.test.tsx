@@ -7,7 +7,7 @@ import type { FaqGroup } from '../api/content.types'
 import { matchesQuery, normalizeSearch } from '../lib/normalizeSearch'
 
 const api = vi.hoisted(() => ({ faqs: vi.fn() }))
-vi.mock('../api/content.api', () => ({ contentApi: { faqs: api.faqs, page: vi.fn(), pageLinks: vi.fn() } }))
+vi.mock('../api/content.api', () => ({ contentApi: { faqs: api.faqs, page: vi.fn() } }))
 
 import FaqPage from './FaqPage'
 

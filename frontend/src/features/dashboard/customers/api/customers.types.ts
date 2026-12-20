@@ -3,13 +3,15 @@ import type { OrderListItem } from '@/features/dashboard/orders/api/orders.types
 /** The only columns `GET /admin/customers` can be sorted by (anything else is a 422). */
 export const CUSTOMER_SORT_KEYS = ['name', 'phone', 'orders_count', 'delivered_count', 'delivered_total', 'last_order_at'] as const;
 export type CustomerSortKey = (typeof CUSTOMER_SORT_KEYS)[number];
+/** Counts, money and dates: the interesting end is the biggest / most recent, so these sort descending first. */
+export const DESC_FIRST_SORT_KEYS: readonly CustomerSortKey[] = ['orders_count', 'delivered_count', 'delivered_total', 'last_order_at'];
 export type SortDirection = 'asc' | 'desc';
 
 /** One row of `GET /admin/customers` (`CustomerListResource`). Totals count delivered orders only; money is a decimal string. */
 export interface CustomerListItem {
   id: number;
   name: string;
-  /** E.164, e.g. `+201001234567`. */
+  /** E.164, e.g. `+2010XXXXXXXX`. */
   phone: string;
   orders_count: number;
   delivered_count: number;

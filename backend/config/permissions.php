@@ -27,6 +27,9 @@ return [
         'settings.platform' => ['actions' => ['view', 'update']],
         'settings.announcement' => ['actions' => ['view', 'update']],
         'settings.home' => ['actions' => ['view', 'update']],
+        'settings.navigation' => ['actions' => ['view', 'update']],
+        'settings.messaging' => ['actions' => ['view', 'update']],
+        'settings.privacy' => ['actions' => ['view', 'update']],
         // Reserved: the route lands with the audit screen in a later phase.
         'system.audit_logs' => ['actions' => ['list']],
     ],

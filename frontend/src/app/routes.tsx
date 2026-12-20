@@ -1,7 +1,16 @@
-import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import React, { useState } from 'react';
+import {
+  createBrowserRouter,
+  createRoutesFromElements,
+  Navigate,
+  Outlet,
+  Route,
+  RouterProvider,
+} from 'react-router-dom';
+import RouteErrorFallback from '../components/layout/RouteErrorFallback';
 import { lazyRoute, standaloneLazyRoute } from '../components/layout/lazyRouteHelpers';
 import MainLayout from '../components/layout/MainLayout';
+import AnalyticsGate from '../features/website/privacy/AnalyticsGate';
 import {
   importHomePage,
   importProductsPage,
@@ -65,6 +74,9 @@ const SETTINGS_VIEW_PERMISSIONS: PermissionKey[] = [
   PERMISSIONS.SETTINGS.SEO_VIEW,
   PERMISSIONS.SETTINGS.PLATFORM_VIEW,
   PERMISSIONS.SETTINGS.ANNOUNCEMENT_VIEW,
+  PERMISSIONS.SETTINGS.NAVIGATION_VIEW,
+  PERMISSIONS.SETTINGS.MESSAGING_VIEW,
+  PERMISSIONS.SETTINGS.PRIVACY_VIEW,
 ];
 
 // ── Dashboard Routes (nested under DashboardLayout) ─────────
@@ -93,6 +105,7 @@ const dashboardRoutes = (
     {guarded('content/faqs/:id/edit', [PERMISSIONS.CONTENT.FAQS_UPDATE, PERMISSIONS.CONTENT.FAQS_VIEW], importFaqFormPage, true)}
     {guarded('content/faq-categories', PERMISSIONS.CONTENT.FAQ_CATEGORIES_LIST, importFaqCategoriesPage)}
     {guarded('content/faq-categories/new', PERMISSIONS.CONTENT.FAQ_CATEGORIES_CREATE, importFaqCategoryFormPage)}
+    {guarded('content/faq-categories/:id/edit', [PERMISSIONS.CONTENT.FAQ_CATEGORIES_UPDATE, PERMISSIONS.CONTENT.FAQ_CATEGORIES_VIEW], importFaqCategoryFormPage, true)}
     {guarded('catalog/categories', PERMISSIONS.CATALOG.CATEGORIES_LIST, importCategoriesPage)}
     {guarded('catalog/categories/new', PERMISSIONS.CATALOG.CATEGORIES_CREATE, importCategoryFormPage)}
     {guarded('catalog/categories/:id/edit', [PERMISSIONS.CATALOG.CATEGORIES_UPDATE, PERMISSIONS.CATALOG.CATEGORIES_VIEW], importCategoryFormPage, true)}
@@ -104,7 +117,6 @@ const dashboardRoutes = (
     {guarded('orders/:id', PERMISSIONS.ORDERS.VIEW, importAdminOrderDetailsPage)}
     {guarded('customers', PERMISSIONS.CUSTOMERS.LIST, importAdminCustomersPage)}
     {guarded('customers/:id', PERMISSIONS.CUSTOMERS.VIEW, importAdminCustomerDetailsPage)}
-    {guarded('content/faq-categories/:id/edit', [PERMISSIONS.CONTENT.FAQ_CATEGORIES_UPDATE, PERMISSIONS.CONTENT.FAQ_CATEGORIES_VIEW], importFaqCategoryFormPage, true)}
     {guarded('settings', SETTINGS_VIEW_PERMISSIONS, importSettingsPage)}
     {guarded('settings/:group', SETTINGS_VIEW_PERMISSIONS, importSettingsPage)}
     <Route path="profile" element={lazyRoute(importProfilePage)} />
@@ -113,10 +125,17 @@ const dashboardRoutes = (
   </>
 );
 
-export const AppRouter: React.FC = () => {
-  return (
-    <BrowserRouter>
-      <Routes>
+/** Root of every route: the analytics gate needs the router (it reads the location), so it lives here. */
+const RootShell: React.FC = () => (
+  <>
+    {/* Loads analytics only after consent and only on storefront routes; switches it off in the admin area. */}
+    <AnalyticsGate />
+    <Outlet />
+  </>
+);
+
+const appRoutes = (
+  <Route element={<RootShell />} errorElement={<RouteErrorFallback />}>
         {/* ── Website Routes ── */}
         <Route element={<MainLayout />}>
           <Route index element={lazyRoute(importHomePage)} />
@@ -177,7 +196,14 @@ export const AppRouter: React.FC = () => {
 
         {/* Redirect /admin → /admin/dashboard */}
         <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
-      </Routes>
-    </BrowserRouter>
-  );
+  </Route>
+);
+
+/**
+ * A data router (not <BrowserRouter>): `useBlocker` only works there, and the dashboard's unsaved-changes guard
+ * (LeaveGuardProvider) needs it. Created once per mount.
+ */
+export const AppRouter: React.FC = () => {
+  const [router] = useState(() => createBrowserRouter(createRoutesFromElements(appRoutes)));
+  return <RouterProvider router={router} />;
 };

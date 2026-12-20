@@ -20,7 +20,7 @@ export const AddToCartButton: React.FC<AddToCartButtonProps> = ({ product, size 
   const { t } = useTranslation('cart')
   const { add } = useCart()
   const { showToast } = useToast()
-  const { ordersEnabled } = useCatalogDisplay()
+  const { ordersEnabled, ordersUnavailable } = useCatalogDisplay()
   const [justAdded, setJustAdded] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -39,7 +39,10 @@ export const AddToCartButton: React.FC<AddToCartButtonProps> = ({ product, size 
     timer.current = setTimeout(() => setJustAdded(false), CONFIRMATION_MS)
   }
 
-  const label = !canOrder ? t('unavailable') : justAdded ? t('added') : t('addToCart')
+  // Out of stock is about the product; ordering switched off is about the shop: say which one it is. With no
+  // known shop decision (settings unavailable) the wording stays neutral.
+  const ordersOffLabel = ordersUnavailable ? t('ordersUnavailableShort') : t('ordersOff')
+  const label = !product.in_stock ? t('unavailable') : !ordersEnabled ? ordersOffLabel : justAdded ? t('added') : t('addToCart')
   const icon = !canOrder ? 'block' : justAdded ? 'check' : 'add_shopping_cart'
 
   return (
@@ -50,7 +53,9 @@ export const AddToCartButton: React.FC<AddToCartButtonProps> = ({ product, size 
       disabled={!canOrder}
       aria-live="polite"
       className={cn(
-        'w-full gap-2 font-bold text-xs sm:text-sm rounded-xl disabled:shadow-none',
+        // `sm:text-sm!`: Button's `font-label-md` sets line-height 1; v3 let `sm:text-sm` override it
+        // (variants came after custom CSS), v4 needs the important flag for the same result.
+        'w-full gap-2 font-bold text-xs sm:text-sm! rounded-xl disabled:shadow-none',
         justAdded && 'bg-none bg-success-solid',
         className,
       )}

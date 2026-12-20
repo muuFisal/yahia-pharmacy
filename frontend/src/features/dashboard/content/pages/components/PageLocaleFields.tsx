@@ -1,3 +1,4 @@
+import type { ApiError } from '@/lib/api/errors';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/Input/Input';
@@ -15,7 +16,8 @@ interface Props {
   fieldError: (name: string) => string | undefined;
   previewPath: string;
   /** The failed-submit error object; a new identity means a new failed submit. */
-  submitError: unknown;
+  /** The last failed submit: a new error object makes the tabs jump to the first locale with an error. */
+  submitError: ApiError | null;
   /** Admin SEO `title_template` per locale (null when the viewer cannot read it). */
   titleTemplates: Record<string, string> | null;
 }

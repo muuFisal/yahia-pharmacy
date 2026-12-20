@@ -47,7 +47,7 @@ export const FaqCategoryFormPage: React.FC = () => {
     >
       <FormSection title={t('dashboard:content.faqCategories.form.section')} description={t('dashboard:content.faqCategories.form.description')}>
         <div className="flex flex-col gap-4">
-          <LocaleTabs locales={locales} active={locale.code} onChange={setActive} hasError={(l) => errorOf(l) !== undefined} label={t('dashboard:content.faqs.localeTabs')} />
+          <LocaleTabs locales={locales} active={locale.code} onChange={setActive} hasError={(l) => errorOf(l) !== undefined} label={t('dashboard:content.faqs.localeTabs')}>
           <Input
             key={`name-${locale.code}`}
             label={`${t('dashboard:content.faqCategories.form.name')} (${locale.nativeName})`}
@@ -57,6 +57,7 @@ export const FaqCategoryFormPage: React.FC = () => {
             error={errorOf(locale)}
             required={locale.isDefault}
           />
+          </LocaleTabs>
           <Switch
             label={t('dashboard:content.faqCategories.form.active')}
             description={t('dashboard:content.faqCategories.form.activeDescription')}

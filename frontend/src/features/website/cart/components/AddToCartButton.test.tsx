@@ -8,7 +8,7 @@ import { useCart } from '../state/useCart'
 import { AddToCartButton } from './AddToCartButton'
 
 const settings = (platform: Record<string, unknown> = {}) =>
-  mapStorefrontSettings({ platform: { currency_label_display: 'EGP', ...platform } })
+  mapStorefrontSettings({ platform: { currency_label_display: 'EGP', orders_enabled: true, ...platform } })
 
 const Count: React.FC = () => <output data-testid="count">{useCart().count}</output>
 
@@ -43,7 +43,18 @@ describe('AddToCartButton', () => {
 
   it('is disabled when orders are turned off', () => {
     renderWithProviders(<AddToCartButton product={card(1, 'A')} />, { language: 'en', settings: settings({ orders_enabled: false }) })
-    expect(screen.getByRole('button', { name: 'Unavailable' })).toBeDisabled()
+    // Not the out-of-stock wording: the product is fine, the shop has ordering switched off.
+    expect(screen.getByRole('button', { name: 'Ordering paused' })).toBeDisabled()
+  })
+
+  it('says ordering is unavailable (not paused) and stays disabled when the settings never loaded', () => {
+    renderWithProviders(<><AddToCartButton product={card(1, 'A')} /><Count /></>, { language: 'en', settings: null })
+    // No shop decision is known: neutral wording, and ordering still fails closed.
+    const button = screen.getByRole('button', { name: 'Ordering unavailable right now' })
+    expect(button).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Ordering paused' })).toBeNull()
+    fireEvent.click(button)
+    expect(screen.getByTestId('count')).toHaveTextContent('0')
   })
 
   it('shows the prescription notice toast for a prescription product only', () => {

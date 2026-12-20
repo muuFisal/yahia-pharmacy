@@ -46,6 +46,12 @@ class ProductRepository
             ->paginate($perPage);
     }
 
+    /** Locks the bare product row (trashed included) FOR UPDATE until the transaction ends: checks then see current values. */
+    public function lockForWrite(int $id): ?Product
+    {
+        return Product::query()->withTrashed()->lockForUpdate()->find($id);
+    }
+
     public function findWithTrashed(int $id): ?Product
     {
         return Product::query()->withTrashed()
@@ -141,16 +147,39 @@ class ProductRepository
             ->get();
     }
 
-    /** @return array{min: string|null, max: string|null} */
-    public function visiblePriceRange(): array
+    /**
+     * Facet data of the visible catalog (optionally one category by slug): three queries whatever the catalog size —
+     * one aggregate row (price bounds, prescription kinds, offers) and one DISTINCT per enum column. The category
+     * filter is the same `whereHas` the product list uses, so the facets match what the list can return.
+     *
+     * @return array{price: array{min: string|null, max: string|null}, dosage_forms: list<string>, target_groups: list<string>, has_rx: bool, has_otc: bool, has_offers: bool}
+     */
+    public function visibleFacets(?string $categorySlug): array
     {
-        $row = Product::query()->storefrontVisible()->toBase()
-            ->selectRaw('MIN(products.price) AS min_price, MAX(products.price) AS max_price')
-            ->first();
+        $base = fn () => Product::query()->storefrontVisible()
+            ->when($categorySlug !== null, fn (Builder $q) => $q->whereHas('category', fn (Builder $c) => $c->where('categories.slug', $categorySlug)))
+            ->toBase();
+
+        $row = $base()->selectRaw(
+            'MIN(products.price) AS min_price, MAX(products.price) AS max_price,'
+            .' SUM(CASE WHEN products.requires_prescription = 1 THEN 1 ELSE 0 END) AS rx_count,'
+            .' SUM(CASE WHEN products.requires_prescription = 0 THEN 1 ELSE 0 END) AS otc_count,'
+            .' SUM(CASE WHEN '.self::OFFER_SQL.' THEN 1 ELSE 0 END) AS offer_count'
+        )->first();
+
+        $distinct = fn (string $column): array => $base()->distinct()->pluck('products.'.$column)
+            ->map(fn (mixed $value): string => (string) $value)->values()->all();
 
         return [
-            'min' => isset($row->min_price) ? bcadd((string) $row->min_price, '0', 2) : null,
-            'max' => isset($row->max_price) ? bcadd((string) $row->max_price, '0', 2) : null,
+            'price' => [
+                'min' => isset($row->min_price) ? bcadd((string) $row->min_price, '0', 2) : null,
+                'max' => isset($row->max_price) ? bcadd((string) $row->max_price, '0', 2) : null,
+            ],
+            'dosage_forms' => $distinct('dosage_form'),
+            'target_groups' => $distinct('target_group'),
+            'has_rx' => (int) ($row->rx_count ?? 0) > 0,
+            'has_otc' => (int) ($row->otc_count ?? 0) > 0,
+            'has_offers' => (int) ($row->offer_count ?? 0) > 0,
         ];
     }
 

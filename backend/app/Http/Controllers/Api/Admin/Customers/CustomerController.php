@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Admin\Customers;
 use App\Helpers\ApiResponse;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Customers\IndexCustomerRequest;
+use App\Http\Requests\Admin\Customers\ShowCustomerRequest;
 use App\Http\Resources\Admin\Customers\CustomerListResource;
 use App\Http\Resources\Admin\Customers\CustomerResource;
 use App\Http\Resources\Admin\Orders\OrderListResource;
@@ -22,7 +23,7 @@ class CustomerController extends Controller
         return ApiResponse::paginated($page, CustomerListResource::class);
     }
 
-    public function show(IndexCustomerRequest $request, int $id): JsonResponse
+    public function show(ShowCustomerRequest $request, int $id): JsonResponse
     {
         ['customer' => $customer, 'orders' => $orders] = $this->customers->details($id, (int) $request->input('per_page', 15));
 

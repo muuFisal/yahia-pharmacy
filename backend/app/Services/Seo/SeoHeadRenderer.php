@@ -5,14 +5,15 @@ namespace App\Services\Seo;
 use App\DTOs\SeoMeta;
 use App\Models\Language;
 use App\Services\Settings\SettingService;
+use App\Settings\SettingDefinitions;
+use Illuminate\Foundation\Vite;
+use Illuminate\Support\Str;
 
 class SeoHeadRenderer
 {
-    private const OG_LOCALES = ['ar' => 'ar_EG', 'en' => 'en_US'];
-
     private const JSON_FLAGS = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES;
 
-    public function __construct(private readonly SettingService $settings) {}
+    public function __construct(private readonly SettingService $settings, private readonly Vite $vite) {}
 
     public function render(SeoMeta $meta): string
     {
@@ -20,7 +21,10 @@ class SeoHeadRenderer
         $payload = $this->settings->publicPayload($code);
         $siteName = (string) ($payload['identity']['brand_name_display'] ?? '');
         $verification = $payload['seo']['search_console_verification'] ?? null;
-        $locale = self::OG_LOCALES[$code] ?? $code;
+        $ogLocales = Language::ogLocales();
+        $locale = $ogLocales[$code] ?? $code;
+        $favicon = $payload['identity']['favicon_url'] ?? null;
+        $touchIcon = $payload['identity']['logo_icon_url'] ?? null;
 
         $lines = [
             '<title>'.$this->e($meta->title).'</title>',
@@ -47,7 +51,7 @@ class SeoHeadRenderer
 
         $lines[] = $this->meta('property', 'og:locale', $locale);
 
-        foreach (self::OG_LOCALES as $alternateCode => $alternate) {
+        foreach ($ogLocales as $alternateCode => $alternate) {
             if ($alternateCode !== $code) {
                 $lines[] = $this->meta('property', 'og:locale:alternate', $alternate);
             }
@@ -64,15 +68,81 @@ class SeoHeadRenderer
         $lines[] = '<link rel="alternate" hreflang="'.$this->e($code).'" href="'.$this->e($meta->canonical).'" />';
         $lines[] = '<link rel="alternate" hreflang="x-default" href="'.$this->e($meta->canonical).'" />';
 
+        // Client icons come from the identity settings; index.html keeps only neutral static ones.
+        if (is_string($favicon) && $favicon !== '') {
+            $lines[] = '<link rel="icon" href="'.$this->e($favicon).'" />';
+        }
+
+        if (is_string($touchIcon) && $touchIcon !== '') {
+            $lines[] = '<link rel="apple-touch-icon" href="'.$this->e($touchIcon).'" />';
+        }
+
+        $brandStyle = $this->brandStyle($payload['identity']['colors'] ?? null);
+        if ($brandStyle !== '') {
+            $lines[] = $brandStyle;
+        }
+
         if (is_string($verification) && $verification !== '') {
             $lines[] = $this->meta('name', 'google-site-verification', $verification);
         }
 
         if ($meta->jsonLd !== null) {
-            $lines[] = '<script type="application/ld+json">'.json_encode($meta->jsonLd, self::JSON_FLAGS).'</script>';
+            $lines[] = '<script type="application/ld+json" nonce="'.$this->nonce().'">'.json_encode($meta->jsonLd, self::JSON_FLAGS).'</script>';
         }
 
         return implode("\n    ", array_filter($lines, fn (string $line): bool => $line !== ''));
+    }
+
+    /**
+     * The identity colors as CSS variables, so the first paint already uses the client palette (no flash of the
+     * neutral bundle defaults). Same variable names as the SPA runtime (`--color-<kebab>` and `--primary-rgb`).
+     * Light applies to `:root:not(.dark)`, dark to `:root.dark`; a missing dark set reuses the light one and an empty
+     * one prints nothing, like the SPA. Only `#RRGGBB` values are printed: anything else is skipped, never echoed.
+     */
+    private function brandStyle(mixed $colors): string
+    {
+        if (! is_array($colors)) {
+            return '';
+        }
+
+        $light = $this->colorVariables($colors['light'] ?? null);
+        // Mirrors the SPA runtime (applyBranding): an absent dark set reuses the light one, but a present dark set
+        // with no valid value means "no dark overrides" (bundle dark defaults), so no `.dark` rule is printed.
+        $dark = is_array($colors['dark'] ?? null) ? $this->colorVariables($colors['dark']) : $light;
+
+        $rules = [];
+        if ($light !== []) {
+            $rules[] = ':root:not(.dark){'.implode(';', $light).'}';
+        }
+        if ($dark !== []) {
+            $rules[] = ':root.dark{'.implode(';', $dark).'}';
+        }
+
+        return $rules === [] ? '' : '<style id="brand-colors" nonce="'.$this->nonce().'">'.implode('', $rules).'</style>';
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function colorVariables(mixed $set): array
+    {
+        if (! is_array($set)) {
+            return [];
+        }
+
+        $declarations = [];
+        foreach (SettingDefinitions::COLOR_KEYS as $key) {
+            $value = $set[$key] ?? null;
+            if (! is_string($value) || preg_match(SettingDefinitions::COLOR_REGEX, $value) !== 1) {
+                continue;
+            }
+            $declarations[] = '--color-'.Str::kebab($key).':'.$value;
+            if ($key === 'primary') {
+                $declarations[] = '--primary-rgb:'.implode(', ', array_map('hexdec', str_split(substr($value, 1), 2)));
+            }
+        }
+
+        return $declarations;
     }
 
     /** Tags with no content are left out instead of printing `content=""`. */
@@ -83,6 +153,15 @@ class SeoHeadRenderer
         }
 
         return '<meta '.$attribute.'="'.$this->e($name).'" content="'.$this->e($content).'" />';
+    }
+
+    /**
+     * This request's CSP nonce for the inline tags. The SecurityHeaders middleware sets it on Laravel's Vite singleton
+     * when the request enters (the one nonce Laravel and its packages share) and puts the same value in the policy.
+     */
+    private function nonce(): string
+    {
+        return $this->e($this->vite->cspNonce() ?? $this->vite->useCspNonce());
     }
 
     private function e(string $value): string

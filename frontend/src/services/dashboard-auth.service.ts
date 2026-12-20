@@ -1,5 +1,5 @@
 import { apiClient, API_ENDPOINTS } from '@/lib/api';
-import { toApiError } from '@/lib/api/errors';
+import { ApiError, toApiError } from '@/lib/api/errors';
 import { authStorage } from '@/lib/auth/authStorage';
 import { markSessionEnded, markSessionStarted } from '@/lib/auth/session';
 import type {
@@ -13,6 +13,32 @@ import type {
   DashboardUpdateProfilePayload,
   DashboardChangePasswordPayload,
 } from '@/types/api';
+
+/** A token the session can use: a non-empty string. */
+const requireToken = (session: Partial<DashboardSession> | undefined): string => {
+  const token = session?.access_token;
+  if (typeof token !== 'string' || token.trim() === '') {
+    throw new ApiError('Malformed session response', 0, 'MALFORMED_RESPONSE');
+  }
+  return token;
+};
+
+/**
+ * The profile the dashboard renders: name, roles and permissions must have the documented shape, or
+ * the layout would crash on `roles.map` / show an empty name. A malformed reply is not a 401, so the
+ * layout shows its retry screen instead of logging the admin out.
+ */
+const requireProfile = (user: unknown): DashboardUser => {
+  const candidate = (typeof user === 'object' && user !== null ? user : {}) as Partial<DashboardUser>;
+  const rolesOk =
+    Array.isArray(candidate.roles) &&
+    candidate.roles.every((role) => typeof role === 'object' && role !== null && typeof role.name === 'string');
+  const permissionsOk = Array.isArray(candidate.permissions) && candidate.permissions.every((p) => typeof p === 'string');
+  if (typeof candidate.name !== 'string' || !rolesOk || !permissionsOk) {
+    throw new ApiError('Malformed profile response', 0, 'MALFORMED_RESPONSE');
+  }
+  return candidate as DashboardUser;
+};
 
 /**
  * Dashboard Authentication service — handles admin/staff dashboard API calls.
@@ -28,7 +54,7 @@ export const DashboardAuthService = {
         API_ENDPOINTS.ADMIN_AUTH.LOGIN,
         credentials,
       );
-      authStorage.setAccessToken(data.data.access_token);
+      authStorage.setAccessToken(requireToken(data?.data));
       markSessionStarted();
       return data.data;
     } catch (e) {
@@ -51,12 +77,12 @@ export const DashboardAuthService = {
     }
   },
 
-  /** Get the currently authenticated dashboard user. Rejects on any failure. */
+  /** Get the currently authenticated dashboard user. Rejects on any failure, including a malformed profile. */
   getMe: async (): Promise<DashboardUser> => {
     const { data } = await apiClient.get<ApiResponse<DashboardUser>>(
       API_ENDPOINTS.ADMIN_AUTH.ME,
     );
-    return data.data;
+    return requireProfile(data?.data);
   },
 
   /** Whether an in-memory admin token exists */
@@ -104,7 +130,7 @@ export const DashboardAuthService = {
       API_ENDPOINTS.ADMIN_AUTH.ACCEPT_INVITATION,
       payload,
     );
-    authStorage.setAccessToken(data.data.access_token);
+    authStorage.setAccessToken(requireToken(data?.data));
     markSessionStarted();
     return data.data;
   },
@@ -137,7 +163,7 @@ export const DashboardAuthService = {
       API_ENDPOINTS.ADMIN_AUTH.CHANGE_PASSWORD,
       payload,
     );
-    authStorage.setAccessToken(data.data.access_token);
+    authStorage.setAccessToken(requireToken(data?.data));
     return data.data;
   },
 };
