@@ -8,8 +8,10 @@ use App\Notifications\AdminOtpNotification;
 use App\Services\Auth\OtpMailService;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\PersonalAccessToken;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -200,40 +202,110 @@ class PasswordResetTest extends TestCase
         $this->postJson(self::FORGOT, ['email' => 'cap@x.test'])->assertStatus(429);
     }
 
-    public function test_daily_send_cap(): void
+    public function test_daily_send_cap_per_client(): void
     {
-        $service = app(OtpMailService::class);
-        $admin = Admin::factory()->create(['email' => 'daily@x.test']);
+        Admin::factory()->create(['email' => 'daily@x.test']);
 
-        // Hourly (5) and cooldown limits are cleared between sends; only the daily counter keeps accumulating.
-        for ($i = 0; $i < 10; $i++) {
-            RateLimiter::clear('otp:cooldown:password_reset:'.hash('sha256', 'daily@x.test'));
-            RateLimiter::clear('otp:hourly:password_reset:'.hash('sha256', 'daily@x.test'));
-            $service->send($admin, OtpPurpose::PasswordReset);
-        }
+        $this->exhaustDailyLimit('daily@x.test', '203.0.113.1');
 
-        RateLimiter::clear('otp:cooldown:password_reset:'.hash('sha256', 'daily@x.test'));
-        RateLimiter::clear('otp:hourly:password_reset:'.hash('sha256', 'daily@x.test'));
-        $this->postJson(self::FORGOT, ['email' => 'daily@x.test'])->assertStatus(429)->assertHeader('Retry-After');
+        $this->forgotFrom('203.0.113.1', 'daily@x.test')->assertStatus(429)->assertHeader('Retry-After');
     }
 
-    public function test_daily_cap_is_shared_across_purposes(): void
+    public function test_another_client_cannot_lock_an_admin_out_with_the_cooldown(): void
     {
-        $service = app(OtpMailService::class);
-        $admin = Admin::factory()->create(['email' => 'mixed@x.test']);
-        $hash = hash('sha256', 'mixed@x.test');
+        $admin = Admin::factory()->create(['email' => 'victim@x.test']);
+        $this->forgotFrom('203.0.113.1', 'victim@x.test')->assertOk();
 
-        foreach ([OtpPurpose::PasswordReset, OtpPurpose::StaffInvitation] as $purpose) {
-            for ($i = 0; $i < 5; $i++) {
-                RateLimiter::clear("otp:cooldown:{$purpose->value}:{$hash}");
-                $service->send($admin, $purpose);
-            }
+        $this->forgotFrom('198.51.100.7', 'victim@x.test')->assertOk();
+
+        Notification::assertSentToTimes($admin, AdminOtpNotification::class, 2);
+    }
+
+    public function test_another_client_cannot_lock_an_admin_out_with_the_hourly_cap(): void
+    {
+        Admin::factory()->create(['email' => 'victim@x.test']);
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->forgotFrom('203.0.113.1', 'victim@x.test')->assertOk();
+            $this->travel(61)->seconds();
         }
 
-        RateLimiter::clear("otp:cooldown:password_reset:{$hash}");
-        RateLimiter::clear("otp:hourly:password_reset:{$hash}");
-        $this->expectException(ThrottleRequestsException::class);
+        $this->forgotFrom('203.0.113.1', 'victim@x.test')->assertStatus(429);
+        $this->forgotFrom('198.51.100.7', 'victim@x.test')->assertOk();
+    }
+
+    public function test_another_client_cannot_lock_an_admin_out_with_the_daily_cap(): void
+    {
+        Admin::factory()->create(['email' => 'victim@x.test']);
+
+        $this->exhaustDailyLimit('victim@x.test', '203.0.113.1');
+
+        $this->forgotFrom('203.0.113.1', 'victim@x.test')->assertStatus(429);
+        $this->forgotFrom('198.51.100.7', 'victim@x.test')->assertOk();
+    }
+
+    public function test_daily_ceiling_per_email_holds_across_clients_for_known_and_unknown_emails(): void
+    {
+        config()->set('admin_otp.max_sends_per_day_all_clients', 3);
+        Admin::factory()->create(['email' => 'ceiling@x.test']);
+
+        foreach (['ceiling@x.test', 'nobody@x.test'] as $email) {
+            for ($i = 1; $i <= 3; $i++) {
+                $this->forgotFrom("203.0.113.{$i}", $email)->assertOk();
+            }
+
+            $this->forgotFrom('203.0.113.4', $email)->assertStatus(429)->assertHeader('Retry-After');
+        }
+    }
+
+    public function test_rejected_requests_do_not_use_up_the_daily_ceiling(): void
+    {
+        config()->set('admin_otp.max_sends_per_day_all_clients', 2);
+        Admin::factory()->create(['email' => 'victim@x.test']);
+        $this->forgotFrom('203.0.113.1', 'victim@x.test')->assertOk();
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->forgotFrom('203.0.113.1', 'victim@x.test')->assertStatus(429);
+        }
+
+        $this->forgotFrom('198.51.100.7', 'victim@x.test')->assertOk();
+    }
+
+    public function test_ipv6_addresses_of_one_network_count_as_one_client(): void
+    {
+        Admin::factory()->create(['email' => 'six@x.test']);
+        $this->forgotFrom('2001:db8:1:1::1', 'six@x.test')->assertOk();
+
+        $this->forgotFrom('2001:db8:1:1:ffff::2', 'six@x.test')->assertStatus(429);
+        $this->forgotFrom('2001:db8:1:2::1', 'six@x.test')->assertOk();
+    }
+
+    public function test_password_reset_sends_do_not_use_up_the_invitation_limits(): void
+    {
+        config()->set('admin_otp.max_sends_per_day', 1);
+        config()->set('admin_otp.max_sends_per_day_all_clients', 1);
+        $service = app(OtpMailService::class);
+        $admin = Admin::factory()->create(['email' => 'mixed@x.test']);
         $service->send($admin, OtpPurpose::PasswordReset);
+
+        $service->send($admin, OtpPurpose::StaffInvitation);
+
+        Notification::assertSentToTimes($admin, AdminOtpNotification::class, 2);
+    }
+
+    /** @return TestResponse<JsonResponse> */
+    private function forgotFrom(string $ip, string $email): TestResponse
+    {
+        return $this->withServerVariables(['REMOTE_ADDR' => $ip])->postJson(self::FORGOT, ['email' => $email]);
+    }
+
+    /** Ten sends, 13 minutes apart, stay inside the cooldown and hourly limits; only the daily count fills up. */
+    private function exhaustDailyLimit(string $email, string $ip): void
+    {
+        for ($i = 0; $i < 10; $i++) {
+            $this->forgotFrom($ip, $email)->assertOk();
+            $this->travel(13)->minutes();
+        }
     }
 
     public function test_limits_are_enforced_by_the_hit_count_not_a_separate_check(): void

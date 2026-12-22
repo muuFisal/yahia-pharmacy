@@ -11,26 +11,34 @@ use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\IpUtils;
 
 class OtpMailService
 {
     public function __construct(private readonly Otp $otp) {}
 
     /**
-     * Counts one send attempt against the cooldown and hourly limits (per purpose) and the daily limit (across purposes) of an e-mail, whether or not the account
-     * exists (so a 429 never reveals existence). Each limit is enforced by the count that its own atomic hit returns,
-     * so concurrent bursts cannot slip past the caps. Throws 429 + Retry-After when a limit is exceeded.
+     * Counts one send attempt for an e-mail, whether or not the account exists (so a 429 never reveals existence).
+     *
+     * The cooldown, hourly and daily limits are per purpose, e-mail and client network, so a stranger who knows an admin's
+     * e-mail cannot lock that admin out. The last limit caps the sends of one e-mail across all clients; it is counted
+     * only for requests that passed the client's own limits, so one client cannot use it up alone.
+     *
+     * Each limit is enforced by the count that its own atomic hit returns, so concurrent bursts cannot slip past the
+     * caps. Throws 429 + Retry-After when a limit is exceeded.
      *
      * @throws ThrottleRequestsException
      */
     public function throttle(string $email, OtpPurpose $purpose): void
     {
-        $hash = hash('sha256', self::normalize($email));
+        $account = $purpose->value.':'.hash('sha256', self::normalize($email));
+        $client = $account.':'.hash('sha256', $this->clientNetwork());
 
         $limits = [
-            ["otp:cooldown:{$purpose->value}:{$hash}", 1, (int) config('admin_otp.resend_cooldown_seconds')],
-            ["otp:hourly:{$purpose->value}:{$hash}", (int) config('admin_otp.max_sends_per_hour'), 3600],
-            ["otp:daily:{$hash}", (int) config('admin_otp.max_sends_per_day'), 86400],
+            ["otp:cooldown:{$client}", 1, (int) config('admin_otp.resend_cooldown_seconds')],
+            ["otp:hourly:{$client}", (int) config('admin_otp.max_sends_per_hour'), 3600],
+            ["otp:daily:{$client}", (int) config('admin_otp.max_sends_per_day'), 86400],
+            ["otp:daily-all:{$account}", (int) config('admin_otp.max_sends_per_day_all_clients'), 86400],
         ];
 
         foreach ($limits as [$key, $max, $decay]) {
@@ -71,5 +79,13 @@ class OtpMailService
     public static function normalize(string $email): string
     {
         return mb_strtolower(trim($email));
+    }
+
+    /** The full IPv4 address, or the /64 network of an IPv6 one: a single IPv6 client can rotate through its whole /64. */
+    private function clientNetwork(): string
+    {
+        $ip = request()->ip();
+
+        return $ip === null ? 'unknown' : IpUtils::anonymize($ip, 0, 8);
     }
 }
