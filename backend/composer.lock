@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a1f1c4aa5bec2e02a54f36c348e0ae58",
+    "content-hash": "5305ae83a1e4ad1a3a15a5988a39f7a7",
     "packages": [
         {
             "name": "brick/math",
@@ -520,40 +520,45 @@
         },
         {
             "name": "fisal/laravel-otp",
-            "version": "v1.0.3",
+            "version": "v2.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/muuFisal/fisal-laravel-otp.git",
-                "reference": "66bc07dbaab030a81ff242d72cb1d716ff38f4d1"
+                "reference": "75ee1f432dce1ac800de084e9c89110f616daa64"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/muuFisal/fisal-laravel-otp/zipball/66bc07dbaab030a81ff242d72cb1d716ff38f4d1",
-                "reference": "66bc07dbaab030a81ff242d72cb1d716ff38f4d1",
+                "url": "https://api.github.com/repos/muuFisal/fisal-laravel-otp/zipball/75ee1f432dce1ac800de084e9c89110f616daa64",
+                "reference": "75ee1f432dce1ac800de084e9c89110f616daa64",
                 "shasum": ""
             },
             "require": {
+                "illuminate/cache": "^9.0|^10.0|^11.0|^12.0|^13.0",
+                "illuminate/console": "^9.0|^10.0|^11.0|^12.0|^13.0",
+                "illuminate/contracts": "^9.0|^10.0|^11.0|^12.0|^13.0",
                 "illuminate/database": "^9.0|^10.0|^11.0|^12.0|^13.0",
+                "illuminate/http": "^9.0|^10.0|^11.0|^12.0|^13.0",
+                "illuminate/notifications": "^9.0|^10.0|^11.0|^12.0|^13.0",
                 "illuminate/support": "^9.0|^10.0|^11.0|^12.0|^13.0",
                 "nesbot/carbon": "^2.0|^3.0",
-                "php": "^8.1|^8.2|^8.3|^8.4|^8.5|^8.6|^8.7|^8.8|^8.9|^9.0"
+                "php": "^8.1"
             },
             "require-dev": {
-                "orchestra/testbench": "^7.0|^8.0|^9.0",
-                "phpunit/phpunit": "^9.6|^10.0|^11.0"
+                "orchestra/testbench": "^7.0|^8.0|^9.0|^10.0|^11.0",
+                "phpunit/phpunit": "^9.6|^10.0|^11.0|^12.0"
             },
             "type": "library",
             "extra": {
                 "laravel": {
                     "aliases": {
-                        "Otp": "Fisal\\Otp\\Otp"
+                        "Otp": "Fisal\\Otp\\Facades\\Otp"
                     },
                     "providers": [
                         "Fisal\\Otp\\OtpServiceProvider"
                     ]
                 },
                 "branch-alias": {
-                    "dev-main": "1.x-dev"
+                    "dev-main": "2.x-dev"
                 }
             },
             "autoload": {
@@ -573,7 +578,7 @@
                     "role": "Maintainer"
                 }
             ],
-            "description": "Laravel OTP package with OTP type binding and attempts limiting.",
+            "description": "One-time passwords for Laravel: generate, send, throttle and verify, with hashed codes, attempts limiting and a testing fake.",
             "homepage": "https://mohamed-fisal.com/",
             "keywords": [
                 "2fa",
@@ -587,8 +592,8 @@
                 "issues": "https://github.com/muuFisal/fisal-laravel-otp/issues",
                 "source": "https://github.com/muuFisal/fisal-laravel-otp"
             },
-            "time": "2026-02-13T00:18:07+00:00",
-            "published-time": "2026-02-13T00:18:26+00:00"
+            "time": "2026-12-22T21:15:39+00:00",
+            "published-time": "2026-12-22T21:16:45+00:00"
         },
         {
             "name": "fruitcake/php-cors",
