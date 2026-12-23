@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import { renderWithProviders } from '../../../test/renderWithProviders'
 import { mapStorefrontSettings } from '../../../features/website/settings/storefrontSettings.mapper'
+import { DEVELOPER } from '../../../config/developer'
 import Footer from './Footer'
 
 const link = (label: string, type: string, href: string) => ({ label, type, value: href, href, icon: null })
@@ -78,13 +79,13 @@ describe('Footer', () => {
     expect(screen.getByRole('img', { name: 'Test Pharmacy' })).toHaveAttribute('src', 'https://cdn.test/logo-dark.png')
   })
 
-  it('renders only neutral structure without settings: no menu, description, contact, credit or client logo', () => {
+  it('renders only neutral structure without settings: no menu, description, contact, settings credit or client logo', () => {
     const { container } = renderWithProviders(<Footer />, { language: 'en', settings: null })
     expect(screen.queryByRole('navigation')).toBeNull()
     expect(container.querySelector('a[href^="mailto:"]')).toBeNull()
     expect(container.querySelector('img')).toBeNull()
     expect(screen.getByTestId('brand-mark-fallback')).toBeInTheDocument()
     expect(screen.queryByText('Contact Information')).toBeNull()
-    expect(screen.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/'])
+    expect(screen.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/', DEVELOPER.url])
   })
 })

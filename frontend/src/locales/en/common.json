@@ -17,7 +17,9 @@
   "footer": {
     "contact": "Contact Information",
     "followUs": "Follow Us",
-    "rights": "All rights reserved © {{year}} {{brand}}"
+    "rights": "All rights reserved © {{year}} {{brand}}",
+    "craftedBy": "Designed & built by",
+    "developerName": "Mohamed Fisal"
   },
   "toast": {
     "loginRequired": "Please log in first to continue"

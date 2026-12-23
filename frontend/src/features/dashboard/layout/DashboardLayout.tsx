@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { useAdminHead } from '@/lib/seo/useAdminHead';
 import RouteTranslationBoundary from '@/components/layout/RouteTranslationBoundary';
 import LoadingScreen from '@/components/shared/LoadingScreen';
+import { DeveloperCredit } from '@/components/shared/DeveloperCredit';
 import { NewOrdersProvider } from '@/features/dashboard/orders/components/NewOrdersProvider';
 import { LeaveGuardProvider } from '@/app/LeaveGuardProvider';
 import type { DashboardUser } from '@/types/api';
@@ -159,9 +160,14 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ bare = false }
             ref={mainRef}
             className="grow overflow-y-auto p-8 bg-dashboard-canvas dark:bg-dashboard-canvas transition-colors duration-300"
           >
-            <RouteTranslationBoundary>
-              <Outlet />
-            </RouteTranslationBoundary>
+            <div className="flex min-h-full flex-col">
+              <div className="min-w-0 grow">
+                <RouteTranslationBoundary>
+                  <Outlet />
+                </RouteTranslationBoundary>
+              </div>
+              <DeveloperCredit className="mt-8 self-center" />
+            </div>
           </main>
         </div>
       </div>

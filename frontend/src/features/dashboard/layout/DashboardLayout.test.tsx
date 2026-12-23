@@ -13,6 +13,7 @@ vi.mock('@/lib/api', async (importOriginal) => {
   return { ...actual, apiClient: { get, post } };
 });
 
+import { DEVELOPER } from '@/config/developer';
 import DashboardLayout from './DashboardLayout';
 
 const user: DashboardUser = {
@@ -71,6 +72,15 @@ describe('DashboardLayout', () => {
     expect(screen.getAllByText('Sara Admin').length).toBeGreaterThan(0);
   });
 
+  it('layout_ends_with_the_developer_credit', async () => {
+    authStorage.setAccessToken('t1');
+    get.mockResolvedValue({ data: { status: true, code: 200, message: 'ok', data: user } });
+    const { container } = renderWithProviders(tree, { route: '/admin/dashboard' });
+
+    await screen.findByText('OUTLET_CONTENT');
+    expect(container.querySelector(`main a[href="${DEVELOPER.url}"]`)).toBeInTheDocument();
+  });
+
   it('bare_layout_keeps_the_auth_guard_but_drops_the_sidebar_and_navbar', async () => {
     authStorage.setAccessToken('t1');
     get.mockResolvedValue({ data: { status: true, code: 200, message: 'ok', data: user } });
@@ -79,6 +89,7 @@ describe('DashboardLayout', () => {
     expect(await screen.findByText('OUTLET_CONTENT')).toBeInTheDocument();
     expect(screen.queryByText('Sara Admin')).not.toBeInTheDocument();
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+    expect(document.querySelector(`a[href="${DEVELOPER.url}"]`)).toBeNull(); // printed invoices stay the pharmacy's own
     expect(get).toHaveBeenCalled();
   });
 

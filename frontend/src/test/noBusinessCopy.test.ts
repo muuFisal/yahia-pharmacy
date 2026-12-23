@@ -17,10 +17,11 @@ const walk = (dir: string): string[] =>
   })
 
 /**
- * Files allowed to hold literal colors or sample data: the token source, test files, the shared test helpers in
+ * Files allowed to hold literal colors or sample data: the token source, the fixed developer link, test files, the shared test helpers in
  * `src/test/` and fixture modules (`*fixtures.ts` / `*Fixtures.ts`) only. No production module may import them.
  */
 const EXEMPT = [
+  /^src\/config\/developer\.ts$/,
   /^src\/theme\/tokens(Css)?\.(ts|css)$/,
   /\.test\.tsx?$/,
   /^src\/test\//,
@@ -191,7 +192,7 @@ const INTERFACE_KEYS: Record<string, string[]> = {
   common: [
     'appName', 'loading', 'errorOccurred', 'tryAgainLater', 'retry', 'cancel', 'confirm', 'retrying',
     'switchLanguage', 'currentLanguage', 'nav.home', 'nav.openMenu', 'nav.closeMenu',
-    'footer.contact', 'footer.followUs', 'footer.rights', 'toast.*', 'forbidden.*', 'errors.*',
+    'footer.contact', 'footer.followUs', 'footer.rights', 'footer.craftedBy', 'footer.developerName', 'toast.*', 'forbidden.*', 'errors.*',
     'whatsapp.notConfigured', 'whatsapp.chat', 'whatsapp.contact.name', 'whatsapp.contact.phone',
     'whatsapp.contact.subject', 'whatsapp.contact.message', 'brand.name', 'languageAndTheme', 'copied',
     'pagination.*', 'chunkError.*', 'language.*', 'editor.*', 'clear', 'today', 'theme.*', 'ui.*',

@@ -67,7 +67,8 @@ class SettingSeederTest extends TestCase
         $this->assertSame('EGP', $this->value('platform', 'currency_code'));
         $this->assertSame('Africa/Cairo', $this->value('platform', 'business_timezone'));
         $this->assertSame('#C8262E', $this->value('identity', 'colors')['light']['primary']);
-        $this->assertNotEmpty($this->value('identity', 'footer_credit')['ar']);
+        // The developer's credit is fixed in the frontend; the optional client line starts empty.
+        $this->assertDatabaseMissing('settings', ['group' => 'identity', 'key' => 'footer_credit']);
         foreach (['delivery_note', 'estimate_note', 'stock_label'] as $key) {
             $this->assertNotEmpty($this->value('platform', $key)['en'] ?? null, "platform.{$key}");
         }

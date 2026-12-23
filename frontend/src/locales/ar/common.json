@@ -17,7 +17,9 @@
   "footer": {
     "contact": "معلومات التواصل",
     "followUs": "تابعنا على",
-    "rights": "جميع الحقوق محفوظة © {{year}} {{brand}}"
+    "rights": "جميع الحقوق محفوظة © {{year}} {{brand}}",
+    "craftedBy": "تصميم وتطوير",
+    "developerName": "محمد فيصل"
   },
   "toast": {
     "loginRequired": "يرجى تسجيل الدخول أولاً للمتابعة"

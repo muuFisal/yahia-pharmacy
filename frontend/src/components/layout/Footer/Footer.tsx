@@ -7,6 +7,7 @@ import { toWhatsAppHref } from '../../../lib/whatsapp';
 import { ContactLine } from '../../shared/ContactLine';
 import type { MenuLink } from '../../../app/context';
 import { BrandMark } from '../../shared/BrandMark';
+import { DeveloperCredit } from '../../shared/DeveloperCredit';
 import { MenuLinkAnchor } from '../MenuLinkAnchor';
 import { consentBannerAvailable, reopenConsentBanner } from '../../../features/website/privacy/consent';
 
@@ -251,7 +252,7 @@ export const Footer: React.FC = () => {
       </div>
 
       {/* Footer Bottom Bar */}
-      <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop mt-8 pt-4 border-t border-footer-divider dark:border-footer-divider flex flex-col sm:flex-row justify-between items-center gap-2 text-center">
+      <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop mt-8 pt-4 border-t border-footer-divider dark:border-footer-divider flex flex-col sm:flex-row justify-between items-center gap-2 text-center pb-16">
         <p className="text-on-surface-variant font-body-md text-xs">
           {t('footer.rights', { year: new Date().getFullYear(), brand: brandName })}
         </p>
@@ -267,6 +268,7 @@ export const Footer: React.FC = () => {
         {settings?.footerCredit && (
           <p className="text-on-surface-variant font-body-md text-xs">{settings.footerCredit}</p>
         )}
+        <DeveloperCredit />
       </div>
     </footer>
   );

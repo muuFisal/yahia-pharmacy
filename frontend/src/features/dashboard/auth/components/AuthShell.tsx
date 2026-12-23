@@ -5,6 +5,7 @@ import { useAdminHead } from '@/lib/seo/useAdminHead';
 import { Card } from '@/components/ui/Card/Card';
 import { useBranding } from '@/hooks/useBranding';
 import { BrandMark } from '@/components/shared/BrandMark';
+import { DeveloperCredit } from '@/components/shared/DeveloperCredit';
 import ThemeSwitcher from '@/components/layout/Navbar/ThemeSwitcher';
 import LanguageSwitcher from '@/components/layout/Navbar/LanguageSwitcher';
 
@@ -21,7 +22,7 @@ export const AuthShell: React.FC<AuthShellProps> = ({ title, subtitle, children 
   useAdminHead();
 
   return (
-    <div className="min-h-screen relative flex items-center justify-center bg-canvas dark:bg-canvas p-4 transition-colors duration-300 overflow-hidden">
+    <div className="min-h-screen relative flex flex-col gap-6 items-center justify-center bg-canvas dark:bg-canvas p-4 transition-colors duration-300 overflow-hidden">
       {/* physical on purpose: decorative blob, same side in ar/en */}
       <div className="absolute top-[-10%] right-[-5%] w-[450px] h-[450px] bg-primary/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-[-10%] left-[-5%] w-[450px] h-[450px] bg-secondary/10 dark:bg-primary/5 rounded-full blur-3xl pointer-events-none" />
@@ -52,6 +53,7 @@ export const AuthShell: React.FC<AuthShellProps> = ({ title, subtitle, children 
         </div>
         {children}
       </Card>
+      <DeveloperCredit className="relative z-10" />
     </div>
   );
 };

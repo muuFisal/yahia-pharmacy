@@ -377,6 +377,45 @@
   }
 }
 
+/* Developer credit: a slow shine across the name and a soft pulse on the dot, from the theme colours. */
+.developer-credit-name {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-primary) 35%,
+    var(--color-on-surface) 50%,
+    var(--color-primary) 65%
+  );
+  background-size: 250% 100%;
+  background-clip: text;
+  color: transparent;
+}
+
+.developer-credit-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--color-primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .developer-credit-name {
+    animation: developer-credit-shine 6s ease-in-out infinite;
+  }
+  .developer-credit-dot {
+    animation: developer-credit-pulse 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes developer-credit-shine {
+  0%, 100% { background-position: 100% 0; }
+  50% { background-position: 0% 0; }
+}
+
+@keyframes developer-credit-pulse {
+  0%, 100% { opacity: 0.45; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
 @keyframes fadeInUp {
   from {
     opacity: 0;

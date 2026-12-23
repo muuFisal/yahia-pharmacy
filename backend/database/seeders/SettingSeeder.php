@@ -59,7 +59,6 @@ class SettingSeeder extends Seeder
                 'colors' => self::COLORS,
                 'font' => 'cairo',
                 'roundness' => '0.75rem',
-                'footer_credit' => ['ar' => 'تم التطوير بواسطة فريق صيدلية يحيى', 'en' => 'Developed by Yahia Pharmacy Team'],
             ],
             'contact' => [
                 'email' => 'dr.youssif.yahia@gmail.com',
