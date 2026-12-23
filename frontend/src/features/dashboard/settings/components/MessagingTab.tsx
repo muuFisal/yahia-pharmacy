@@ -10,6 +10,7 @@ import type { ApiError } from '@/lib/api/errors';
 import { translationPayload } from '../api/settings.payload';
 import { asTranslationMap, type MessagingResponse, type TranslationMap } from '../api/settings.types';
 import { useSettingsForm } from '../hooks/useSettingsForm';
+import { OrdersPhoneHint } from './OrdersPhoneHint';
 import { SettingsFormShell } from './SettingsFormShell';
 import { TranslatableField } from './TranslatableField';
 import type { SettingsTabProps } from './settingsTab.types';
@@ -134,6 +135,7 @@ export const MessagingTab: React.FC<SettingsTabProps> = ({ canUpdate, onSaved })
   return (
     <SettingsFormShell onSubmit={save} isSubmitting={form.isSubmitting} isLoading={form.isLoading} canUpdate={canUpdate} error={error}>
       <p className="text-sm text-on-surface-variant">{t('settings.messaging.intro')}</p>
+      <OrdersPhoneHint />
       {MESSAGE_TEMPLATES.map((template) => (
         <TemplateField key={template.key} name={template.key} max={template.max} placeholders={template.placeholders}
           value={values[template.key]} onChange={(next) => setValue(template.key, next)} locales={locales}

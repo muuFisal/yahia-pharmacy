@@ -348,6 +348,10 @@
       "analyticsId": "Google Analytics ID (G-XXXX)",
       "searchConsole": "Search Console verification code"
     },
+    "ordersPhoneHint": {
+      "text": "The WhatsApp number that receives orders is in the \"Orders\" tab.",
+      "link": "Change the WhatsApp number"
+    },
     "platform": {
       "orders": "Orders",
       "ordersDescription": "How customers place orders through WhatsApp",

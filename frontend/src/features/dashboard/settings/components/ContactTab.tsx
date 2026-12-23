@@ -6,6 +6,7 @@ import { useActiveLocales } from '@/hooks/useActiveLocales';
 import { translationPayload } from '../api/settings.payload';
 import { SOCIAL_KEYS, asTranslationMap, type ContactResponse, type TranslationMap } from '../api/settings.types';
 import { useSettingsForm } from '../hooks/useSettingsForm';
+import { OrdersPhoneHint } from './OrdersPhoneHint';
 import { PhoneListField } from './PhoneListField';
 import { SettingsFormShell } from './SettingsFormShell';
 import { TranslatableField } from './TranslatableField';
@@ -77,6 +78,7 @@ export const ContactTab: React.FC<SettingsTabProps> = ({ canUpdate, onSaved }) =
       <FormSection title={t('settings.contact.reach')} description={t('settings.contact.reachDescription')}>
         <PhoneListField label={t('settings.contact.phone')} name="phones" value={values.phones}
           onChange={(v) => setValue('phones', v)} max={MAX_PHONES} fieldError={fieldError} />
+        <OrdersPhoneHint />
         <Input label={t('settings.contact.email')} dir="ltr" type="email" value={values.email}
           onChange={(e) => setValue('email', e.target.value)} error={fieldError('email')} />
       </FormSection>

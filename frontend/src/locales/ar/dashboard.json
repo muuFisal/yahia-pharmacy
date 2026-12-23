@@ -352,6 +352,10 @@
       "analyticsId": "معرّف Google Analytics (G-XXXX)",
       "searchConsole": "كود التحقق من Search Console"
     },
+    "ordersPhoneHint": {
+      "text": "رقم واتساب اللي بيستقبل الطلبات موجود في تاب \"الطلبات\".",
+      "link": "تغيير رقم الواتساب"
+    },
     "platform": {
       "orders": "الطلبات",
       "ordersDescription": "إزاي الزباين بيبعتوا الطلبات على واتساب",
